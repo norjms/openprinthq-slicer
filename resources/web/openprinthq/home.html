@@ -4,7 +4,7 @@
 body { flex-direction: row; } nav { width: 262px; flex: none; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; background: rgba(20, 30, 38, .42); border-right: 1px solid var(--line); }
 nav button { text-align: left; border-color: transparent; background: none; } nav button.on { background: var(--selected); color: #fff; } nav .who { margin-bottom: 10px; display: grid; gap: 8px; } nav .who button { text-align: center; } nav .who .plain { text-align: left; padding: 4px 0; }
 #right { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 28px 34px 0; } .start { display: flex; gap: 14px; margin-bottom: 26px; } .start .tile { width: 230px; padding: 18px; } .start b { font-family: Sora; display: block; margin-bottom: 3px; }
-.list { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; align-content: start; padding: 2px 2px 26px; }
+body { overflow: hidden; } .list { flex: 1; overflow: hidden auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; align-content: start; padding: 2px 2px 26px; }
 .thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: rgba(20, 30, 38, .5); display: block; margin-bottom: 8px; } .file { position: relative; } .file .x { position: absolute; right: 8px; top: 8px; padding: 6px 9px; border-radius: 9px; background: rgba(23, 32, 40, .85); display: none; } .file:hover .x, .file .x:focus-visible { display: block; }
 </style></head><body>
 <nav><div class="card who" id="who"></div><button data-page="recent" class="on">Recent</button><button data-page="projects">Hub projects</button><span class="grow"></span><button id="wiki">OrcaSlicer wiki</button></nav>
@@ -17,12 +17,13 @@ nav button { text-align: left; border-color: transparent; background: none; } na
 let hub = { state: "none" }, page = "recent", recent = [], projects = null, why = "";
 const wait = new Map(); let last = 0;
 const get = (command, path) => new Promise((done) => { const id = ++last; wait.set(id, done); host.post({ command, id, path }); });
-addEventListener("message", (event) => {
-  const m = event.data || {};
+// The app calls window.postMessage. WebKit delivers no such message to a page opened from a file, so it is taken here.
+window.postMessage = (m) => {
+  m = m || {};
   if (m.command === "get_recent_projects") { recent = m.response || []; if (!Array.isArray(recent)) recent = Object.values(recent); draw(); }
   else if (m.command === "ophq_state") { const was = hub.state + hub.hub + hub.desktop; hub = m.hub; who(); if (was !== hub.state + hub.hub + hub.desktop) { projects = null; if (page === "projects") load(); else draw(); } }
   else if (m.command === "ophq_answer" && wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id); }
-});
+};
 function who() {
   const box = $("#who"), go = (words, command) => el("button.main", { type: "button", onclick: () => host.post({ command }) }, words);
   $("#open-note").textContent = hub.state === "in" && hub.desktop ? "From the hub or this computer" : "A project file on this computer";

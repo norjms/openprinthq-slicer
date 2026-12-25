@@ -97,7 +97,7 @@ function tile(printer, off) {
   const [words, kind] = stateWords(printer), v = chosen().map((p) => verdict(p, printer.name)).sort((a, b) => ["good", "unknown", "ask", "no"].indexOf(b.level) - ["good", "unknown", "ask", "no"].indexOf(a.level))[0];
   const blocked = off || (mode === "now" && !free(printer));
   return el("button.tile" + (blocked ? ".off" : "") + (target === printer.name ? ".on" : ""), { type: "button", disabled: !!blocked, onclick: () => { target = printer.name; agreed = false; draw(); }, "aria-pressed": target === printer.name },
-    el("div.row", {}, el("b.grow.cut", {}, printer.name), el("span.pill" + (kind ? "." + kind : ""), {}, words)),
+    el("b.cut", {}, printer.name), el("div", {}, el("span.pill" + (kind ? "." + kind : ""), {}, words)),
     off ? el("span.small.muted", {}, off) : swatches(printer.name),
     !off && v ? el("span.small." + (v.level === "good" ? "good" : v.level === "unknown" ? "muted" : "warn"), {}, v.text) : null);
 }

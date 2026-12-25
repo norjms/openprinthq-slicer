@@ -108,8 +108,9 @@ void SideButton::SetLabel(const wxString& label)
 
 bool SideButton::SetForegroundColour(wxColour const &color)
 {
-    text_color = StateColor(color);
-    state_handler.update_binds();
+    // The dark mode pass hands every window its own default text color. The label keeps its colors by state: it is dark
+    // on the accent, and the default is light.
+    (void) color;
     return true;
 }
 

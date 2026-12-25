@@ -29,6 +29,12 @@ public:
     // The slicer's printer model a hub printer is ("Bambu Lab H2D"), or empty where the slicer has none for it.
     static std::string slicer_model(const nlohmann::json& printer);
 
+    // Whether a hub printer is this slicer model. One the hub knows only loosely ("Voron 2.4", with no size) counts when it
+    // names the maker: the person picks its profile themselves.
+    static bool is_a(const nlohmann::json& printer, const std::string& model);
+    // Whether the hub has a printer whose profile the person has to pick.
+    bool some_unknown() const;
+
     // Whether the printer selector lists the hub's printers and nothing else.
     bool in_charge() const;
     bool is_hub_preset(const std::string& preset) const;

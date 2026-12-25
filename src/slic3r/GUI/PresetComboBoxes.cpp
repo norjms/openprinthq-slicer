@@ -1349,7 +1349,7 @@ void PlaterPresetComboBox::update()
         }
 
         // OpenPrintHQ: the list is the hub's printers, by their names.
-        if (hub_printers && !is_selected && (preset.is_system || preset.is_default))
+        if (hub_printers && !is_selected && (preset.is_system || preset.is_default) && !HubPrinters::get().some_unknown())
             continue;
 
         bool single_bar = false;
@@ -1628,7 +1628,7 @@ void PlaterPresetComboBox::update()
         }
     }*/
 
-    if ((m_type == Preset::TYPE_PRINTER && !hub_printers) || m_type == Preset::TYPE_FILAMENT || m_type == Preset::TYPE_SLA_MATERIAL) {
+    if ((m_type == Preset::TYPE_PRINTER && (!hub_printers || HubPrinters::get().some_unknown())) || m_type == Preset::TYPE_FILAMENT || m_type == Preset::TYPE_SLA_MATERIAL) {
         wxBitmap* bmp = get_bmp("edit_preset_list", wide_icons, "edit_uni");
         assert(bmp);
 

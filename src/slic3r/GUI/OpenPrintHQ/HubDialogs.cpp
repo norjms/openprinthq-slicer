@@ -274,7 +274,7 @@ json HubSendDialog::start()
     // Which of the hub's printers are the kind the plates are sliced for; the page has their live state from the hub.
     json same = json::array();
     for (const json& printer : HubPrinters::get().list())
-        if (!model.empty() && HubPrinters::slicer_model(printer) == model)
+        if (HubPrinters::is_a(printer, model))
             same.push_back(printer.value("name", ""));
     const json*       selected = HubPrinters::get().selected();
     const std::string project  = into_u8(plater.get_project_name());
@@ -404,7 +404,7 @@ bool HubAboutDialog::on_command(const std::string& command, const json& payload)
         });
     else if (command == "link") {
         const std::string to = word(payload, "to");
-        wxLaunchDefaultBrowser(to == "source" ? "https://github.com/OrcaSlicer/OrcaSlicer" : "https://www.orcaslicer.com");
+        wxLaunchDefaultBrowser(to == "source" ? "https://github.com/norjms/openprinthq-slicer" : "https://www.orcaslicer.com");
     } else
         return false;
     return true;

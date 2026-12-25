@@ -25,6 +25,7 @@
 #include "slic3r/GUI/Operations/PresetOps.hpp"
 #include "slic3r/GUI/Plater.hpp"
 #include "slic3r/GUI/Tab.hpp"
+#include "slic3r/Utils/BBLPrinterAgent.hpp"
 #include "slic3r/Utils/Http.hpp"
 
 namespace Slic3r { namespace GUI {
@@ -113,8 +114,9 @@ std::string HubPrinters::slicer_model(const json& printer)
         {"A1MINI", "Bambu Lab A1 mini"}, {"H3C", "Bambu Lab H3C"},   {"A2L", "Bambu Lab A2L"}, {"X2D", "Bambu Lab X2D"},
         // The codes the printers report for themselves.
         {"O1D", "Bambu Lab H2D"},   {"O1E", "Bambu Lab H2D Pro"},    {"O2D", "Bambu Lab H2D Pro"}, {"O1C", "Bambu Lab H2C"},
-        {"O1C2", "Bambu Lab H2C"},  {"O1S", "Bambu Lab H2S"},        {"C11", "Bambu Lab X1 Carbon"}, {"C12", "Bambu Lab X1"},
-        {"C13", "Bambu Lab X1E"},   {"N10", "Bambu Lab H3C"},        {"A11", "Bambu Lab A1"},   {"A12", "Bambu Lab A1 mini"},
+        {"O1C2", "Bambu Lab H2C"},  {"O1S", "Bambu Lab H2S"},        {"C11", "Bambu Lab P1P"}, {"C12", "Bambu Lab P1S"},
+        {"C13", "Bambu Lab X1E"},   {"BLP001", "Bambu Lab X1 Carbon"}, {"BLP002", "Bambu Lab X1"}, {"N6", "Bambu Lab X2D"},
+        {"N7", "Bambu Lab P2S"},    {"N9", "Bambu Lab A2L"},         {"N10", "Bambu Lab H3C"},  {"A11", "Bambu Lab A1"}, {"A12", "Bambu Lab A1 mini"},
         {"N1", "Bambu Lab A1 mini"}, {"N2S", "Bambu Lab A1"},        {"A04", "Bambu Lab A1 mini"}};
     const std::string model = text(printer, "model"), name = text(printer, "name");
     std::string       family = boost::to_lower_copy(text(printer, "family"));
@@ -144,6 +146,21 @@ std::string HubPrinters::slicer_model(const json& printer)
     return {};
 }
 
+bool HubPrinters::is_a(const json& printer, const std::string& model)
+{
+    if (model.empty())
+        return false;
+    if (const std::string known = slicer_model(printer); !known.empty())
+        return known == model;
+    const std::string maker = model.substr(0, model.find(' '));
+    return text(printer, "family") != "bambu" && (boost::icontains(text(printer, "model"), maker) || boost::icontains(text(printer, "name"), maker));
+}
+
+bool HubPrinters::some_unknown() const
+{
+    return std::any_of(m_list.begin(), m_list.end(), [](const json& printer) { return slicer_model(printer).empty(); });
+}
+
 bool HubPrinters::is_hub_preset(const std::string& preset) const { return !wxGetApp().app_config->get(SECTION, preset).empty(); }
 
 bool HubPrinters::in_charge() const
@@ -165,7 +182,7 @@ const json* HubPrinters::selected() const
     for (const json& printer : m_list) {
         if (!id.empty() && id_of(printer) == id)
             return &printer;
-        if (slicer_model(printer) == model) {
+        if (is_a(printer, model)) {
             same = &printer;
             ++count;
         }
@@ -327,6 +344,8 @@ void HubPrinters::apply_loaded(const json& loaded, const std::string& printer)
                 filament = own;
             if (filament.empty())
                 filament = UNKNOWN_FILAMENT_ID;
+            // The hub passes on the printer's own ids; the profiles here go by OrcaSlicer's.
+            filament = BBLPrinterAgent::orca_filament_id(filament);
             const auto info = bundle.get_filament_by_filament_id(filament);
 
             DynamicPrintConfig config;

@@ -218,9 +218,14 @@ void BBLPrinterAgent::trust_ca_file(const std::string& dev_id, const std::string
 
 std::string BBLPrinterAgent::to_orca_filament_id(const std::string& printer_filament_id) const
 {
+    return orca_filament_id(printer_filament_id);
+}
+
+std::string BBLPrinterAgent::orca_filament_id(const std::string& bambu_filament_id)
+{
     const auto& map = bambu_filament_id_map().to_orca;
-    auto it = map.find(printer_filament_id);
-    return it != map.end() ? it->second : printer_filament_id;
+    auto it = map.find(bambu_filament_id);
+    return it != map.end() ? it->second : bambu_filament_id;
 }
 
 std::string BBLPrinterAgent::from_orca_filament_id(const std::string& orca_filament_id) const
