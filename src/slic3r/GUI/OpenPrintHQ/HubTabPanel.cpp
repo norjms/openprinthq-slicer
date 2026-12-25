@@ -161,8 +161,10 @@ void HubTabPanel::sign_in(const std::string& page, const wxString& instead)
         const nlohmann::json answer = reply.json();
         if (reply.ok() && answer.is_object() && answer.value("path", "").compare(0, 1, "/") == 0)
             m_browser->LoadURL(from_u8(m_hub + answer.value("path", "") + "&next=" + Http::url_encode(page)));
-        else if (reply.status == 409)
+        else if (reply.status == 409) {
+            m_failed = true;    // opening the tab again asks the hub again
             own_page("?again=" + HubClient::get().host());
+        }
         else {
             // A hub from before it could do this, or one that didn't answer: its own page asks.
             m_ask_hub = true;

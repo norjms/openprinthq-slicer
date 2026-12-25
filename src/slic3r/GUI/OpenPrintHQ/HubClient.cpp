@@ -195,53 +195,73 @@ void HubClient::changed()
 
 // ---- The key ----
 
-#ifndef _WIN32
-// Where the system has no password store (a Linux desktop without one): a file only this person can read.
-static boost::filesystem::path key_file() { return boost::filesystem::path(data_dir()) / "hub-key"; }
+// Connecting is done once, so the key has to outlive every update of the app. On Windows and Linux the system's password
+// store does that. A Mac's keychain gives an entry only to the signature that made it, and asks for the Mac's password after
+// an update that is signed another way; there, and on a Linux desktop without a store, it is a file only this person can read.
+#ifdef __APPLE__
+constexpr bool KEY_IN_STORE = false;
+#else
+constexpr bool KEY_IN_STORE = true;
 #endif
+
+static boost::filesystem::path key_file() { return boost::filesystem::path(data_dir()) / "hub-key"; }
+
+static bool write_key_file(const std::string& hub, const std::string& key)
+{
+    // Written beside it and moved in place: an app that is closed halfway leaves the old one.
+    const boost::filesystem::path file = key_file(), fresh = file.string() + ".new";
+    { std::ofstream(fresh.string(), std::ios::trunc); }
+    boost::system::error_code ec;
+    boost::filesystem::permissions(fresh, boost::filesystem::owner_read | boost::filesystem::owner_write, ec);
+    if (ec)
+        return false;
+    {
+        std::ofstream out(fresh.string(), std::ios::trunc);
+        out << hub << "\n" << key << "\n";
+        out.close();
+        if (!out.good())
+            return false;
+    }
+    boost::filesystem::rename(fresh, file, ec);
+    return !ec;
+}
 
 void HubClient::load_key()
 {
     m_key.clear();
+#ifndef _WIN32
+    std::ifstream in(key_file().string());
+    std::string   hub, key;
+    if (std::getline(in, hub) && std::getline(in, key) && hub == m_hub)
+        m_key = key;
+#endif
+    if (!m_key.empty())
+        return;
     wxString      user;
     wxSecretValue secret;
-    if (wxSecretStore store = wxSecretStore::GetDefault(); store.IsOk() && store.Load(secret_service(), user, secret) && secret.IsOk() &&
-                                                           into_u8(user) == m_hub)
-        m_key.assign(static_cast<const char*>(secret.GetData()), secret.GetSize());
-#ifndef _WIN32
-    if (m_key.empty()) {
-        std::ifstream in(key_file().string());
-        std::string   hub, key;
-        if (std::getline(in, hub) && std::getline(in, key) && hub == m_hub)
-            m_key = key;
-    }
-#endif
+    wxSecretStore store = wxSecretStore::GetDefault();
+    if (!store.IsOk() || !store.Load(secret_service(), user, secret) || !secret.IsOk() || into_u8(user) != m_hub)
+        return;
+    m_key.assign(static_cast<const char*>(secret.GetData()), secret.GetSize());
+    if (!KEY_IN_STORE && write_key_file(m_hub, m_key))    // it was kept there before
+        store.Delete(secret_service());
 }
 
 bool HubClient::store_key(const std::string& key)
 {
     wxSecretStore store = wxSecretStore::GetDefault();
     if (key.empty()) {
-        if (store.IsOk())
+        if (KEY_IN_STORE && store.IsOk())
             store.Delete(secret_service());
-#ifndef _WIN32
         boost::system::error_code ec;
         boost::filesystem::remove(key_file(), ec);
-#endif
         return true;
     }
-    if (store.IsOk() && store.Save(secret_service(), from_u8(m_hub), wxSecretValue(from_u8(key))))
+    if (KEY_IN_STORE && store.IsOk() && store.Save(secret_service(), from_u8(m_hub), wxSecretValue(from_u8(key))))
         return true;
 #ifndef _WIN32
-    const boost::filesystem::path file = key_file();
-    { std::ofstream(file.string(), std::ios::trunc); }
-    boost::system::error_code ec;
-    boost::filesystem::permissions(file, boost::filesystem::owner_read | boost::filesystem::owner_write, ec);
-    if (!ec) {
-        std::ofstream out(file.string(), std::ios::trunc);
-        out << m_hub << "\n" << key << "\n";
-        return out.good();
-    }
+    if (write_key_file(m_hub, key))
+        return true;
 #endif
     BOOST_LOG_TRIVIAL(warning) << "HubClient: the sign-in could not be stored, so it lasts until the app closes";
     return false;
