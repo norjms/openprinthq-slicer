@@ -43,6 +43,32 @@
     node.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
     return node;
   };
+  // The square a project or a file shows itself in: its picture when `find` brings one, and words when there is none.
+  window.pictured = (find) => {
+    const box = el("div.thumb.none");
+    Promise.resolve(find).then((got) => {
+      if (typeof got === "string") got = { url: got };
+      if (got.url) box.replaceWith(el("img.thumb", { alt: "", src: got.url }));
+      else box.textContent = got.words || "No picture";
+    });
+    return box;
+  };
+  // A project's picture is that of the newest version's project file, or of the first file there that has one. `get`
+  // answers a path with {status, body} and `picture` answers one with a data URL.
+  const covers = new Map();
+  window.cover = (project, get, picture) => {
+    const key = `${project.id} ${project.updated_at}`;
+    if (!covers.has(key)) covers.set(key, (async () => {
+      if (project.picture_file) return picture(`/library/files/${project.picture_file}/picture`);
+      const answer = await get(`/desktop/projects/${project.id}`);
+      if (!(answer.status >= 200 && answer.status < 300 && answer.body)) { covers.delete(key); return ""; }
+      const files = (answer.body.versions || []).flatMap((v) => [...(v.files || [])].sort((a, b) => (b.kind === "project") - (a.kind === "project")));
+      if (!files.length) return { words: "No files yet" };
+      for (const file of files.slice(0, 3)) { const url = await picture(`/library/files/${file.id}/picture`); if (url) return url; }
+      return "";
+    })());
+    return covers.get(key);
+  };
   window.$ = (selector) => document.querySelector(selector);
   window.show = (selector, on) => { document.querySelectorAll(selector).forEach((node) => { node.hidden = !on; }); };
   window.color = (value) => /^#[0-9a-f]{6}/i.test(value || "") ? value.slice(0, 7) : "#8a97a3";

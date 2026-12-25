@@ -5,7 +5,7 @@ body { flex-direction: row; } nav { width: 262px; flex: none; padding: 20px 16px
 nav button { text-align: left; border-color: transparent; background: none; } nav button.on { background: var(--selected); color: #fff; } nav .who { margin-bottom: 10px; display: grid; gap: 8px; } nav .who button { text-align: center; } nav .who .plain { text-align: left; padding: 4px 0; }
 #right { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 28px 34px 0; } .start { display: flex; gap: 14px; margin-bottom: 26px; } .start .tile { width: 230px; padding: 18px; } .start b { font-family: Sora; display: block; margin-bottom: 3px; }
 body { overflow: hidden; } .list { flex: 1; overflow: hidden auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; align-content: start; padding: 2px 2px 26px; }
-.thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: rgba(20, 30, 38, .5); display: block; margin-bottom: 8px; } .file { position: relative; } .file .x { position: absolute; right: 8px; top: 8px; padding: 6px 9px; border-radius: 9px; background: rgba(23, 32, 40, .85); display: none; } .file:hover .x, .file .x:focus-visible { display: block; }
+.thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: rgba(20, 30, 38, .5); display: block; margin-bottom: 8px; } .thumb.none { display: grid; place-items: center; color: var(--muted); font-size: 13px; } .file { position: relative; } .file .x { position: absolute; right: 8px; top: 8px; padding: 6px 9px; border-radius: 9px; background: rgba(23, 32, 40, .85); display: none; } .file:hover .x, .file .x:focus-visible { display: block; }
 </style></head><body>
 <nav><div class="card who" id="who"></div><button data-page="recent" class="on">Recent</button><button data-page="projects">Hub projects</button><span class="grow"></span><button id="wiki">OrcaSlicer wiki</button></nav>
 <section id="right">
@@ -46,7 +46,8 @@ function draw() {
   }
   if (why || !projects) return list.replaceChildren(empty(why || "Asking your hub..."));
   const rows = projects.filter((r) => r.name.toLowerCase().includes(words));
-  list.replaceChildren(...rows.map((r) => { const img = el("img.thumb", { alt: "" }); if (r.picture_file) get("ophq_picture", `/library/files/${r.picture_file}/picture`).then((a) => { if (a.picture) img.src = a.picture; }); return el("button.tile", { type: "button", onclick: () => host.post({ command: "ophq_open", path: `/projects/${r.id}` }) }, img, el("div.cut", {}, r.name), el("div.small.muted", {}, ago(r.updated_at))); }), ...(rows.length ? [] : [empty(words ? "Nothing matches that." : "Your hub has no projects yet.")]));
+  list.replaceChildren(...rows.map((r) => el("button.tile", { type: "button", onclick: () => host.post({ command: "ophq_open", path: `/projects/${r.id}` }) },
+    pictured(hub.desktop ? cover(r, (path) => get("ophq_get", path), async (path) => (await get("ophq_picture", path)).picture || "") : ""), el("div.cut", {}, r.name), el("div.small.muted", {}, ago(r.updated_at)))), ...(rows.length ? [] : [empty(words ? "Nothing matches that." : "Your hub has no projects yet.")]));
 }
 async function load() {
   why = ""; projects = null; draw();

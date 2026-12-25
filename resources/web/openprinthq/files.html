@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>Files</title><link rel="stylesheet" href="ophq.css"><script src="host.js"></script>
 <style>
 main { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; } .list { overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; align-content: start; padding: 2px; }
-.thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: rgba(20, 30, 38, .5); display: block; margin-bottom: 8px; } .side { overflow: auto; display: grid; gap: 10px; align-content: start; }
+.thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: rgba(20, 30, 38, .5); display: block; margin-bottom: 8px; } .thumb.none { display: grid; place-items: center; color: var(--muted); font-size: 13px; } .side { overflow: auto; display: grid; gap: 10px; align-content: start; }
 .version { padding: 9px 12px; border-radius: 12px; } .bar-row { padding: 0 24px 10px; } .empty { grid-column: 1 / -1; text-align: center; padding: 50px 20px; }
 #save { flex: 1; padding: 6px 24px; display: grid; gap: 14px; align-content: start; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .two .tile { padding: 18px; } .two b { font-family: Sora; display: block; margin-bottom: 4px; }
 </style></head><body>
@@ -18,8 +18,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; } 
 let S = {}, hub = {}, kind = "projects", rows = [], models = [], current = null, detail = null, version = 0, picked = new Map(), busy = false, turn = 0;
 const pictures = new Map();
 const open = () => S.mode === "open";
-async function picture(img, path) { if (!pictures.has(path)) pictures.set(path, host.picture(path)); const url = await pictures.get(path); if (url) img.src = url; else img.style.visibility = "hidden"; }
-const thumb = (path) => { const img = el("img.thumb", { alt: "" }); if (path) picture(img, path); return img; };
+const picture = (path) => { if (!pictures.has(path)) pictures.set(path, host.picture(path)); return pictures.get(path); };
+const thumb = (path) => pictured(path ? picture(path) : "");
 const projectFile = (v) => (v.files || []).find((f) => f.kind === "project");
 function draw() {
   if (S.mode === "save") return;                 // that page has no list
@@ -28,7 +28,7 @@ function draw() {
   const source = (kind === "projects" ? rows : models).filter((r) => !words || (r.name || r.title || "").toLowerCase().includes(words));
   source.sort((a, b) => sort === "name" ? (a.name || a.title).localeCompare(b.name || b.title) : String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")));
   $("#list").replaceChildren(...source.slice(0, 200).map((r) => kind === "projects"
-    ? el("button.tile" + (current === r.id ? ".on" : ""), { type: "button", onclick: () => look(r.id), ondblclick: () => take() }, thumb(r.picture_file ? `/library/files/${r.picture_file}/picture` : ""), el("div.cut", {}, r.name), el("div.small.muted", {}, [r.versions ? `${r.versions} ${r.versions === 1 ? "version" : "versions"}` : "", ago(r.updated_at)].filter(Boolean).join(", ")))
+    ? el("button.tile" + (current === r.id ? ".on" : ""), { type: "button", onclick: () => look(r.id), ondblclick: () => take() }, pictured(cover(r, host.get, picture)), el("div.cut", {}, r.name), el("div.small.muted", {}, [r.versions ? `${r.versions} ${r.versions === 1 ? "version" : "versions"}` : "", ago(r.updated_at)].filter(Boolean).join(", ")))
     : el("button.tile" + (picked.has(r.id) ? ".on" : ""), { type: "button", onclick: () => { if (picked.has(r.id)) picked.delete(r.id); else { if (open()) picked.clear(); picked.set(r.id, { file_id: r.id, filename: r.filename }); } draw(); }, ondblclick: () => take() }, thumb(r.has_picture ? `/library/files/${r.id}/picture` : ""), el("div.cut", {}, r.title), el("div.small.muted", {}, [r.kind.toUpperCase(), ago(r.created_at)].filter(Boolean).join(", ")))),
     ...(source.length ? [] : [el("div.empty.muted", {}, busy ? "Asking your hub..." : words ? "Nothing on your hub matches that." : kind === "projects" ? "Your hub has no projects yet." : "Your hub has no models yet.")]));
   side();
