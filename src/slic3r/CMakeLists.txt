@@ -610,6 +610,18 @@ set(SLIC3R_GUI_SOURCES
     GUI/RammingChart.hpp
     GUI/RecenterDialog.cpp
     GUI/RecenterDialog.hpp
+    GUI/OpenPrintHQ/HubApp.cpp
+    GUI/OpenPrintHQ/HubApp.hpp
+    GUI/OpenPrintHQ/HubClient.cpp
+    GUI/OpenPrintHQ/HubClient.hpp
+    GUI/OpenPrintHQ/HubDialogs.cpp
+    GUI/OpenPrintHQ/HubDialogs.hpp
+    GUI/OpenPrintHQ/HubFiles.cpp
+    GUI/OpenPrintHQ/HubFiles.hpp
+    GUI/OpenPrintHQ/HubPrinters.cpp
+    GUI/OpenPrintHQ/HubPrinters.hpp
+    GUI/OpenPrintHQ/HubTabPanel.cpp
+    GUI/OpenPrintHQ/HubTabPanel.hpp
     GUI/ReleaseNote.cpp
     GUI/ReleaseNote.hpp
     GUI/RemovableDriveManager.cpp

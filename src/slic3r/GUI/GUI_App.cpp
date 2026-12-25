@@ -7,6 +7,9 @@
 #include "libslic3r/Platform.hpp"
 #include <future>
 #include "GUI_App.hpp"
+#include "OpenPrintHQ/HubApp.hpp"
+#include "OpenPrintHQ/HubFiles.hpp"
+#include "OpenPrintHQ/HubPrinters.hpp"
 #ifdef __APPLE__
 #include "MacUpdater.hpp"
 #endif
@@ -1106,6 +1109,7 @@ void GUI_App::post_init()
     if (this->preset_updater) { // G-Code Viewer does not initialize preset_updater.
         CallAfter([this] {
             bool cw_showed = this->config_wizard_startup();
+            HubApp::start();
 
             if (!app_config->get_stealth_mode()) {
                 std::string http_url = get_http_url(app_config->get_country_code());
@@ -5475,6 +5479,8 @@ void GUI_App::persist_window_geometry(wxTopLevelWindow *window, bool default_max
 void GUI_App::load_project(wxWindow *parent, wxString& input_file) const
 {
     input_file.Clear();
+    if (HubFiles::ask_open(parent ? parent : GetTopWindow(), input_file) != HubFiles::Asked::NotAsked)
+        return;
     wxFileDialog dialog(parent ? parent : GetTopWindow(),
         _L("Choose one file (3MF):"),
         from_u8(app_config->get_last_dir()), "",
@@ -5487,6 +5493,8 @@ void GUI_App::load_project(wxWindow *parent, wxString& input_file) const
 void GUI_App::import_model(wxWindow *parent, wxArrayString& input_files) const
 {
     input_files.Clear();
+    if (HubFiles::ask_add(parent ? parent : GetTopWindow(), input_files) != HubFiles::Asked::NotAsked)
+        return;
     wxFileDialog dialog(parent ? parent : GetTopWindow(),
 #ifdef __APPLE__
         _L("Choose one or more files (3MF/STEP/STL/SVG/OBJ/AMF/USD*/ABC/PLY):"),
@@ -5722,6 +5730,8 @@ int GUI_App::request_user_unbind(std::string dev_id, const std::string& provider
 
 std::string GUI_App::handle_web_request(std::string cmd)
 {
+    if (HubApp::home_command(cmd))
+        return "";
     try {
         //BBS use nlohmann json format
         std::stringstream ss(cmd), oss;
@@ -11176,7 +11186,8 @@ bool GUI_App::config_wizard_startup()
 {
     if (!m_app_conf_exists || preset_bundle->printers.only_default_printers()) {
         BOOST_LOG_TRIVIAL(info) << "run wizard...";
-        run_wizard(RunReason::RR_DATA_EMPTY);
+        HubApp::start();
+        HubApp::first_run();
         BOOST_LOG_TRIVIAL(info) << "finished run wizard";
         return true;
     } /*else if (get_app_config()->legacy_datadir()) {
@@ -11445,6 +11456,8 @@ void GUI_App::disassociate_url(std::wstring url_prefix)
 
 void GUI_App::start_download(std::string url)
 {
+    if (HubApp::link(url))
+        return;
     if (!plater_) {
         BOOST_LOG_TRIVIAL(error) << "Could not start URL download: plater is nullptr.";
         return;

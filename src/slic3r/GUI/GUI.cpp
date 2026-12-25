@@ -1,4 +1,5 @@
 #include "GUI.hpp"
+#include "OpenPrintHQ/HubDialogs.hpp"
 #include "GUI_App.hpp"
 #include "ICloudServiceAgent.hpp"
 #include "format.hpp"
@@ -582,7 +583,7 @@ wxString file_url_from_path(const boost::filesystem::path &path)
 
 void about()
 {
-    AboutDialog dlg;
+    HubAboutDialog dlg(wxGetApp().GetTopWindow());
     dlg.ShowModal();
 }
 

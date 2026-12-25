@@ -2230,6 +2230,11 @@ void PreferencesDialog::add_preference_rows(wxFlexGridSizer* g_sizer, const std:
     for (const Ops::Preference& p : Ops::preferences()) {
         if (p.tab != tab || (p.shown != nullptr && !p.shown()))
             continue;
+        static const std::set<std::string> not_here{"region", "stealth_mode", "hide_login_side_panel", "update_channel", "sync_user_preset", "sync_system_preset",
+                                                    SETTING_USE_ENCRYPTED_TOKEN_FILE, "installed_networking", SETTING_NETWORK_PLUGIN_VERSION, "use_printer_agents",
+                                                    "allow_abnormal_storage", "skip_ams_blacklist_check"};
+        if (not_here.count(p.key) != 0)
+            continue;
         if (p.section != section) {
             section = p.section;
             g_sizer->Add(create_item_title(translated(section)), 1, wxEXPAND);

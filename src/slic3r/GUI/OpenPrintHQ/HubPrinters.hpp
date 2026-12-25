@@ -7,7 +7,12 @@
 #include <nlohmann/json.hpp>
 #include <wx/string.h>
 
-namespace Slic3r { namespace GUI {
+namespace Slic3r {
+
+// The filament sync reads the hub and not the printer.
+constexpr bool HUB_SYNCS_FILAMENT = true;
+
+namespace GUI {
 
 // The hub's printers as the slicer uses them: a printer preset for each, named as the hub names the printer, and the
 // filament each has loaded. UI thread.

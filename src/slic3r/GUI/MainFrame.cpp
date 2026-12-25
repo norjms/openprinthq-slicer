@@ -1,4 +1,6 @@
 #include "MainFrame.hpp"
+#include "OpenPrintHQ/HubApp.hpp"
+#include "OpenPrintHQ/HubTabPanel.hpp"
 #include "ToolbarCustomizeDialog.hpp"
 #include "slic3r/plugin/host/PluginPages.hpp"
 
@@ -899,8 +901,7 @@ bool MainFrame::handle_global_shortcut(const KeyChord& chord)
     case Shortcut::GoToPrepare: m_tabpanel->SelectPageByName(TAB_ID_PREPARE); break;
     case Shortcut::GoToPreview: m_tabpanel->SelectPageByName(TAB_ID_PREVIEW); break;
     case Shortcut::GoToDevice:
-        if (!m_tabpanel->SelectPageByName(TAB_ID_MONITOR))
-            m_tabpanel->SelectPageByName(TAB_ID_MONITOR_WEB);
+        m_tabpanel->SelectPageByName(TAB_ID_HUB);
         break;
     case Shortcut::GoToMultiDevice: m_tabpanel->SelectPageByName(TAB_ID_MULTI_DEVICE); break;
     case Shortcut::GoToProject:     m_tabpanel->SelectPageByName(TAB_ID_PROJECT); break;
@@ -942,16 +943,11 @@ bool MainFrame::handle_global_shortcut(const KeyChord& chord)
         m_print_enable = get_enable_print_status();
         m_print_btn->Enable(m_print_enable);
         if (m_print_enable) {
-            if (wxGetApp().preset_bundle->use_bbl_network() || wxGetApp().app_config->get_bool("use_printer_agents"))
-                wxPostEvent(m_plater, SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
-            else
-                wxPostEvent(m_plater, SimpleEvent(EVT_GLTOOLBAR_SEND_GCODE));
+            wxPostEvent(m_plater, SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
         }
         return false;
     case Shortcut::ExportSlicedFile:
-        if (can_export_gcode())
-            wxPostEvent(m_plater, SimpleEvent(EVT_GLTOOLBAR_EXPORT_SLICED_FILE));
-        return false;
+        return false; // OpenPrintHQ: sliced files go to the hub
     case Shortcut::PrintHostQueue: m_printhost_queue_dlg->Show(); break;
     case Shortcut::ToggleRunScript: wxGetApp().run_script_panel().toggle(); break;
     case Shortcut::SpeedDial:
@@ -1715,7 +1711,11 @@ void MainFrame::init_tabpanel() {
         //BBS add pages
     m_monitor_page = new LazyPage<MonitorPanel>(m_tabpanel, TAB_ID_MONITOR, 20);
     m_lazy_pages.push_back(m_monitor_page);
-    m_tabpanel->AddPage(TAB_ID_MONITOR, m_monitor_page, _L("Device"), "tab_monitor_active");
+    // OpenPrintHQ: the Hub tab stands where Device was. The Device, Multi-device and Calibration pages are never in the
+    // tab bar, so their panels are never built.
+    m_hub_page = new LazyPage<HubTabPanel>(m_tabpanel, TAB_ID_HUB, -1);
+    m_lazy_pages.push_back(m_hub_page);
+    m_tabpanel->AddPage(TAB_ID_HUB, m_hub_page, _L("Hub"), "ophq_tab_hub");
 
     m_printer_view_page = new LazyPage<PrinterWebView>(m_tabpanel, TAB_ID_MONITOR_WEB, 50, [this](wxWindow* parent) {
         auto* view = new PrinterWebView(parent);
@@ -1730,11 +1730,6 @@ void MainFrame::init_tabpanel() {
 
     m_multi_machine_page = new LazyPage<MultiMachinePage>(m_tabpanel, TAB_ID_MULTI_DEVICE, 40);
     m_lazy_pages.push_back(m_multi_machine_page);
-    if (wxGetApp().is_enable_multi_machine()) {
-        // TODO: change the bitmap
-        m_tabpanel->AddPage(TAB_ID_MULTI_DEVICE, m_multi_machine_page, _L("Multi-device"), "tab_multi_active");
-    }
-
     m_project_page = new LazyPage<ProjectPanel>(m_tabpanel, TAB_ID_PROJECT, 60);
     m_lazy_pages.push_back(m_project_page);
     m_tabpanel->AddPage(TAB_ID_PROJECT, m_project_page, _L("Project"), "tab_auxiliary_active");
@@ -1743,7 +1738,6 @@ void MainFrame::init_tabpanel() {
     // then never builds its panel.
     m_calibration_page = new LazyPage<CalibrationPanel>(m_tabpanel, TAB_ID_CALIBRATION, 30);
     m_lazy_pages.push_back(m_calibration_page);
-    m_tabpanel->AddPage(TAB_ID_CALIBRATION, m_calibration_page, _L("Calibration"), "tab_calibration_active");
 
     // Plugin pages are appended after the built-in tabs; their ids are namespaced
     // (plugin.<plugin_key>.<name>) so they can't collide with the built-in TAB_ID_* constants.
@@ -1764,105 +1758,11 @@ void MainFrame::init_tabpanel() {
 }
 
 // SoftFever
-void MainFrame::show_device(bool should_use_native) {
-    auto idx = -1;
-
-    const bool use_printer_agents = wxGetApp().app_config->get_bool("use_printer_agents");
-
-    if (MonitorPanel* monitor = MonitorPanel::if_built())
-        monitor->update_web_tab();
-
-    if (use_printer_agents) {
-        if (!m_monitor_page->in_book()) {
-            if ((idx = m_tabpanel->FindPage(m_printer_view_page)) != wxNOT_FOUND) {
-                m_printer_view_page->Show(false);
-                m_tabpanel->RemovePage(idx);
-            }
-            m_monitor_page->Show(false);
-            m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_PREVIEW}), TAB_ID_MONITOR, m_monitor_page,
-                                   _L("Device"), "tab_monitor_active");
-        }
-
-        if (wxGetApp().is_enable_multi_machine()) {
-            // TODO: change the bitmap
-            if (!m_multi_machine_page->in_book()) {
-                m_multi_machine_page->Show(false);
-                m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_MONITOR}),
-                                       TAB_ID_MULTI_DEVICE, m_multi_machine_page, _L("Multi-device"), "tab_multi_active");
-            }
-        }
-        if (!m_calibration_page->in_book()) {
-            m_calibration_page->Show(false);
-            m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_PROJECT}), TAB_ID_CALIBRATION, m_calibration_page,
-                                   _L("Calibration"), "tab_calibration_active");
-        }
-
-#ifdef _MSW_DARK_MODE
-        wxGetApp().UpdateDarkUIWin(this);
-#endif // _MSW_DARK_MODE
-
-        fit_tab_labels(); // ORCA on printer change
-        m_plugin_pages->relayout(); // re-sync plugin tabs against the native tabs just mutated above
-        if (m_prebuild_started)
-            m_idle.start();
-        return;
-    }
-
-    if (should_use_native) {
-        if (m_monitor_page->in_book()) {
-            fit_tab_labels(); // ORCA on printer change - same button layout
-            return;
-        }
-        // Remove printer view
-        if ((idx = m_tabpanel->FindPage(m_printer_view_page)) != wxNOT_FOUND) {
-            m_printer_view_page->Show(false);
-            m_tabpanel->RemovePage(idx);
-        }
-
-        // Insert monitor page
-        m_monitor_page->Show(false);
-        m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_PREVIEW}), TAB_ID_MONITOR, m_monitor_page,
-                               _L("Device"), "tab_monitor_active");
-
-        if (wxGetApp().is_enable_multi_machine()) {
-            // TODO: change the bitmap
-            m_multi_machine_page->Show(false);
-            m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_MONITOR}), TAB_ID_MULTI_DEVICE, m_multi_machine_page,
-                                   _L("Multi-device"), "tab_multi_active");
-        }
-        m_calibration_page->Show(false);
-        // Last of the built-in tabs, but plugin tabs already sit past it — anchor rather than
-        // append, so its position doesn't depend on the relayout() below running afterwards.
-        m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_PROJECT}), TAB_ID_CALIBRATION, m_calibration_page,
-                               _L("Calibration"), "tab_calibration_active");
-
-#ifdef _MSW_DARK_MODE
-        wxGetApp().UpdateDarkUIWin(this);
-#endif // _MSW_DARK_MODE
-
-    } else {
-        if (m_printer_view_page->in_book()) {
-            fit_tab_labels(); // ORCA on printer change - same button layout
-            return;
-        }
-        if ((idx = m_tabpanel->FindPage(m_calibration_page)) != wxNOT_FOUND) {
-            m_calibration_page->Show(false);
-            m_tabpanel->RemovePage(idx);
-        }
-        if ((idx = m_tabpanel->FindPage(m_multi_machine_page)) != wxNOT_FOUND) {
-            m_multi_machine_page->Show(false);
-            m_tabpanel->RemovePage(idx);
-        }
-        if ((idx = m_tabpanel->FindPage(m_monitor_page)) != wxNOT_FOUND) {
-            m_monitor_page->Show(false);
-            m_tabpanel->RemovePage(idx);
-        }
-        m_printer_view_page->Show(false);
-        m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_PREVIEW}), TAB_ID_MONITOR, m_printer_view_page,
-                               _L("Device"), "tab_monitor_active");
-    }
-    fit_tab_labels(); // ORCA on printer change
-    m_plugin_pages->relayout(); // re-sync plugin tabs against the native tabs just mutated above
+void MainFrame::show_device(bool /*should_use_native*/)
+{
+    // OpenPrintHQ: the Hub tab is the same for every printer.
+    fit_tab_labels();
+    m_plugin_pages->relayout();
     if (m_prebuild_started)
         m_idle.start();
 }
@@ -2310,6 +2210,7 @@ const char* print_select_type_key(MainFrame::PrintSelectType type)
     case MainFrame::eSendToPrinter:       return "send_to_printer";
     case MainFrame::eSendToPrinterAll:    return "send_to_printer_all";
     case MainFrame::ePrintMultiMachine:   return "print_multi_machine";
+    case MainFrame::eSaveProjectToHub:    return "save_project_to_hub";
     case MainFrame::eUploadGcode:         break; // Orca: no dropdown entry, never selectable
     }
     return "";
@@ -2319,8 +2220,9 @@ const char* print_select_type_key(MainFrame::PrintSelectType type)
 wxString print_select_type_label(MainFrame::PrintSelectType type)
 {
     switch (type) {
-    case MainFrame::ePrintAll:            return _L("Print all");
-    case MainFrame::ePrintPlate:          return _L("Print plate");
+    case MainFrame::ePrintAll:            return _L("Send all to hub");
+    case MainFrame::ePrintPlate:          return _L("Send to hub");
+    case MainFrame::eSaveProjectToHub:    return _L("Save project to hub");
     case MainFrame::eExportSlicedFile:    return _L("Export plate sliced file");
     case MainFrame::eExportAllSlicedFile: return _L("Export all sliced file");
     case MainFrame::eExportGcode:         return _L("Export G-code file");
@@ -2330,57 +2232,23 @@ wxString print_select_type_label(MainFrame::PrintSelectType type)
     case MainFrame::ePrintMultiMachine:   return _L("Send to Multi-device");
     case MainFrame::eUploadGcode:         break; // Orca: no dropdown entry, never selectable
     }
-    return _L("Print plate");
+    return _L("Send to hub");
 }
 } // namespace
 
 std::vector<MainFrame::PrintSelectType> MainFrame::available_print_actions() const
 {
-    std::vector<PrintSelectType> actions;
-    const auto preset_bundle      = wxGetApp().preset_bundle;
-    const bool use_printer_agents = wxGetApp().app_config->get_bool("use_printer_agents");
-
-    if (preset_bundle && !preset_bundle->is_bbl_vendor() && !use_printer_agents) {
-        // ThirdParty actions
-        actions.push_back(eSendGcode);
-        // Orca: when the printer accepts a .gcode.3mf (the "Support 3MF as gcode" option),
-        // also offer exporting the sliced .gcode.3mf bundle
-        const auto* use_3mf_opt = preset_bundle->printers.get_edited_preset().config.option<ConfigOptionBool>("use_3mf");
-        if (use_3mf_opt != nullptr && use_3mf_opt->value)
-            actions.push_back(eExportSlicedFile);
-        actions.push_back(eExportGcode);
-        return actions;
-    }
-
-    // Orca Slicer actions
-    bool support_send      = true;
-    bool support_print_all = true;
-    if (preset_bundle && !preset_bundle->use_bbl_network() && !use_printer_agents) {
-        support_send = false; // All 3rd print hosts do not have the send options
-
-        const auto& cfg           = preset_bundle->printers.get_edited_preset().config;
-        const auto* host_type_opt = cfg.option<ConfigOptionEnum<PrintHostType>>("host_type");
-        // Only simply print support uploading all plates
-        support_print_all = host_type_opt != nullptr && host_type_opt->value == PrintHostType::htSimplyPrint;
-    }
-
-    actions.push_back(ePrintPlate);
-    if (support_print_all)
-        actions.push_back(ePrintAll);
-    if (support_send) {
-        actions.push_back(eSendToPrinter);
-        actions.push_back(eSendToPrinterAll);
-    }
-    if (enable_multi_machine)
-        actions.push_back(ePrintMultiMachine);
-    actions.push_back(eExportSlicedFile);
-    actions.push_back(eExportAllSlicedFile);
-    actions.push_back(eExportGcode);
-    return actions;
+    // OpenPrintHQ: every printer is one of the hub's, so there is one way out of the slicer. No G-code or sliced files.
+    return {ePrintPlate, ePrintAll, eSaveProjectToHub};
 }
 
 void MainFrame::select_print_action(PrintSelectType select_type)
 {
+    if (select_type == eSaveProjectToHub) {
+        // Done at once: the button stays on sending plates.
+        CallAfter([] { HubApp::send(-1, true); });
+        return;
+    }
     m_print_btn->SetLabel(print_select_type_label(select_type));
     m_print_select = select_type;
     remember_print_select(select_type);
@@ -2435,7 +2303,7 @@ wxBoxSizer* MainFrame::create_side_tools()
     m_filament_group_btn->SetStyle(ButtonStyle::Confirm, ButtonType::Circle);
     m_filament_group_btn->SetCanFocus(false);
     m_filament_group_btn->Hide(); // update_filament_group_btn() shows it
-    m_print_btn = new SideButton(print_panel, _L("Print plate"), "");
+    m_print_btn = new SideButton(print_panel, _L("Send to hub"), "");
     m_print_option_btn = new SideButton(print_panel, "", "sidebutton_dropdown", 0, 14);
 
     // Orca: restore the last used print/export action if the user opted to remember it
@@ -3111,7 +2979,7 @@ wxMenu* MainFrame::generate_help_menu()
     append_shortcut_item(helpMenu, Shortcut::KeyboardShortcuts, false, _L("Keyboard Shortcuts"), _L("Show the list of keyboard shortcuts"),
         [](wxCommandEvent&) { wxGetApp().keyboard_shortcuts(ShortcutContext::Global); });
     // Show Beginner's Tutorial
-    append_menu_item(helpMenu, wxID_ANY, _L("Setup Wizard"), _L("Setup Wizard"), [](wxCommandEvent &) {wxGetApp().ShowUserGuide();});
+    append_menu_item(helpMenu, wxID_ANY, _L("Connect to Your Hub") + dots, _L("Connect this computer to your OpenPrintHQ hub"), [](wxCommandEvent&) { HubApp::connect(); });
 
     helpMenu->AppendSeparator();
 
@@ -3119,20 +2987,11 @@ wxMenu* MainFrame::generate_help_menu()
     append_menu_item(helpMenu, wxID_ANY, _L("Show Configuration Folder"), _L("Show Configuration Folder"),
         [](wxCommandEvent&) { Slic3r::GUI::desktop_open_datadir_folder(); });
 
-    append_menu_item(helpMenu, wxID_ANY, _L("Migrate Filament Presets"),
-        _L("Bring back filament presets that a profile update removed from printers they were made for"),
-        [](wxCommandEvent&) { wxGetApp().check_legacy_user_filament_presets(true); });
-
     helpMenu->AppendSeparator();
 
     // Troubleshoot center
     append_menu_item(helpMenu, wxID_ANY, _L("Troubleshoot Center"), "",
         [](wxCommandEvent&) { wxGetApp().troubleshoot(); });
-
-    append_menu_item(helpMenu, wxID_ANY, _L("Open Network Test"), _L("Open Network Test"), [](wxCommandEvent&) {
-            NetworkTestDialog dlg(wxGetApp().mainframe);
-            dlg.ShowModal();
-        });
 
     if (wxGetApp().is_editor())
         append_menu_item(helpMenu, wxID_ANY, _L("Benchmark 3D Scene"), _L("Measure how fast the 3D scene renders in Prepare and Preview"),
@@ -3163,14 +3022,6 @@ wxMenu* MainFrame::generate_help_menu()
     //    [](wxCommandEvent&) {
     //        //TODO
     //    });
-    // Check New Version
-    append_menu_item(helpMenu, wxID_ANY, _L("Check for Updates"), _L("Check for Updates"),
-        [](wxCommandEvent&) {
-            wxGetApp().check_new_version_sf(1);
-        }, "", nullptr, []() {
-            return true;
-        });
-
     // About
 #ifndef __APPLE__
     wxString about_title = wxString::Format(_L("&About %s"), SLIC3R_APP_FULL_NAME);
@@ -3308,21 +3159,6 @@ void MainFrame::init_menubar_as_editor()
             [this](){return focused_code_editor() != nullptr || (m_plater != nullptr && can_save_as()); }, this);
 #endif
 
-        // BBS: publish
-        fileMenu->AppendSeparator();
-        auto publish_handler = [this](wxCommandEvent&) { publish_project(); };
-
-#ifndef __APPLE__
-        append_shortcut_item(fileMenu, Shortcut::Publish3mf, true, _L("Publish 3MF") + dots, _L("Export a 3MF file with the selected settings embedded"),
-            publish_handler, "menu_publish", nullptr,
-            [this](){return can_export_model(); }, this);
-#else
-        append_shortcut_item(fileMenu, Shortcut::Publish3mf, true, _L("Publish 3MF") + dots, _L("Export a 3MF file with the selected settings embedded"),
-            publish_handler, "", nullptr,
-            [this](){return can_export_model(); }, this);
-#endif
-
-
         fileMenu->AppendSeparator();
 
         // BBS
@@ -3365,23 +3201,6 @@ void MainFrame::init_menubar_as_editor()
         append_menu_item(export_menu, wxID_ANY, _L("Export Generic 3MF") + dots/* + "\t" + ctrl + "G"*/, _L("Export 3MF file without using some 3mf-extensions"),
             [this](wxCommandEvent&) { if (m_plater) m_plater->export_core_3mf(); }, "menu_export_sliced_file", nullptr,
             [this](){return can_export_model(); }, this);
-        // BBS export .gcode.3mf
-        append_shortcut_item(export_menu, Shortcut::ExportSlicedFile, true, _L("Export plate sliced file") + dots, _L("Export current sliced file"),
-            [this](wxCommandEvent&) { if (m_plater) wxPostEvent(m_plater, SimpleEvent(EVT_GLTOOLBAR_EXPORT_SLICED_FILE)); }, "menu_export_sliced_file", nullptr,
-            [this](){return can_export_gcode(); }, this);
-
-        append_menu_item(export_menu, wxID_ANY, _L("Export all plate sliced file") + dots/* + "\t" + ctrl + "G"*/, _L("Export all plate sliced file"),
-            [this](wxCommandEvent&) { if (m_plater) wxPostEvent(m_plater, SimpleEvent(EVT_GLTOOLBAR_EXPORT_ALL_SLICED_FILE)); }, "menu_export_sliced_file", nullptr,
-            [this]() {return can_export_all_gcode(); }, this);
-
-        append_menu_item(export_menu, wxID_ANY, _L("Export G-code") + dots/* + "\t" + ctrl + "G"*/, _L("Export current plate as G-code"),
-            [this](wxCommandEvent&) { if (m_plater) m_plater->export_gcode(false); }, "menu_export_gcode", nullptr,
-            [this]() {return can_export_gcode(); }, this);
-
-        append_menu_item(export_menu, wxID_ANY, _L("Export toolpaths as OBJ") + dots, _L("Export toolpaths as OBJ"),
-            [this](wxCommandEvent&) { if (m_plater != nullptr) m_plater->export_toolpaths_to_obj(); }, "menu_export_toolpaths", nullptr,
-            [this]() {return can_export_toolpaths(); }, this);
-
         append_menu_item(
             export_menu, wxID_ANY, _L("Export Preset Bundle") + dots /* + "\t" + ctrl + "E"*/, _L("Export current configuration to files"),
             [this](wxCommandEvent &) { export_config(); },
@@ -4726,6 +4545,7 @@ void MainFrame::on_config_changed(DynamicPrintConfig* config) const
 
 void MainFrame::set_print_button_to_default(PrintSelectType select_type)
 {
+    select_type = ePrintPlate;
     // Orca: keep the user's remembered print/export action instead of resetting it to the computed
     // default. get_remembered_print_select() already rejects anything this printer does not offer.
     PrintSelectType remembered;

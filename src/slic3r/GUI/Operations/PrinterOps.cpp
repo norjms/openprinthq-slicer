@@ -101,8 +101,8 @@ Outcome<Done> open_print_dialog(const OpenPrintDialogArgs& args)
     assert(wxThread::IsMain());
     MainFrame&                  frame  = *wxGetApp().mainframe;
     Plater&                     plater = *wxGetApp().plater();
-    const std::string           host   = print_host_address(wxGetApp().preset_bundle->printers.get_edited_preset().config);
-    const Outcome<PrintRoute>   route  = print_route(args.send, args.all, frame.available_print_actions(), !host.empty());
+    // OpenPrintHQ: printing and sending are one window, Send to hub.
+    const Outcome<PrintRoute>   route  = print_route(false, args.all, frame.available_print_actions(), true);
     if (!route)
         return route.refusal();
 

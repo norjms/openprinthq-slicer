@@ -16,6 +16,7 @@
 #include "libslic3r/Utils.hpp"
 #include "libslic3r_version.h"
 #include "slic3r/GUI/AboutDialog.hpp"
+#include "slic3r/GUI/BuildCommit.hpp"
 #include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/GUI/I18N.hpp"
@@ -391,7 +392,7 @@ bool HubFilesDialog::on_command(const std::string& command, const json& payload)
 
 HubAboutDialog::HubAboutDialog(wxWindow* parent) : HubDialog(parent, "about.html", _L("About OpenPrintHQ"), wxSize(760, 560), wxSize(680, 520)) {}
 
-json HubAboutDialog::start() { return json{{"version", OPHQ_VERSION}, {"orca", SoftFever_VERSION}, {"build", GIT_COMMIT_HASH}}; }
+json HubAboutDialog::start() { return json{{"version", OPHQ_VERSION}, {"orca", SoftFever_VERSION}, {"build", build_commit_hash}}; }
 
 bool HubAboutDialog::on_command(const std::string& command, const json& payload)
 {

@@ -309,6 +309,9 @@
 #include "libslic3r/Platform.hpp"
 #include "nlohmann/json.hpp"
 
+#include "OpenPrintHQ/HubApp.hpp"
+#include "OpenPrintHQ/HubFiles.hpp"
+#include "OpenPrintHQ/HubPrinters.hpp"
 #include "PhysicalPrinterDialog.hpp"
 #include "PrintHostDialogs.hpp"
 #include "PlateSettingsDialog.hpp"
@@ -1135,9 +1138,9 @@ void Sidebar::priv::layout_printer(bool isBBL, bool isDual)
     }
 
     //btn_connect_printer->Show(!isBBL);
-    m_printer_connect->Show(!isBBL);
+    m_printer_connect->Show(false);
     //btn_sync_printer->Show(isBBL);
-    m_printer_bbl_sync->Show(isBBL);
+    m_printer_bbl_sync->Show(false);
 
     // ORCA show plate type combo box only when its supported
     PresetBundle &preset_bundle = *wxGetApp().preset_bundle;
@@ -3094,7 +3097,10 @@ Sidebar::Sidebar(Plater *parent)
             // p->editing_filament = -1;
             // wxGetApp().params_dialog()->Popup();
             // wxGetApp().get_tab(Preset::TYPE_FILAMENT)->restore_last_select_item();
-            wxGetApp().run_wizard(RunReason::RR_USER, StartPage::SP_PRINTERS);
+            if (HubPrinters::get().in_charge())
+                HubApp::refresh_printers();
+            else
+                wxGetApp().run_wizard(RunReason::RR_USER, StartPage::SP_PRINTERS);
             });
 
         wxBoxSizer* h_sizer_title = new wxBoxSizer(wxHORIZONTAL);
@@ -3644,7 +3650,7 @@ Sidebar::Sidebar(Plater *parent)
 
     ams_btn = new ScalableButton(p->m_panel_filament_title, wxID_ANY, "ams_fila_sync", wxEmptyString, wxDefaultSize, wxDefaultPosition,
                                                  wxBU_EXACTFIT | wxNO_BORDER, false, 16); // ORCA match icon size with other icons as 16x16
-    ams_btn->SetToolTip(_L("Synchronize filament list from AMS"));
+    ams_btn->SetToolTip(_L("Fill the filament list with what the printer has loaded, as your hub knows it"));
     ams_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent &e) {
         sync_ams_list();
     });
@@ -4183,14 +4189,9 @@ void Sidebar::update_all_preset_comboboxes(bool update_filament_combos)
     } else {
         //p->btn_connect_printer->Show();
         // ORCA: hide the physical-printer connection button when printer agents are enabled
-        p->m_printer_connect->Show(!use_printer_agents);
-
-        // ORCA: show/hide sync-ams button based on filament sync mode
-        auto agent = wxGetApp().getAgent();
-        if (agent && agent->get_filament_sync_mode() != FilamentSyncMode::none)
-            p->m_bpButton_ams_filament->Show();
-        else
-            p->m_bpButton_ams_filament->Hide();
+        p->m_printer_connect->Hide();
+        // OpenPrintHQ: the hub knows what every printer has loaded.
+        p->m_bpButton_ams_filament->Show();
 
         // Orca: with "Support 3MF as gcode" (use_3mf) the local export is a .gcode.3mf bundle, so when no
         // printer host/IP is configured the default action is "Export plate sliced file" (mirrors the
@@ -6904,6 +6905,11 @@ static void sync_toolhead_nozzles_from_agent(wxWindow* parent, Plater* plater, N
 
 std::optional<Ops::Refusal> Sidebar::sync_ams_list(bool is_from_big_sync_btn)
 {
+    // OpenPrintHQ: from the hub, for every kind of printer.
+    if (Slic3r::HUB_SYNCS_FILAMENT) {
+        HubPrinters::get().sync_filaments();
+        return std::nullopt;
+    }
     wxBusyCursor cursor;
     // Force load ams list
     DeviceManager* devices = wxGetApp().getDeviceManager();
@@ -15175,12 +15181,7 @@ void Plater::priv::on_action_print_plate(SimpleEvent&)
         BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << ":received print plate event\n" ;
     }
 
-    PresetBundle& preset_bundle = *wxGetApp().preset_bundle;
-    if (preset_bundle.use_bbl_network() || wxGetApp().app_config->get_bool("use_printer_agents")) {
-        open_machine_select_dialog(partplate_list.get_curr_plate_index());
-    } else {
-        q->send_gcode_legacy(PLATE_CURRENT_IDX, nullptr);
-    }
+    HubApp::send(partplate_list.get_curr_plate_index());
 }
 
 void Plater::priv::open_machine_select_dialog(int plate_idx, PrintFromType print_type)
@@ -15324,12 +15325,7 @@ void Plater::priv::on_action_print_all(SimpleEvent&)
         BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << ":received print all event\n" ;
     }
 
-    PresetBundle& preset_bundle = *wxGetApp().preset_bundle;
-    if (preset_bundle.use_bbl_network() || wxGetApp().app_config->get_bool("use_printer_agents")) {
-        open_machine_select_dialog(PLATE_ALL_IDX);
-    } else {
-        q->send_gcode_legacy(PLATE_ALL_IDX, nullptr);
-    }
+    HubApp::send(-1);
 }
 
 void Plater::priv::on_action_export_gcode(SimpleEvent&)
@@ -17735,8 +17731,13 @@ int Plater::save_project(bool saveAs, const wxString& path)
     else {
         if (!saveAs && filename.IsEmpty())
             saveAs = true;
-        if (saveAs)
-            filename = p->get_export_file(FT_3MF);
+        if (saveAs) {
+            const HubFiles::Asked asked = HubFiles::ask_save(this, get_project_name(), filename);
+            if (asked == HubFiles::Asked::Cancelled)
+                return wxID_CANCEL;
+            if (asked == HubFiles::Asked::NotAsked)
+                filename = p->get_export_file(FT_3MF);
+        }
     }
     if (filename.empty())
         return wxID_NO;
@@ -17784,6 +17785,7 @@ int Plater::save_project(bool saveAs, const wxString& path)
 
     wxGetApp().update_saved_preset_from_current_preset();
     reset_project_dirty_after_save();
+    HubFiles::saved(filename);
     try {
         json j;
         boost::uintmax_t size = boost::filesystem::file_size(into_path(filename));

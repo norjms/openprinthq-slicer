@@ -12,7 +12,7 @@ textarea { height: 104px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospac
   <section class="left">
     <img src="mark.png" alt="">
     <h1 id="title">Connect to your hub</h1>
-    <p class="muted" id="lead">Paste the setup code your hub made for you, or the link from its Connect a phone page.</p>
+    <p class="muted" id="lead">Paste the setup code your hub made for you, or the phone link from its Devices page.</p>
     <ul><li>Your hub's printers, by the names you gave them</li><li>The filament that's loaded right now</li><li>Send to hub, in place of cards and network passwords</li></ul>
   </section>
   <section class="card box">
@@ -78,14 +78,14 @@ async function go() {
     if (!look.ok) return say(look.why, "warn");
     $("#facts").replaceChildren(...fact("Hub", bare(now.hub)), ...fact("Team", hub.team), ...fact("Link made by", hub.made_by), ...fact("Access", hub.access_label),
       ...fact("Works for", hub.days ? `${hub.days} days` : "Until you disconnect it"));
-    $("#check-note").textContent = "This computer signs in as the person who made the link. You can disconnect it on the hub, under Settings, API keys.";
+    $("#check-note").textContent = "This computer signs in as the person who made the link. You can disconnect it on the hub's Devices page.";
     say("You can paste the whole message it came in.");
     return page("check");
   }
   if (!look.ok) {
     if (look.status === 0) return say(`${bare(now.hub)} isn't answering. Check the address, and that this computer can reach it.`, "warn");
     if (now.kind === "code" && look.status !== 404) return say(look.why, "warn");
-    return say("This hub can't sign in the desktop app by its address yet. On the hub, open Settings, API keys, Connect a phone, copy the link under the QR code and paste it here.", "warn");
+    return say("This hub can't sign in the desktop app by its address yet. On the hub, open Devices. Under Phone app press Show QR code, then Copy link, and paste that link here.", "warn");
   }
   browser();
 }

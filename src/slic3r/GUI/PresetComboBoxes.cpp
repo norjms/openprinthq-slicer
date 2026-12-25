@@ -1,4 +1,5 @@
 #include "PresetComboBoxes.hpp"
+#include "OpenPrintHQ/HubPrinters.hpp"
 
 #include <climits>
 #include <boost/log/trivial.hpp>
@@ -1322,6 +1323,7 @@ void PlaterPresetComboBox::update()
     wxString selected_bundle_preset;
     wxString tooltip;
     const std::deque<Preset>& presets = m_collection->get_presets();
+    const bool hub_printers = m_type == Preset::TYPE_PRINTER && HubPrinters::get().in_charge();
 
     //BBS:  move system to the end
     /*if (!presets.front().is_visible)
@@ -1345,6 +1347,10 @@ void PlaterPresetComboBox::update()
             Preset& selected_preset = const_cast<Preset&>(preset);
             selected_preset.is_visible = true;
         }
+
+        // OpenPrintHQ: the list is the hub's printers, by their names.
+        if (hub_printers && !is_selected && (preset.is_system || preset.is_default))
+            continue;
 
         bool single_bar = false;
         wxString name = from_u8(preset.name);
@@ -1587,7 +1593,7 @@ void PlaterPresetComboBox::update()
     // (filament_type/filament_vendor), which are empty for printer and material presets.
     // Applying it to non-filament combos buckets every user preset under "Unspecified",
     // so only group user presets by those attributes for the filament combobox.
-    add_presets(nonsys_presets, selected_user_preset, L("User presets"),
+    add_presets(nonsys_presets, selected_user_preset, hub_printers ? L("Your hub's printers") : L("User presets"),
                 m_type == Preset::TYPE_FILAMENT ? group_filament_presets_by : wxString(""));
     // ORCA: add bundle presets with sub-dropdown grouping for filament and printer
     auto bundle_group_name = (m_type == Preset::TYPE_FILAMENT || m_type == Preset::TYPE_PRINTER) ? "by_bundle" : "";
@@ -1622,7 +1628,7 @@ void PlaterPresetComboBox::update()
         }
     }*/
 
-    if (m_type == Preset::TYPE_PRINTER || m_type == Preset::TYPE_FILAMENT || m_type == Preset::TYPE_SLA_MATERIAL) {
+    if ((m_type == Preset::TYPE_PRINTER && !hub_printers) || m_type == Preset::TYPE_FILAMENT || m_type == Preset::TYPE_SLA_MATERIAL) {
         wxBitmap* bmp = get_bmp("edit_preset_list", wide_icons, "edit_uni");
         assert(bmp);
 

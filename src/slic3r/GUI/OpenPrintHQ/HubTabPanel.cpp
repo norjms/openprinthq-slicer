@@ -146,7 +146,7 @@ void HubTabPanel::on_message(wxWebViewEvent& event)
     const nlohmann::json message = nlohmann::json::parse(event.GetString().utf8_string(), nullptr, false);
     const std::string    command = message.is_object() ? message.value("command", "") : "";
     if (command == "connect")
-        CallAfter([this] { HubConnectDialog(wxGetApp().mainframe, false).ShowModal(); });
+        CallAfter([] { HubConnectDialog(wxGetApp().mainframe, false).ShowModal(); });
     else if (command == "again")
         CallAfter([this] {
             m_loaded = false;

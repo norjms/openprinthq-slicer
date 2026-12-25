@@ -18,6 +18,7 @@
 #include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/GUI/I18N.hpp"
+#include "slic3r/GUI/format.hpp"
 #include "slic3r/Utils/Http.hpp"
 
 namespace Slic3r { namespace GUI {
@@ -115,7 +116,7 @@ std::string HubReply::why() const
         return _u8L("Your hub doesn't have this.");
     if (status == 413)
         return _u8L("That file is too big for your hub.");
-    return format(_u8L("Your hub answered with error %1%."), status);
+    return Slic3r::format(_u8L("Your hub answered with error %1%."), status);
 }
 
 struct HubClient::Call
@@ -479,7 +480,7 @@ void HubClient::sign_in_with_browser(const std::string& hub, const std::string& 
             return;
         const json reply = started.json();
         if (!started.ok() || !reply.is_object() || !reply.contains("request")) {
-            done(started.status == 404 ? _u8L("This hub can't sign in the desktop app this way yet. Paste the link from its Connect a phone page instead.") :
+            done(started.status == 404 ? _u8L("This hub can't sign in the desktop app this way yet. Paste the phone link from its Devices page instead.") :
                                          started.why());
             return;
         }
