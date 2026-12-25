@@ -31,7 +31,7 @@ using HubDone     = std::function<void(const HubReply&)>;
 using HubProgress = std::function<void(int percent)>;
 
 // The one hub this app is signed in to. Everything here runs on the UI thread; requests run in the background and
-// answer on the UI thread. The hub's key is kept in the system's own password store and never leaves this class.
+// answer on the UI thread. The hub's key is kept where only this person can read it, and never leaves this class.
 class HubClient
 {
 public:
