@@ -616,6 +616,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/OpenPrintHQ/HubClient.hpp
     GUI/OpenPrintHQ/HubDialogs.cpp
     GUI/OpenPrintHQ/HubDialogs.hpp
+    GUI/OpenPrintHQ/HubFilaments.cpp
+    GUI/OpenPrintHQ/HubFilaments.hpp
     GUI/OpenPrintHQ/HubFiles.cpp
     GUI/OpenPrintHQ/HubFiles.hpp
     GUI/OpenPrintHQ/HubPrinters.cpp
