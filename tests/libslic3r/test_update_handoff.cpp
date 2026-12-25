@@ -169,7 +169,7 @@ TEST_CASE("The updater cache belongs to the OS cache directory", "[UpdateHandoff
 
     const fs::path cache = fs::path(updater_cache_dir());
     CHECK(cache.filename() == "updater");
-    CHECK(cache.parent_path().filename() == "OrcaSlicer");
+    CHECK(cache.parent_path().filename() == "OpenPrintHQ");
 
     // The whole point of the move: nothing is written into the data directory.
     const std::string cache_text = cache.generic_string();
