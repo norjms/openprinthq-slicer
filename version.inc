@@ -46,15 +46,16 @@ orca_signing_pin(ORCA_UPDATER_SIG_KEY "Base64 encoded updater signature key (url
 orca_signing_pin(ORCA_BUILD_TIMESTAMP "Build timestamp (UTC ISO-8601) used for the macOS bundle version")
 orca_signing_pin(ORCA_UPDATER_PUBLISHER "Expected Authenticode signer display name of update artifacts")
 # OpenPrintHQ: the public half of the key every release is signed with (scripts/openprinthq/release.py). The Mac app and
-# the Windows helper refuse an update without its signature.
+# the Windows helper refuse an update without its signature. FORCE: a tree that is built again takes these two from here, not from
+# an earlier configure; the environment still wins.
 set(ORCA_SPARKLE_PUBLIC_KEY "eeTrs39DSN9pxUvthtphVOpL9oq09Ut38elkcw88QBI="
-    CACHE STRING "EdDSA public key releases are signed with")
+    CACHE STRING "EdDSA public key releases are signed with" FORCE)
 orca_signing_pin(ORCA_SPARKLE_PUBLIC_KEY "EdDSA public key the macOS update feed is signed with")
 
 # The feed the macOS bundle advertises. The default is set first so the pin macro can
 # apply the same environment override as the other values.
 set(ORCA_SPARKLE_FEED_URL "https://github.com/${OPHQ_REPOSITORY}/releases/latest/download/appcast.xml"
-    CACHE STRING "Sparkle feed URL")
+    CACHE STRING "Sparkle feed URL" FORCE)
 orca_signing_pin(ORCA_SPARKLE_FEED_URL "Sparkle feed URL")
 
 # A build that ships installers must carry the pins its platform needs: an empty pin
