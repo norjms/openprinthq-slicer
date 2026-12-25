@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Home</title><link rel="stylesheet" href="ophq.css"><script>window.noEscape = true;</script><script src="host.js"></script>
+<style>
+body { flex-direction: row; } nav { width: 262px; flex: none; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; background: rgba(20, 30, 38, .42); border-right: 1px solid var(--line); }
+nav button { text-align: left; border-color: transparent; background: none; } nav button.on { background: var(--selected); color: #fff; } nav .who { margin-bottom: 10px; display: grid; gap: 8px; } nav .who button { text-align: center; } nav .who .plain { text-align: left; padding: 4px 0; }
+#right { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 28px 34px 0; } .start { display: flex; gap: 14px; margin-bottom: 26px; } .start .tile { width: 230px; padding: 18px; } .start b { font-family: Sora; display: block; margin-bottom: 3px; }
+.list { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; align-content: start; padding: 2px 2px 26px; }
+.thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: rgba(20, 30, 38, .5); display: block; margin-bottom: 8px; } .file { position: relative; } .file .x { position: absolute; right: 8px; top: 8px; padding: 6px 9px; border-radius: 9px; background: rgba(23, 32, 40, .85); display: none; } .file:hover .x, .file .x:focus-visible { display: block; }
+</style></head><body>
+<nav><div class="card who" id="who"></div><button data-page="recent" class="on">Recent</button><button data-page="projects">Hub projects</button><span class="grow"></span><button id="wiki">OrcaSlicer wiki</button></nav>
+<section id="right">
+  <div class="start"><button class="tile" id="new"><b>New project</b><span class="small muted">Start with an empty plate</span></button><button class="tile" id="open"><b>Open project</b><span class="small muted" id="open-note">A project file on this computer</span></button></div>
+  <div class="row" style="margin-bottom:12px"><h2 class="grow" id="heading">Recent</h2><input type="search" id="search" placeholder="Search" style="width:240px"></div>
+  <div class="list" id="list"></div>
+</section>
+<script>
+let hub = { state: "none" }, page = "recent", recent = [], projects = null, why = "";
+const wait = new Map(); let last = 0;
+const get = (command, path) => new Promise((done) => { const id = ++last; wait.set(id, done); host.post({ command, id, path }); });
+addEventListener("message", (event) => {
+  const m = event.data || {};
+  if (m.command === "get_recent_projects") { recent = m.response || []; if (!Array.isArray(recent)) recent = Object.values(recent); draw(); }
+  else if (m.command === "ophq_state") { const was = hub.state + hub.hub + hub.desktop; hub = m.hub; who(); if (was !== hub.state + hub.hub + hub.desktop) { projects = null; if (page === "projects") load(); else draw(); } }
+  else if (m.command === "ophq_answer" && wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id); }
+});
+function who() {
+  const box = $("#who"), go = (words, command) => el("button.main", { type: "button", onclick: () => host.post({ command }) }, words);
+  $("#open-note").textContent = hub.state === "in" && hub.desktop ? "From the hub or this computer" : "A project file on this computer";
+  if (hub.state === "none") return box.replaceChildren(el("h3", {}, "Not connected"), el("p.small.muted", {}, "You can slice without a hub. Sending needs one."), go("Connect to your hub", "ophq_connect"));
+  if (hub.state === "out" || hub.state === "ended") return box.replaceChildren(el("h3", {}, hub.state === "ended" ? "Your sign-in ended" : "Signed out"), el("p.small.muted", {}, `You can slice without signing in. Sending needs ${hub.host}.`), go("Sign in", "ophq_connect"));
+  box.replaceChildren(el("div.row", {}, el("span.dot", { style: `background:var(--${hub.state === "away" ? "attention" : "success"});border:0;width:9px;height:9px` }), el("h3.cut", {}, hub.person || "Signed in")),
+    el("p.small.muted.cut", {}, hub.state === "away" ? `${hub.host} isn't answering` : hub.host), ...(hub.known && !(hub.may || {}).queue ? [el("span.pill.warn", {}, "Limited access")] : []),
+    el("div", {}, el("button.plain", { type: "button", onclick: () => host.post({ command: "ophq_open", path: "/" }) }, "Open the hub"), " ", el("button.plain", { type: "button", onclick: () => host.post({ command: "ophq_sign_out" }) }, "Sign out")));
+}
+const name = (r) => r.project_name.replace(/\.3mf$/i, "");
+function draw() {
+  const words = $("#search").value.trim().toLowerCase(), list = $("#list");
+  document.querySelectorAll("nav [data-page]").forEach((b) => b.classList.toggle("on", b.dataset.page === page));
+  $("#heading").textContent = page === "recent" ? "Recent" : "Hub projects";
+  const empty = (text) => el("p.muted", { style: "grid-column:1/-1;padding:30px 0" }, text);
+  if (page === "recent") {
+    const rows = recent.filter((r) => name(r).toLowerCase().includes(words));
+    return list.replaceChildren(...rows.map((r) => el("div.file", {}, el("button.tile", { type: "button", style: "width:100%", title: r.path, onclick: () => host.post({ command: "homepage_open_recentfile", data: { path: r.path } }) }, el("img.thumb", { src: r.image || "", alt: "", onerror: (e) => { e.target.style.visibility = "hidden"; } }), el("div.cut", {}, name(r)), el("div.small.muted", {}, r.time || "")),
+      el("button.x.small", { type: "button", title: "Remove from this list", "aria-label": "Remove from this list", onclick: () => host.post({ command: "homepage_delete_recentfile", data: { path: r.path } }) }, "✕"))), ...(rows.length ? [] : [empty(words ? "Nothing matches that." : "Projects you open or save show here.")]));
+  }
+  if (why || !projects) return list.replaceChildren(empty(why || "Asking your hub..."));
+  const rows = projects.filter((r) => r.name.toLowerCase().includes(words));
+  list.replaceChildren(...rows.map((r) => { const img = el("img.thumb", { alt: "" }); if (r.picture_file) get("ophq_picture", `/library/files/${r.picture_file}/picture`).then((a) => { if (a.picture) img.src = a.picture; }); return el("button.tile", { type: "button", onclick: () => host.post({ command: "ophq_open", path: `/projects/${r.id}` }) }, img, el("div.cut", {}, r.name), el("div.small.muted", {}, ago(r.updated_at))); }), ...(rows.length ? [] : [empty(words ? "Nothing matches that." : "Your hub has no projects yet.")]));
+}
+async function load() {
+  why = ""; projects = null; draw();
+  if (hub.state !== "in") { why = hub.state === "none" ? "Connect to your hub to see its projects." : hub.state === "away" ? "Your hub isn't answering." : "Sign in to your hub to see its projects."; return draw(); }
+  const got = await get("ophq_get", hub.desktop ? "/desktop/projects" : "/projects");
+  if (got.status >= 200 && got.status < 300 && got.body) projects = got.body.projects || []; else why = got.why || "Your hub didn't answer.";
+  draw();
+}
+document.querySelectorAll("nav [data-page]").forEach((b) => b.onclick = () => { page = b.dataset.page; $("#search").value = ""; if (page === "projects") load(); else draw(); });
+$("#search").oninput = draw;
+$("#new").onclick = () => host.post({ command: "homepage_newproject" });
+$("#open").onclick = () => host.post({ command: "homepage_openproject" });
+$("#wiki").onclick = () => host.post({ command: "ophq_wiki" });
+addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && !["Control", "Meta", "Shift", "Alt"].includes(e.key) && !e.target.closest("input")) { e.preventDefault(); host.post({ command: "get_web_shortcut", key_event: { key: e.keyCode, ctrl: e.ctrlKey, shift: e.shiftKey, cmd: e.metaKey } }); } });
+addEventListener("load", () => { who(); host.post({ command: "get_recent_projects" }); host.post({ command: "ophq_state" }); });
+</script></body></html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Send to hub</title><link rel="stylesheet" href="ophq.css"><script src="host.js"></script>
+<style>
+main { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; }
+.left, .right { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 2px; }
+.pic { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: rgba(20, 30, 38, .5); border-radius: 14px; }
+.plates { display: grid; gap: 8px; } .plate { display: grid; grid-template-columns: auto 64px 1fr; gap: 10px; align-items: center; padding: 8px 10px; }
+.plate img { width: 64px; height: 48px; object-fit: contain; border-radius: 8px; background: rgba(20, 30, 38, .5); }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .modes .tile { padding: 14px 16px; } .modes b { font-family: Sora; font-weight: 600; display: block; margin-bottom: 3px; }
+.printers { display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); gap: 10px; }
+.printers .tile { display: grid; gap: 6px; align-content: start; } .fils { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; min-height: 16px; }
+.options { display: grid; gap: 12px; } .options .row > .muted { width: 74px; }
+table { width: 100%; border-collapse: collapse; } td, th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); } th { font-weight: 600; color: var(--muted); font-size: 12.5px; } td select { padding: 7px 10px; }
+.full { flex: 1; display: grid; place-items: center; } .full .card { max-width: 520px; text-align: center; display: grid; gap: 14px; justify-items: center; padding: 30px; }
+.result { display: grid; grid-template-columns: 1fr 190px; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+</style></head><body>
+<header class="top"><h1 class="grow" id="heading">Send to hub</h1><span class="pill" id="who"></span></header>
+<div class="full" id="stop" hidden><div class="card"><h2 id="stop-title"></h2><p class="muted" id="stop-note"></p><button class="main" id="stop-go"></button></div></div>
+<main id="work" hidden>
+  <section class="left">
+    <img class="pic" id="pic" alt="">
+    <div class="plates" id="plates"></div>
+    <div id="facts" class="card" style="display:grid;gap:8px"></div>
+  </section>
+  <section class="right" id="choose">
+    <div class="modes" id="modes" role="radiogroup" aria-label="What should happen"></div>
+    <div id="where" style="display:grid;gap:12px">
+      <div class="row wrap" id="spread-row"><h2 class="grow">Where</h2><div class="tabs" id="spread"></div></div>
+      <div id="tiles" class="printers"></div>
+      <table id="table" hidden><thead><tr><th>Plate</th><th>Goes to</th><th>Loaded filament</th></tr></thead><tbody></tbody></table>
+      <details id="others" hidden><summary class="muted small" style="cursor:pointer"></summary><div class="printers" style="margin-top:10px"></div></details>
+      <div id="warning" class="note" hidden></div>
+    </div>
+    <div class="card options" id="options"></div>
+  </section>
+  <section class="right" id="going" hidden><h2 id="going-title">Sending</h2><div id="results"></div><p class="muted small" id="going-note"></p></section>
+</main>
+<footer><span class="grow muted small" id="foot"></span><button id="cancel">Cancel</button><button class="main" id="go" disabled>Add to queue</button></footer>
+<script>
+let S = null, hub = {}, printers = [], loaded = {}, projects = null, sending = false;
+let mode = "queue", spread = "same", target = "", each = {}, picked = new Set(), copies = 1, hold = false, project = "", newName = "", agreed = false, shown = 0;
+const esc = encodeURIComponent, sliced = () => S.plates.filter((p) => p.sliced), chosen = () => S.plates.filter((p) => picked.has(p.plate));
+const title = (p) => p.name || `Plate ${p.number}`;
+const find = (name) => printers.find((p) => p.name === name), same = () => printers.filter((p) => S.same.includes(p.name));
+const model = () => S.sliced_for.model.replace(/^(Bambu Lab|Prusa|Snapmaker) /, "");
+const free = (p) => p.online !== false && !p.busy;
+const stateWords = (p) => p.online === false ? ["Offline", "bad"] : p.busy ? [p.eta_minutes ? `Printing, ${duration(p.eta_minutes * 60)} left` : "Printing", ""] : p.ready === false ? ["Plate needs clearing", "warn"] : ["Free", "good"];
+
+function slots(name) {
+  const answer = loaded[name];
+  if (!answer) return null;
+  return (answer.slots || []).map((slot) => {
+    const own = slot.assignment || {}, live = slot.live || {}, type = own.material || live.tray_type;
+    if (!type) return null;
+    const raw = String(own.color || live.tray_color || "").replace("#", "");
+    return { type: type.toUpperCase(), color: "#" + (raw.slice(0, 6) || "cecece"), label: slot.label || "", name: own.name || "" };
+  }).filter(Boolean);
+}
+const far = (a, b) => { const x = (c, i) => parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16); return Math.hypot(...[0, 1, 2].map((i) => x(a, i) - x(b, i))); };
+const sameType = (a, b) => a === b || a.startsWith(b + " ") || b.startsWith(a + " ");
+// Whether a printer has a plate's filament loaded: {level: "good|ask|no|unknown", text}
+function verdict(plate, name) {
+  const have = slots(name);
+  if (!have) return { level: "unknown", text: "Can't see what's loaded" };
+  let worst = { level: "good", text: "Has the filament loaded" };
+  for (const want of plate.filaments || []) {
+    const kind = (want.type || "").toUpperCase(), fits = have.filter((slot) => sameType(slot.type, kind));
+    if (!fits.length) return { level: "no", text: `No ${want.type} loaded` };
+    const near = Math.min(...fits.map((slot) => far(slot.color, color(want.color))));
+    if (near > 70 && worst.level === "good") worst = { level: "ask", text: `Its ${want.type} is another color`, slot: fits.sort((a, b) => far(a.color, color(want.color)) - far(b.color, color(want.color)))[0] };
+  }
+  return worst;
+}
+const goes = (plate) => spread === "each" ? each[plate.plate] || "" : spread === "share" ? each["s" + plate.plate] || "" : target;
+function share() {
+  const pool = same().filter((p) => mode === "now" ? free(p) : p.online !== false);
+  chosen().forEach((plate, i) => { each["s" + plate.plate] = pool.length ? pool[i % pool.length].name : ""; });
+}
+function problems() {
+  if (mode === "project") return { stop: "", ask: "" };
+  let stop = "", ask = "";
+  for (const plate of chosen()) {
+    const name = goes(plate);
+    if (!name) { stop = stop || "Choose a printer."; continue; }
+    if (name === "*") continue;
+    const printer = find(name), v = verdict(plate, name);
+    if (!printer) continue;
+    if (mode === "now" && !free(printer)) stop = `${name} is ${printer.online === false ? "offline" : "printing"}. Pick another printer, or add the plate to its queue.`;
+    else if (mode === "now" && v.level === "no") stop = `${name} has ${v.text.replace(/^N/, "n")}. Load it first, or add the plate to its queue.`;
+    else if (v.level === "no") ask = ask || `${name} has ${v.text.replace(/^N/, "n")}. The plate waits in the queue until it's loaded.`;
+    else if (v.level === "ask") ask = ask || `${title(plate)} is planned in another color than ${name} has loaded.`;
+  }
+  return { stop, ask };
+}
+const swatches = (name) => { const have = slots(name); return el("div.fils", {}, ...(have ? have.slice(0, 16).map((s) => el("span.dot", { style: `background:${color(s.color)}`, title: `${s.label ? s.label + ": " : ""}${s.type}${s.name ? ", " + s.name : ""}` })) : [el("span.small.muted", {}, "")])); };
+function tile(printer, off) {
+  const [words, kind] = stateWords(printer), v = chosen().map((p) => verdict(p, printer.name)).sort((a, b) => ["good", "unknown", "ask", "no"].indexOf(b.level) - ["good", "unknown", "ask", "no"].indexOf(a.level))[0];
+  const blocked = off || (mode === "now" && !free(printer));
+  return el("button.tile" + (blocked ? ".off" : "") + (target === printer.name ? ".on" : ""), { type: "button", disabled: !!blocked, onclick: () => { target = printer.name; agreed = false; draw(); }, "aria-pressed": target === printer.name },
+    el("div.row", {}, el("b.grow.cut", {}, printer.name), el("span.pill" + (kind ? "." + kind : ""), {}, words)),
+    off ? el("span.small.muted", {}, off) : swatches(printer.name),
+    !off && v ? el("span.small." + (v.level === "good" ? "good" : v.level === "unknown" ? "muted" : "warn"), {}, v.text) : null);
+}
+function draw() {
+  const list = chosen(), many = S.plates.length > 1, may = hub.may || {};
+  $("#heading").textContent = S.project_only ? "Save project to hub" : many && list.length !== 1 ? `Send ${list.length} plates to hub` : "Send to hub";
+  const now = S.plates.find((p) => p.plate === shown) || list[0] || S.plates[0];
+  show("#pic", !!(now && now.picture)); if (now) $("#pic").src = now.picture || "";
+  show("#plates", many && !S.project_only);
+  $("#plates").replaceChildren(...S.plates.map((p) => el("label.tile.plate" + (p.sliced ? "" : ".off"), { onmouseenter: () => { shown = p.plate; if (p.picture) $("#pic").src = p.picture; } },
+    el("input", { type: "checkbox", checked: picked.has(p.plate), disabled: !p.sliced, onchange: (e) => { e.target.checked ? picked.add(p.plate) : picked.delete(p.plate); agreed = false; if (spread === "share") share(); draw(); } }),
+    el("img", { src: p.picture || "", alt: "" }), el("div", {}, el("div.cut", {}, title(p)), el("div.small.muted", {}, p.sliced ? `${duration(p.seconds)}, ${Math.round(p.grams)} g` : "Slice this plate first")))));
+  const seconds = list.reduce((s, p) => s + (p.seconds || 0), 0), grams = list.reduce((s, p) => s + (p.grams || 0), 0), kinds = {};
+  list.forEach((p) => (p.filaments || []).forEach((f) => { const key = f.type + f.color; kinds[key] = kinds[key] || { ...f, grams: 0 }; kinds[key].grams += f.grams; }));
+  $("#facts").replaceChildren(...(S.project_only ? [el("b", {}, S.project), el("span.small.muted", {}, `${S.plates.length} ${S.plates.length === 1 ? "plate" : "plates"}`)] : [
+    el("div.row", {}, el("b.grow", {}, duration(seconds * copies)), el("span", {}, `${Math.round(grams * copies)} g`)),
+    el("span.small.muted", {}, `Sliced for ${model()}, ${S.sliced_for.nozzle} mm`),
+    ...Object.values(kinds).map((f) => el("div.row.small", {}, el("span.dot", { style: `background:${color(f.color)}` }), el("span.grow", {}, f.type), el("span.muted", {}, `${Math.round(f.grams * copies)} g`)))]));
+  const cards = [["queue", "Add to queue", "Prints when its turn comes", may.queue], ["now", "Print now", "Starts on a free printer you pick", may.queue], ["project", "Project only", hub.desktop ? "Saved in the hub, prints nothing" : "Saved in the hub's library, prints nothing", true]];
+  show("#modes", !S.project_only);
+  $("#modes").replaceChildren(...cards.map(([key, name, note, on]) => el("button.tile" + (mode === key ? ".on" : "") + (on ? "" : ".off"), { type: "button", role: "radio", "aria-checked": mode === key, disabled: !on, onclick: () => { mode = key; agreed = false; if (spread === "share") share(); const p = find(target); if (key === "now" && (target === "*" || (p && !free(p)))) target = ""; draw(); } }, el("b", {}, name), el("span.small.muted", {}, on ? note : "Your account can't queue prints"))));
+  show("#where", mode !== "project");
+  if (mode !== "project") {
+    show("#spread", list.length > 1);
+    $("#spread").replaceChildren(...[["same", "Same place for all"], ["share", "Share out"], ["each", "Choose for each plate"]].map(([key, name]) => el("button" + (spread === key ? ".on" : ""), { type: "button", onclick: () => { spread = key; agreed = false; if (key === "share") share(); draw(); } }, name)));
+    if (list.length < 2) spread = "same";
+    const fits = same(), rest = printers.filter((p) => !fits.includes(p));
+    show("#tiles", spread === "same"); show("#table", spread !== "same");
+    const any = hub.desktop && mode === "queue" && fits.length > 1 ? [el("button.tile" + (target === "*" ? ".on" : ""), { type: "button", onclick: () => { target = "*"; agreed = false; draw(); } }, el("b", {}, `Any ${model()}`), el("span.small.muted", {}, "Whichever is free first"))] : [];
+    $("#tiles").replaceChildren(...any, ...fits.map((p) => tile(p)), ...(fits.length ? [] : [el("div.note", {}, printers.length ? `None of your hub's printers is a ${model()}. Pick one of them in the printer list and slice again.` : "Your hub shows no printers to this account.")]));
+    $("#table tbody").replaceChildren(...list.map((plate) => {
+      const name = goes(plate), v = name && name !== "*" ? verdict(plate, name) : null;
+      return el("tr", {}, el("td", {}, title(plate)), el("td", {}, spread === "share" ? name || "No printer is free" : el("select", { onchange: (e) => { each[plate.plate] = e.target.value; agreed = false; draw(); } },
+        el("option", { value: "" }, "Choose..."), ...(hub.desktop && mode === "queue" ? [el("option", { value: "*", selected: name === "*" }, `Any ${model()}`)] : []),
+        ...fits.map((p) => el("option", { value: p.name, selected: name === p.name, disabled: mode === "now" && !free(p) }, p.name)))), el("td.small." + (v && v.level === "good" ? "good" : v && v.level !== "unknown" ? "warn" : "muted"), {}, v ? v.text : ""));
+    }));
+    show("#others", rest.length > 0 && spread === "same");
+    $("#others summary").textContent = `Can't take ${list.length > 1 ? "these plates" : "this plate"} (${rest.length})`;
+    $("#others div").replaceChildren(...rest.map((p) => tile(p, p.model ? `It's a ${p.model}, and this is sliced for ${model()}` : `This is sliced for ${model()}`)));
+  }
+  const { stop, ask } = problems(), warning = $("#warning");
+  warning.hidden = !ask || !!stop;
+  if (ask && !stop) warning.replaceChildren(el("p", {}, ask), el("label.check", { style: "margin-top:8px" }, el("input", { type: "checkbox", checked: agreed, onchange: (e) => { agreed = e.target.checked; draw(); } }), "Send it anyway"));
+  options(list);
+  $("#foot").textContent = stop && target ? stop : mode === "now" ? "The hub starts it as soon as the printer is free and its plate is clear." : "";
+  const names = [...new Set(list.map(goes))], there = names.length === 1 && names[0] && names[0] !== "*" ? ` on ${names[0]}` : "";
+  $("#go").textContent = mode === "project" ? (hub.desktop ? "Save to project" : "Save to library") : mode === "now" ? `Print${there}` : hold ? "Add to queue, held" : "Add to queue";
+  $("#go").disabled = sending || (!S.project_only && !list.length) || !!stop || (!!ask && !agreed) || (hub.desktop && project === "+" && !newName.trim());
+}
+function options(list) {
+  const rows = [];
+  if (mode !== "project") rows.push(el("div.row", {}, el("span.muted", {}, "Copies"), el("input", { type: "number", min: 1, max: 50, value: copies, onchange: (e) => { copies = Math.min(50, Math.max(1, parseInt(e.target.value) || 1)); draw(); } }), el("span.small.muted", {}, list.length > 1 ? "of each plate" : "")));
+  if (hub.desktop) {
+    const picker = el("select", { onchange: (e) => { project = e.target.value; draw(); } }, mode === "project" ? null : el("option", { value: "", selected: !project }, "No project"),
+      el("option", { value: "+", selected: project === "+" }, "New project..."), ...(projects || []).map((p) => el("option", { value: String(p.id), selected: project === String(p.id) }, p.name)));
+    rows.push(el("div.row", {}, el("span.muted", {}, "Project"), el("div.grow", {}, picker)));
+    if (project === "+") rows.push(el("div.row", {}, el("span.muted", {}, "Name"), el("input.grow", { type: "text", value: newName, maxLength: 120, oninput: (e) => { newName = e.target.value; $("#go").disabled = !newName.trim(); }, onchange: draw })));
+    if (mode === "queue") rows.push(el("label.check", {}, el("input", { type: "checkbox", checked: hold, onchange: (e) => { hold = e.target.checked; draw(); } }), "Hold it until someone releases it"));
+  } else if (mode === "project") rows.push(el("p.small.muted", {}, "The file goes to the hub's library, where anyone on your team can find it."));
+  if (!document.activeElement || !document.activeElement.closest("#options") || document.activeElement.tagName !== "INPUT" || document.activeElement.type !== "text") $("#options").replaceChildren(...rows);
+  show("#options", rows.length > 0);
+}
+async function send() {
+  const list = S.project_only ? [] : chosen();
+  sending = true; draw();
+  show("#choose", false); show("#going", true); show("#go", false);
+  let pid = project && project !== "+" ? Number(project) : 0, version = 0;
+  const base = S.project && S.project !== "Untitled" ? S.project : newName.trim() || "Project";
+  const jobs = [];
+  if (S.project_only || (mode === "project" && !list.length) || (hub.desktop && project)) jobs.push({ name: "The project file", plate: -1, file: base });
+  list.forEach((plate) => jobs.push({ name: title(plate), plate: plate.plate, on: goes(plate), file: S.plates.length > 1 ? `${base} plate ${plate.number}` : base }));
+  const run = async (job) => {
+    job.box.replaceChildren(el("div", {}, el("div", {}, job.name), el("div.small.muted", {}, "Sending")), el("div.bar", {}, job.fill = el("i")));
+    const failed = (why) => { job.box.replaceChildren(el("div", {}, el("div", {}, job.name), el("div.small.warn", {}, why)), el("button", { type: "button", onclick: () => run(job).then(finish) }, "Try again")); job.done = false; };
+    const progress = (percent) => { job.fill.style.width = percent + "%"; };
+    if (!job.id) {
+      const fields = {};
+      if (hub.desktop) {
+        if (pid) fields.project_id = pid; else if (project === "+") fields.project_name = newName.trim();
+        if (version) fields.into_version_id = version;
+        else if (S.file && S.file.project_id === pid && S.file.version_id) fields.base_version_id = S.file.version_id;
+      }
+      const up = await host.ask({ command: "upload", plate: job.plate, name: job.file, path: hub.desktop ? "/desktop/files" : "/library/files", fields }, progress);
+      if (!up.ok) return failed(up.why);
+      job.id = up.body.file_id || up.body.id;
+      if (up.body.project_id) { pid = up.body.project_id; version = up.body.version_id; job.version = up.body.version_name; if (project === "+") project = String(pid); }
+    }
+    progress(100);
+    if (job.on) {
+      const printer = find(job.on);
+      if (hub.desktop) {
+        const queued = await host.send("/desktop/jobs", { file_id: job.id, project_id: pid || null, printer_id: job.on === "*" ? null : printer.id, copies, hold: hold && mode === "queue", now: mode === "now" });
+        if (!queued.ok) return failed(queued.why);
+      } else for (job.sent = job.sent || 0; job.sent < copies; job.sent++) {
+        const queued = await host.send(`/library/files/${job.id}/queue`, { printer_id: printer.id });
+        if (!queued.ok) return failed(queued.why);
+      }
+    }
+    job.done = true;
+    job.box.replaceChildren(el("div", {}, el("div", {}, job.name), el("div.small.good", {}, !job.on ? (job.version ? `Saved as ${job.version}` : "Saved on the hub") : job.on === "*" ? `In the queue for any ${model()}` : mode === "now" ? `Sent to ${job.on}` : `In ${job.on}'s queue`)), el("span"));
+  };
+  const finish = () => {
+    if (jobs.some((job) => !job.done)) {
+      const good = jobs.filter((job) => job.done).length;
+      $("#going-title").textContent = good ? `${good} of ${jobs.length} sent` : "Nothing was sent";
+      $("#going-note").textContent = "What was sent stays sent. Try again sends only the ones that failed.";
+      $("#cancel").textContent = "Close";
+      return;
+    }
+    const plates = jobs.filter((job) => job.on), names = [...new Set(plates.map((job) => job.on))];
+    const what = plates.length === 1 ? plates[0].name : `${plates.length} plates`;
+    host.post({ command: "sent", text: !plates.length ? "Saved on the hub." : names.length > 1 || names[0] === "*" ? `${what} added to the queue.` : mode === "now" ? `${what} sent to ${names[0]}.` : `${what} added to ${names[0]}'s queue.` });
+  };
+  $("#going-title").textContent = "Sending";
+  $("#results").replaceChildren(...jobs.map((job) => job.box = el("div.result", {}, el("div", {}, job.name), el("span"))));
+  $("#cancel").textContent = "Close";
+  for (const job of jobs) await run(job);
+  finish();
+}
+const stop = (title, note, button, act) => { show("#work", false); show("#stop", true); show("#go", false); $("#stop-title").textContent = title; $("#stop-note").textContent = note; $("#stop-go").textContent = button; $("#stop-go").onclick = act; };
+async function begin() {
+  $("#who").textContent = hub.host ? [hub.host, hub.person].filter(Boolean).join(" · ") : "Not connected";
+  if (hub.state === "none") return stop("Sending needs your hub", "Connect this app to your hub once, and your plates go straight to its printers.", "Connect to your hub", () => host.post({ command: "sign_in" }));
+  if (hub.state === "out" || hub.state === "ended") return stop(hub.state === "ended" ? "Your sign-in ended" : "You're signed out", "Sign in to your hub to send. Your plates stay as they are.", "Sign in", () => host.post({ command: "sign_in" }));
+  if (!sliced().length && !S.project_only) return stop("Slice a plate first", "There's nothing sliced to send yet.", "Close", host.close);
+  const answer = await host.get("/printers");
+  if (!answer.ok) return stop(answer.status === 0 ? "Your hub isn't answering" : "Your hub didn't take this", answer.status === 0 ? `${hub.host} didn't answer. Nothing was sent, and your plates stay as they are.` : answer.why, "Try again", begin);
+  printers = answer.body.printers || [];
+  show("#stop", false); show("#work", true); show("#go", true);
+  if (!(hub.may || {}).queue && hub.known !== false) mode = "project";
+  const only = same().filter(free);
+  if (!target && S.selected && S.same.includes(S.selected)) target = S.selected;
+  else if (!target && same().length === 1) target = same()[0].name;
+  draw();
+  if (hub.desktop) host.get("/desktop/projects").then((list) => { projects = list.ok ? list.body.projects : []; if (S.file && S.file.project_id) project = String(S.file.project_id); else if (mode === "project") project = "+"; if (!newName) newName = S.project === "Untitled" ? "" : S.project; draw(); });
+  same().forEach((p) => host.get(`/printers/${esc(p.name)}/loaded`).then((got) => { if (got.ok) loaded[p.name] = got.body; if (!sending) draw(); }));
+}
+host.on("start", (message) => {
+  S = message; hub = message.hub;
+  sliced().forEach((p) => { if (S.asked < 0 || p.plate === S.asked) picked.add(p.plate); });
+  if (!picked.size) sliced().forEach((p) => picked.add(p.plate));
+  shown = picked.size ? [...picked][0] : (S.plates[0] || {}).plate;
+  if (S.project_only) mode = "project";
+  begin();
+});
+host.on("hub", (message) => { hub = message.hub; begin(); });
+$("#go").onclick = send;
+$("#cancel").onclick = () => host.close();
+</script></body></html>

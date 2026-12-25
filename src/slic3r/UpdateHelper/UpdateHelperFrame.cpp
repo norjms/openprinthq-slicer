@@ -276,15 +276,15 @@ Slic3r::GUI::SplashPalette splash_palette(bool dark)
 {
     Slic3r::GUI::SplashPalette palette;
     if (dark) {
-        palette.background          = wxColour("#2D2D31");
+        palette.background          = wxColour("#25323D");
         palette.text                = wxColour("#909090");
-        palette.progress_background = wxColour("#3E3E45");
-        palette.progress            = wxColour("#00675B");
+        palette.progress_background = wxColour("#334556");
+        palette.progress            = wxColour("#8FD3FF");
     } else {
         palette.background          = wxColour("#FFFFFF");
         palette.text                = wxColour("#6B6A6A");
         palette.progress_background = wxColour("#DFDFDF");
-        palette.progress            = wxColour("#009688");
+        palette.progress            = wxColour("#8FD3FF");
     }
     return palette;
 }

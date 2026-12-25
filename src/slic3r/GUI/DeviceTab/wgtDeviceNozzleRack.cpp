@@ -66,7 +66,7 @@
 #define L_RAW_B_STR _L("Row B")
 
 static wxColour s_gray_clr("#B0B0B0");
-static wxColour s_hgreen_clr("#009688"); // Orca: accent green
+static wxColour s_hgreen_clr("#8FD3FF"); // Orca: accent green
 static wxColour s_red_clr("#D01B1B");
 
 // Orca: StateColor lacks these grey constants, so mirror the values here.
@@ -374,10 +374,10 @@ void wgtDeviceNozzleRackDirect::DrawCard(wxDC& dc, const wxRect& rc, int pos, co
 {
     const bool     dark      = wxGetApp().dark_mode();
     const bool     has_tool  = c.valid && (c.tool || c.mounted);
-    const wxColour card_bg   = dark ? wxColour("#2D2D31") : (c.mounted ? wxColour("#F2F2F2") : wxColour("#F7F7F7"));
+    const wxColour card_bg   = dark ? wxColour("#25323D") : (c.mounted ? wxColour("#F2F2F2") : wxColour("#F7F7F7"));
     const wxColour text_clr  = dark ? wxColour("#EFEFF0") : wxColour("#262E30");
     const wxColour muted_clr("#999999");
-    const wxColour pill_bg   = dark ? wxColour("#3E3E45") : wxColour("#E9E9E9");
+    const wxColour pill_bg   = dark ? wxColour("#334556") : wxColour("#E9E9E9");
     const wxColour heat_clr("#F59A23");
     const wxColour cool_clr("#2F7CF6");
     const wxColour hollow_clr("#C8C8C8");
@@ -818,13 +818,13 @@ void wgtDeviceRackFilament::Render(wxDC& dc)
     const bool     dark      = wxGetApp().dark_mode();
     const wxColour text_clr  = dark ? wxColour("#EFEFF0") : wxColour("#262E30");
     const wxColour muted_clr("#999999");
-    const wxColour card_bg   = dark ? wxColour("#2D2D31") : wxColour("#F7F7F7");
+    const wxColour card_bg   = dark ? wxColour("#25323D") : wxColour("#F7F7F7");
     const wxColour card_line = dark ? wxColour("#45454D") : wxColour("#E6E6E6");
-    const wxColour pill_bg   = dark ? wxColour("#3E3E45") : wxColour("#E9E9E9");
+    const wxColour pill_bg   = dark ? wxColour("#334556") : wxColour("#E9E9E9");
     const wxColour dryer_bg  = dark ? wxColour("#38383E") : wxColour("#E4E4E4");
     const wxColour empty_clr("#C8C8C8");
     const wxColour feed_off("#D0D0D0");
-    const wxColour teal("#009688");
+    const wxColour teal("#8FD3FF");
 
     const int count = (int) m_pos.size();
     if (count == 0) {
@@ -888,7 +888,7 @@ void wgtDeviceRackFilament::Render(wxDC& dc)
         const wxRect   rc(cx(idx) - card_w / 2, top_y(idx), card_w, card_h);
 
         // card (the picked one gets a green outline)
-        dc.SetPen(idx == m_selected ? wxPen(wxColour("#00AE42"), std::max(2, FromDIP(2))) : wxPen(card_line, 1));
+        dc.SetPen(idx == m_selected ? wxPen(wxColour("#8FD3FF"), std::max(2, FromDIP(2))) : wxPen(card_line, 1));
         dc.SetBrush(wxBrush(card_bg));
         dc.DrawRoundedRectangle(rc, FromDIP(6));
 

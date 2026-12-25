@@ -3,8 +3,8 @@
  * come from the host theme contract (--orca-*), theme.css's status roles and code_editor.css's JSON colours. */
 
 :root {
-  --aa-tint: var(--plugin-source-mine-bg, rgba(0, 150, 136, 0.12));
-  --aa-accent-text: var(--plugin-source-mine-text, #00897b);
+  --aa-tint: var(--plugin-source-mine-bg, rgba(143, 211, 255, 0.12));
+  --aa-accent-text: var(--plugin-source-mine-text, #6FBEEC);
   --aa-btn-bg: var(--btn-bg, #ffffff);
   --aa-btn-border: var(--btn-border, #cccccc);
   --aa-btn-hover: var(--btn-hover, #f0f0f0);

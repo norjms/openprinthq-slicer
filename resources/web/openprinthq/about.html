@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>About OpenPrintHQ</title><link rel="stylesheet" href="ophq.css"><script src="host.js"></script>
+<style>main { display: grid; grid-template-columns: 210px 1fr; gap: 28px; padding: 30px 34px 10px; overflow: auto; } .brand { text-align: center; } .brand img { width: 128px; } .words { display: grid; gap: 12px; align-content: start; } </style></head><body>
+<main><div class="brand"><img src="mark.png" alt=""><p class="pill" style="margin-top:14px" id="built"></p></div>
+<div class="words"><div><h1>OpenPrintHQ</h1><p class="muted">Desktop app, version <span id="version"></span></p></div>
+<p>Based on OrcaSlicer. OrcaSlicer does the slicing. OpenPrintHQ is a separate project, not made or endorsed by the OrcaSlicer team.</p>
+<p class="small muted">OrcaSlicer is based on Bambu Studio by BambuLab, PrusaSlicer by Prusa Research and Slic3r by Alessandro Ranellucci and the RepRap community. It also has work from SuperSlicer by Merill and CuraSlicer by Ultimaker.</p>
+<p class="small muted">Copyright 2026 OrcaSlicer Pte Ltd and contributors. Changes copyright 2026 Norman Networks. Free software under the GNU AGPL, version 3. It comes with no warranty.</p></div></main>
+<footer><button id="license">License info</button><button id="source">Source code</button><button id="orca">OrcaSlicer website</button><span class="grow"></span><button class="main" id="close">Close</button></footer>
+<script>
+host.on("start", (message) => { $("#version").textContent = message.version; $("#built").textContent = `Built on OrcaSlicer ${message.orca}`; });
+$("#license").onclick = () => host.post({ command: "license" });
+$("#source").onclick = () => host.post({ command: "link", to: "source" });
+$("#orca").onclick = () => host.post({ command: "link", to: "orca" });
+$("#close").onclick = () => host.close();
+</script></body></html>

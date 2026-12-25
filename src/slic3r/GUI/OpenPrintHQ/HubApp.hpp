@@ -1,0 +1,26 @@
+#ifndef slic3r_GUI_OpenPrintHQ_HubApp_hpp_
+#define slic3r_GUI_OpenPrintHQ_HubApp_hpp_
+
+#include <string>
+
+// Where the rest of the app meets the hub: a few calls from the main window, the plater and the app itself. UI thread.
+namespace Slic3r { namespace GUI { namespace HubApp {
+
+// Once the main window is up: follows the sign-in from here on and reads the hub's printers.
+void start();
+// The first time the app opens: the window that connects to a hub, in the place of OrcaSlicer's setup wizard.
+void first_run();
+// "Connect to Your Hub" in the menus and on the printer card.
+void connect(const std::string& text = {});
+// "Send to hub" for one plate, or -1 for all of them; or the project alone.
+void send(int plate, bool project_only = false);
+// The printer card's button: reads the hub's printers again, or offers to connect.
+void refresh_printers();
+// A message of the Home page. False when it is none of the hub's.
+bool home_command(const std::string& message);
+// An openprinthq:// link. False when it is one of the usual "open this file" links.
+bool link(const std::string& url);
+
+}}} // namespace Slic3r::GUI::HubApp
+
+#endif

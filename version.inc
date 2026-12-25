@@ -4,6 +4,14 @@
 set(SLIC3R_APP_NAME "OrcaSlicer")
 set(SLIC3R_APP_KEY "OrcaSlicer")
 
+# The OpenPrintHQ desktop app. SLIC3R_APP_NAME and SLIC3R_APP_KEY stay "OrcaSlicer": they are written into
+# project files and G-code, and readers (printers, hubs, other slicers) refuse a generator they do not know.
+# Everything a person sees, and every place on the computer the app calls its own, uses these instead.
+set(OPHQ_APP_NAME "OpenPrintHQ")
+set(OPHQ_BUNDLE_ID "com.openprinthq.desktop")
+set(OPHQ_URL_SCHEME "openprinthq")
+set(OPHQ_VERSION "0.1.0")
+
 if(NOT DEFINED BBL_INTERNAL_TESTING)
 set(BBL_INTERNAL_TESTING "0")
 endif()
@@ -39,7 +47,7 @@ orca_signing_pin(ORCA_SPARKLE_PUBLIC_KEY "EdDSA public key the macOS update feed
 
 # The feed the macOS bundle advertises. The default is set first so the pin macro can
 # apply the same environment override as the other values.
-set(ORCA_SPARKLE_FEED_URL "https://check-version.orcaslicer.com/appcast.xml"
+set(ORCA_SPARKLE_FEED_URL "https://openprinthq.invalid/appcast.xml"
     CACHE STRING "Sparkle feed URL")
 orca_signing_pin(ORCA_SPARKLE_FEED_URL "Sparkle feed URL")
 

@@ -32,6 +32,7 @@ add_executable(${_TEST_NAME}_tests
     test_cut_connectors.cpp
     test_cut.cpp
     test_config.cpp
+    test_openprinthq_code.cpp
     test_config_variant_expansion.cpp
     test_fuzzy_skin.cpp
     test_locales_utils.cpp

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Connect to your hub</title><link rel="stylesheet" href="ophq.css"><script src="host.js"></script>
+<style>
+main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: center; padding: 28px 44px; }
+.left img { width: 76px; } .left h1 { font-size: 30px; margin: 18px 0 10px; } .left ul { padding: 0; margin: 22px 0 0; list-style: none; display: grid; gap: 12px; }
+.left li { display: flex; gap: 10px; color: var(--text-2); } .left li::before { content: ""; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+.box { padding: 24px; border-radius: 22px; min-height: 380px; display: flex; flex-direction: column; gap: 14px; }
+textarea { height: 104px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; } .facts span:nth-child(odd) { color: var(--muted); }
+</style></head><body>
+<main>
+  <section class="left">
+    <img src="mark.png" alt="">
+    <h1 id="title">Connect to your hub</h1>
+    <p class="muted" id="lead">Paste the setup code your hub made for you, or the link from its Connect a phone page.</p>
+    <ul><li>Your hub's printers, by the names you gave them</li><li>The filament that's loaded right now</li><li>Send to hub, in place of cards and network passwords</li></ul>
+  </section>
+  <section class="card box">
+    <div id="ask" class="grow" style="display:flex;flex-direction:column;gap:14px">
+      <h2>Setup code, link or address</h2>
+      <textarea id="text" spellcheck="false" autocomplete="off" placeholder="Paste it here, or type your hub's address, such as hub.example.com"></textarea>
+      <p id="said" class="small muted">You can paste the whole message it came in.</p>
+      <div class="grow"></div>
+      <div class="row wrap"><button class="plain" id="file">Use a setup file</button><span class="grow"></span><button class="main" id="go" disabled>Continue</button></div>
+    </div>
+    <div id="check" class="grow" hidden style="display:flex;flex-direction:column;gap:14px">
+      <h2 id="check-title">Connect this computer?</h2>
+      <div class="facts" id="facts"></div>
+      <p id="check-note" class="small muted"></p>
+      <div class="grow"></div>
+      <div class="row"><button id="back">Back</button><span class="grow"></span><button class="main" id="sign-in">Connect</button></div>
+    </div>
+    <div id="wait" class="grow" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div class="row"><span class="spin"></span><h2 id="wait-title">Finish in your browser</h2></div>
+      <p id="wait-note" class="muted">Your hub's page is open in your browser. Sign in there and allow this computer. This window goes on by itself.</p>
+      <div class="grow"></div>
+      <div class="row"><button id="stop">Cancel</button></div>
+    </div>
+    <div id="done" class="grow" hidden style="display:flex;flex-direction:column;gap:14px">
+      <span class="pill good" style="align-self:flex-start">Connected</span>
+      <h2 id="done-title"></h2>
+      <p class="muted" id="done-note">Your hub's printers are being added to the printer list.</p>
+      <div class="grow"></div>
+      <div class="row"><span class="grow"></span><button class="main" id="finish">Start slicing</button></div>
+    </div>
+  </section>
+</main>
+<footer id="skip-row"><span class="muted small grow" id="skip-note">You can slice without a hub and connect later from Home.</span><button class="plain" id="skip">Skip for now</button></footer>
+<script>
+const text = $("#text"), said = $("#said");
+let now = { kind: "none", hub: "" }, first = false, turn = 0;
+const page = (name) => ["ask", "check", "wait", "done"].forEach((id) => show("#" + id, id === name));
+const say = (words, kind) => { said.textContent = words; said.className = "small " + (kind || "muted"); };
+const bare = (hub) => hub.replace(/^https?:\/\//, "");
+async function read() {
+  const mine = ++turn, typed = text.value;
+  const answer = await host.ask({ command: "read", text: typed });
+  if (mine !== turn) return;
+  now = answer.body || { kind: "none" };
+  $("#go").disabled = !["code", "link", "address"].includes(now.kind);
+  if (!typed.trim()) say("You can paste the whole message it came in.");
+  else if (now.kind === "code") say(`Setup code for ${bare(now.hub)}`, "good");
+  else if (now.kind === "link") say(`Link to ${bare(now.hub)}`, "good");
+  else if (now.kind === "address") say(`Your hub's address: ${now.hub}`, "good");
+  else if (now.kind === "damaged") say("Part of this setup code is missing or wrong. Copy the whole code again, from OPHQ1 to its end.", "warn");
+  else say("This isn't a setup code, a link or an address yet.");
+}
+text.addEventListener("input", read);
+text.addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); if (!$("#go").disabled) go(); } });
+$("#file").onclick = async () => { const file = await host.ask({ command: "file" }); if (file.ok) { text.value = file.text; read(); } };
+const fact = (name, value) => value ? [el("span", {}, name), el("span", {}, value)] : [];
+async function go() {
+  $("#go").disabled = true;
+  say("Asking your hub...");
+  const look = await host.ask({ command: "look", text: text.value }), hub = look.body || {};
+  $("#go").disabled = false;
+  if (now.kind === "link") {
+    if (!look.ok) return say(look.why, "warn");
+    $("#facts").replaceChildren(...fact("Hub", bare(now.hub)), ...fact("Team", hub.team), ...fact("Link made by", hub.made_by), ...fact("Access", hub.access_label),
+      ...fact("Works for", hub.days ? `${hub.days} days` : "Until you disconnect it"));
+    $("#check-note").textContent = "This computer signs in as the person who made the link. You can disconnect it on the hub, under Settings, API keys.";
+    say("You can paste the whole message it came in.");
+    return page("check");
+  }
+  if (!look.ok) {
+    if (look.status === 0) return say(`${bare(now.hub)} isn't answering. Check the address, and that this computer can reach it.`, "warn");
+    if (now.kind === "code" && look.status !== 404) return say(look.why, "warn");
+    return say("This hub can't sign in the desktop app by its address yet. On the hub, open Settings, API keys, Connect a phone, copy the link under the QR code and paste it here.", "warn");
+  }
+  browser();
+}
+$("#go").onclick = go;
+$("#back").onclick = () => page("ask");
+async function finish(command, title, note) {
+  $("#wait-title").textContent = title; $("#wait-note").textContent = note;
+  page("wait");
+  const answer = await host.ask({ command, text: text.value });
+  if (!$("#wait").hidden || answer.ok) {
+    if (!answer.ok) { page("ask"); return say(answer.why, "warn"); }
+    const hub = answer.hub || {};
+    $("#done-title").textContent = hub.person ? `Hello, ${hub.person.split(/[ @]/)[0]}` : "You're connected";
+    $("#done-note").textContent = `Connected to ${hub.host}. Its printers are being added to the printer list.`;
+    show("#skip-row", false);
+    page("done");
+    $("#finish").focus();
+  }
+}
+$("#sign-in").onclick = () => finish("sign_in_link", "Connecting", "This takes a moment.");
+const browser = () => finish("sign_in_browser", "Finish in your browser", "Your hub's page is open in your browser. Sign in there and allow this computer. This window goes on by itself.");
+$("#stop").onclick = () => { host.post({ command: "stop_waiting" }); page("ask"); say("Canceled. Nothing was connected."); };
+$("#finish").onclick = () => host.post({ command: "finish" });
+$("#skip").onclick = () => host.close();
+host.on("start", (message) => {
+  first = message.first_run;
+  if (first) $("#title").textContent = "Welcome to OpenPrintHQ";
+  if (!first) { $("#skip").textContent = "Close"; $("#skip-note").textContent = message.hub.state === "none" ? "Not connected to a hub." : `Your hub is ${message.hub.host}.`; }
+  if (message.text) text.value = message.text;
+  else if (message.hub.hub) text.value = message.hub.hub;
+  read();
+  text.focus();
+});
+</script></body></html>

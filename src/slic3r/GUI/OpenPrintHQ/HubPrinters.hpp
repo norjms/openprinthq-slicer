@@ -1,0 +1,46 @@
+#ifndef slic3r_GUI_OpenPrintHQ_HubPrinters_hpp_
+#define slic3r_GUI_OpenPrintHQ_HubPrinters_hpp_
+
+#include <functional>
+#include <string>
+
+#include <nlohmann/json.hpp>
+#include <wx/string.h>
+
+namespace Slic3r { namespace GUI {
+
+// The hub's printers as the slicer uses them: a printer preset for each, named as the hub names the printer, and the
+// filament each has loaded. UI thread.
+class HubPrinters
+{
+public:
+    static HubPrinters& get();
+
+    // The hub's own list, as /printers gives it; empty before the first answer.
+    const nlohmann::json& list() const { return m_list; }
+    // Reads the list again, then makes the presets it lacks. `then` runs in any case.
+    void refresh(std::function<void()> then = {});
+
+    // The slicer's printer model a hub printer is ("Bambu Lab H2D"), or empty where the slicer has none for it.
+    static std::string slicer_model(const nlohmann::json& printer);
+
+    // Whether the printer selector lists the hub's printers and nothing else.
+    bool in_charge() const;
+    bool is_hub_preset(const std::string& preset) const;
+    // The hub printer the selected printer preset stands for, or null.
+    const nlohmann::json* selected() const;
+
+    // Fills the filament list with what the selected printer has loaded; a message says why not.
+    void sync_filaments();
+
+private:
+    void make_presets();
+    void apply_loaded(const nlohmann::json& loaded, const std::string& printer);
+
+    nlohmann::json m_list = nlohmann::json::array();
+    bool           m_making{false};
+};
+
+}} // namespace Slic3r::GUI
+
+#endif

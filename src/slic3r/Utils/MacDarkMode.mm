@@ -30,6 +30,7 @@ bool is_in_full_screen_mode = false;
 
 bool mac_dark_mode()
 {
+    return true; // OpenPrintHQ has one look, the dark one
     NSString *style = [[NSUserDefaults standardUserDefaults] stringForKey:@"AppleInterfaceStyle"];
     return style && [style isEqualToString:@"Dark"];
 

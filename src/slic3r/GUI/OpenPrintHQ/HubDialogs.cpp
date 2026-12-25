@@ -1,0 +1,412 @@
+#include "HubDialogs.hpp"
+
+#include <cmath>
+
+#include <boost/filesystem.hpp>
+#include <boost/log/trivial.hpp>
+#include <wx/base64.h>
+#include <wx/filedlg.h>
+#include <wx/image.h>
+#include <wx/mstream.h>
+
+#include "HubFiles.hpp"
+#include "HubPrinters.hpp"
+#include "libslic3r/Format/bbs_3mf.hpp"
+#include "libslic3r/PresetBundle.hpp"
+#include "libslic3r/Utils.hpp"
+#include "libslic3r_version.h"
+#include "slic3r/GUI/AboutDialog.hpp"
+#include "slic3r/GUI/GUI.hpp"
+#include "slic3r/GUI/GUI_App.hpp"
+#include "slic3r/GUI/I18N.hpp"
+#include "slic3r/GUI/MainFrame.hpp"
+#include "slic3r/GUI/PartPlate.hpp"
+#include "slic3r/GUI/Plater.hpp"
+
+namespace Slic3r { namespace GUI {
+
+using json = nlohmann::json;
+
+namespace {
+
+std::string word(const json& object, const char* key)
+{
+    const auto it = object.is_object() ? object.find(key) : object.end();
+    return object.is_object() && it != object.end() && it->is_string() ? it->get<std::string>() : std::string();
+}
+
+// A path below the hub's API and nowhere else.
+bool api_path(const std::string& path)
+{
+    return path.size() > 1 && path[0] == '/' && path[1] != '/' && path.find("..") == std::string::npos && path.find('\\') == std::string::npos &&
+           path.find('#') == std::string::npos;
+}
+
+std::string data_url(const ThumbnailData& picture)
+{
+    if (!picture.is_valid())
+        return {};
+    wxImage image(int(picture.width), int(picture.height));
+    image.InitAlpha();
+    for (unsigned int r = 0; r < picture.height; ++r)
+        for (unsigned int c = 0; c < picture.width; ++c) {
+            const unsigned char* px = picture.pixels.data() + 4 * ((picture.height - 1 - r) * picture.width + c);
+            image.SetRGB(int(c), int(r), px[0], px[1], px[2]);
+            image.SetAlpha(int(c), int(r), px[3]);
+        }
+    if (picture.width > 360)
+        image.Rescale(360, int(360 * picture.height / picture.width), wxIMAGE_QUALITY_HIGH);
+    wxMemoryOutputStream out;
+    if (!image.SaveFile(out, wxBITMAP_TYPE_PNG))
+        return {};
+    std::vector<char> bytes(size_t(out.GetSize()));
+    out.CopyTo(bytes.data(), bytes.size());
+    return "data:image/png;base64," + into_u8(wxBase64Encode(bytes.data(), bytes.size()));
+}
+
+std::string file_name(std::string name)
+{
+    for (char& c : name)
+        if (std::string("<>[]:/\\|?*\"").find(c) != std::string::npos || (unsigned char) c < 32)
+            c = '_';
+    while (!name.empty() && (name.back() == ' ' || name.back() == '.'))
+        name.pop_back();
+    return name.empty() ? std::string("Project") : name;
+}
+
+} // namespace
+
+// ---- HubDialog ----
+
+HubDialog::HubDialog(wxWindow* parent, const std::string& page, const wxString& title, const wxSize& size, const wxSize& min_size)
+    : WebViewHostDialog(parent, wxID_ANY, title)
+{
+    create_webview("web/openprinthq/" + page, title, size, min_size);
+}
+
+HubDialog::~HubDialog() { m_alive->store(false); }
+
+void HubDialog::close(int code)
+{
+    // Out of the web view's message callback, whose stack must not lose its window.
+    CallAfter([this, code] {
+        if (IsModal())
+            EndModal(code);
+        else
+            Close();
+    });
+}
+
+void HubDialog::answer(const json& id, json result)
+{
+    result["command"] = "answer";
+    result["id"]      = id;
+    call_web_handler(result);
+}
+
+void HubDialog::answer(const json& id, const HubReply& reply)
+{
+    json body = reply.json();
+    if (body.is_discarded())
+        body = nullptr;
+    answer(id, json{{"status", reply.status}, {"body", body}, {"why", reply.ok() ? std::string() : reply.why()}});
+}
+
+void HubDialog::on_script_message(const json& payload)
+{
+    const std::string command = word(payload, "command");
+    const json        id      = payload.value("id", json());
+    HubClient&        hub     = HubClient::get();
+    if (command == "ready") {
+        json begin       = start();
+        begin["command"] = "start";
+        begin["hub"]     = hub.state();
+        call_web_handler(begin);
+    } else if (command == "close_page")
+        close(wxID_CANCEL);
+    else if (command == "api") {
+        const std::string path = word(payload, "path"), method = word(payload, "method");
+        if (!api_path(path) || (method != "GET" && method != "POST" && method != "DELETE")) {
+            answer(id, HubReply{400, "", ""});
+            return;
+        }
+        hub.request(method, path, payload.value("body", json()), while_open([this, id](const HubReply& reply) { answer(id, reply); }));
+    } else if (command == "picture") {
+        const std::string path = word(payload, "path");
+        if (!api_path(path)) {
+            answer(id, HubReply{400, "", ""});
+            return;
+        }
+        hub.request("GET", path, nullptr, while_open([this, id](const HubReply& reply) {
+                        json result{{"status", reply.status}};
+                        if (reply.ok()) {
+                            const bool png = reply.body.compare(0, 4, "\x89PNG") == 0, webp = reply.body.compare(0, 4, "RIFF") == 0;
+                            result["picture"] = std::string("data:image/") + (png ? "png" : webp ? "webp" : "jpeg") + ";base64," +
+                                                into_u8(wxBase64Encode(reply.body.data(), reply.body.size()));
+                        }
+                        answer(id, result);
+                    }));
+    } else if (command == "open_hub") {
+        // A page of the hub, in the person's own browser.
+        const std::string path = word(payload, "path");
+        if (hub.known() && (path.empty() || (path[0] == '/' && (path.size() == 1 || path[1] != '/'))))
+            wxLaunchDefaultBrowser(from_u8(hub.hub() + path));
+    } else if (command == "sign_in") {
+        CallAfter([this] {
+            HubConnectDialog dialog(this, false);
+            dialog.ShowModal();
+            Raise();
+            call_web_handler(json{{"command", "hub"}, {"hub", HubClient::get().state()}});
+        });
+    } else if (!on_command(command, payload))
+        BOOST_LOG_TRIVIAL(debug) << "HubDialog: unknown command " << command;
+}
+
+// ---- HubConnectDialog ----
+
+HubConnectDialog::HubConnectDialog(wxWindow* parent, bool first_run)
+    : HubDialog(parent, "connect.html", first_run ? wxString("OpenPrintHQ") : _L("Connect to your hub"), wxSize(980, 660), wxSize(760, 560)),
+      m_first_run(first_run)
+{}
+
+HubConnectDialog::~HubConnectDialog() { HubClient::get().cancel_browser_sign_in(); }
+
+json HubConnectDialog::start() { return json{{"first_run", m_first_run}, {"text", m_text}}; }
+
+bool HubConnectDialog::on_command(const std::string& command, const json& payload)
+{
+    HubClient& hub  = HubClient::get();
+    const json id   = payload.value("id", json());
+    const auto kind = [](OpenPrintHQ::HubInvite::Kind k) {
+        using Kind = OpenPrintHQ::HubInvite::Kind;
+        return k == Kind::Code ? "code" : k == Kind::Pairing ? "link" : k == Kind::Address ? "address" : k == Kind::Damaged ? "damaged" : "none";
+    };
+    if (command == "read") {
+        // What the pasted text is. The secret stays here.
+        const OpenPrintHQ::HubInvite invite = OpenPrintHQ::read_invite(word(payload, "text"));
+        answer(id, json{{"status", 200}, {"body", {{"kind", kind(invite.kind)}, {"hub", invite.hub}}}});
+    } else if (command == "look") {
+        const OpenPrintHQ::HubInvite invite = OpenPrintHQ::read_invite(word(payload, "text"));
+        auto                         done   = while_open([this, id](const HubReply& reply) { answer(id, reply); });
+        if (invite.kind == OpenPrintHQ::HubInvite::Kind::Pairing)
+            hub.look_at_link(invite, done);
+        else
+            hub.look_at_hub(invite.hub, done);
+    } else if (command == "sign_in_link" || command == "sign_in_browser") {
+        const OpenPrintHQ::HubInvite invite = OpenPrintHQ::read_invite(word(payload, "text"));
+        const auto                   done   = while_open([this, id](const std::string& why) {
+            Raise();
+            answer(id, json{{"status", why.empty() ? 200 : 400}, {"why", why}, {"hub", HubClient::get().state()}});
+        });
+        if (command == "sign_in_link")
+            hub.sign_in_with_link(invite, done);
+        else
+            hub.sign_in_with_browser(invite.hub, invite.kind == OpenPrintHQ::HubInvite::Kind::Code ? invite.secret : std::string(), done);
+    } else if (command == "stop_waiting")
+        hub.cancel_browser_sign_in();
+    else if (command == "file") {
+        CallAfter([this, id] {
+            wxFileDialog dialog(this, _L("Choose the setup file from your hub:"), "", "", "OpenPrintHQ (*.txt;*.ophq)|*.txt;*.ophq|*|*", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+            const int    chosen = dialog.ShowModal();
+            restore_z_order();
+            std::string text;
+            if (chosen == wxID_OK) {
+                boost::system::error_code ec;
+                if (boost::filesystem::file_size(into_path(dialog.GetPath()), ec) < 100000 && !ec)
+                    load_string_file(into_path(dialog.GetPath()), text);
+            }
+            answer(id, json{{"status", chosen == wxID_OK ? 200 : 0}, {"text", text}});
+        });
+    } else if (command == "finish")
+        close(wxID_OK);
+    else
+        return false;
+    return true;
+}
+
+// ---- HubSendDialog ----
+
+HubSendDialog::HubSendDialog(wxWindow* parent, int plate, bool project_only)
+    : HubDialog(parent, "send.html", _L("Send to hub"), wxSize(1080, 720), wxSize(860, 600)), m_plate(plate), m_project_only(project_only)
+{}
+
+json HubSendDialog::start()
+{
+    Plater&             plater = *wxGetApp().plater();
+    PartPlateList&      list   = plater.get_partplate_list();
+    PresetBundle&       bundle = *wxGetApp().preset_bundle;
+    const auto&         edited = bundle.printers.get_edited_preset().config;
+    const std::string   model  = edited.opt_string("printer_model");
+    DynamicPrintConfig  config = bundle.full_config();
+    const auto*         types  = config.option<ConfigOptionStrings>("filament_type");
+    const auto*         colors = bundle.project_config.option<ConfigOptionStrings>("filament_colour");
+    const auto*         size   = edited.option<ConfigOptionFloats>("nozzle_diameter");
+
+    json plates = json::array();
+    for (int i = 0; i < list.get_plate_count(); ++i) {
+        PartPlate* plate = list.get_plate(i);
+        if (plate == nullptr || plate->empty())
+            continue;
+        json item{{"plate", i}, {"number", i + 1}, {"name", plate->get_plate_name()}, {"sliced", plate->is_slice_result_ready_for_print()}};
+        if (!plate->thumbnail_data.is_valid())
+            plater.update_all_plate_thumbnails(false);
+        item["picture"] = data_url(plate->thumbnail_data);
+        if (GCodeProcessorResult* result = plate->get_slice_result(); result != nullptr && item["sliced"].get<bool>()) {
+            item["seconds"] = std::lround(result->print_statistics.modes[size_t(PrintEstimatedStatistics::ETimeMode::Normal)].time);
+            PlateData data;
+            data.parse_filament_info(result);
+            double grams     = 0.;
+            json   filaments = json::array();
+            for (const FilamentInfo& used : data.slice_filaments_info) {
+                grams += used.used_g;
+                const size_t slot = size_t(used.id);
+                filaments.push_back({{"slot", used.id + 1}, {"grams", std::round(used.used_g * 10.) / 10.},
+                                     {"type", types != nullptr && slot < types->size() ? types->get_at(slot) : std::string()},
+                                     {"color", colors != nullptr && slot < colors->size() ? colors->get_at(slot) : std::string()}});
+            }
+            item["grams"]     = std::round(grams * 10.) / 10.;
+            item["filaments"] = std::move(filaments);
+        }
+        plates.push_back(std::move(item));
+    }
+
+    // Which of the hub's printers are the kind the plates are sliced for; the page has their live state from the hub.
+    json same = json::array();
+    for (const json& printer : HubPrinters::get().list())
+        if (!model.empty() && HubPrinters::slicer_model(printer) == model)
+            same.push_back(printer.value("name", ""));
+    const json*       selected = HubPrinters::get().selected();
+    const std::string project  = into_u8(plater.get_project_name());
+    json              kind{{"model", model}, {"nozzle", size != nullptr && !size->values.empty() ? size->values.front() : 0.4}};
+    return json{{"plates", plates}, {"asked", m_plate}, {"project_only", m_project_only}, {"project", project}, {"sliced_for", kind},
+                {"same", same}, {"selected", selected != nullptr ? selected->value("name", "") : std::string()},
+                {"file", HubFiles::note(plater.get_project_filename(".3mf"))}};
+}
+
+void HubSendDialog::upload(const json& payload)
+{
+    const json     id     = payload.value("id", json());
+    Plater&        plater = *wxGetApp().plater();
+    const int      plate  = payload.value("plate", -1);
+    const std::string path = word(payload, "path");
+    if (!api_path(path))
+        return answer(id, HubReply{400, "", ""});
+
+    // The project file as Ctrl+S writes it (plate -1), or one plate's sliced file as a printer gets it.
+    boost::filesystem::path& file = m_files[plate];
+    if (file.empty()) {
+        const boost::filesystem::path folder = boost::filesystem::path(data_dir()) / "hub" / "sending";
+        boost::system::error_code     ec;
+        boost::filesystem::create_directories(folder, ec);
+        file = folder / (boost::filesystem::unique_path("%%%%%%%%").string() + (plate < 0 ? ".3mf" : ".gcode.3mf"));
+        const SaveStrategy how = plate < 0 ? SaveStrategy::SplitModel | SaveStrategy::ShareMesh | SaveStrategy::Silence :
+                                             SaveStrategy::Silence | SaveStrategy::SkipModel | SaveStrategy::WithGcode | SaveStrategy::SkipAuxiliary;
+        if (plater.export_3mf(file, how, plate < 0 ? -1 : plate) < 0 || !boost::filesystem::exists(file)) {
+            file.clear();
+            answer(id, json{{"status", 500}, {"why", _u8L("The plate's file could not be made on this computer.")}});
+            return;
+        }
+    }
+    std::vector<std::pair<std::string, std::string>> fields;
+    if (const auto more = payload.find("fields"); more != payload.end() && more->is_object())
+        for (const auto& [key, value] : more->items())
+            if (value.is_string() || value.is_number())
+                fields.emplace_back(key, value.is_string() ? value.get<std::string>() : value.dump());
+    const std::string name = file_name(word(payload, "name")) + (plate < 0 ? ".3mf" : ".gcode.3mf");
+    HubClient::get().upload(path, file, name, fields,
+                            while_open([this, id](int percent) { call_web_handler(json{{"command", "progress"}, {"id", id}, {"percent", percent}}); }),
+                            while_open([this, id](const HubReply& reply) { answer(id, reply); }));
+}
+
+bool HubSendDialog::on_command(const std::string& command, const json& payload)
+{
+    if (command == "upload")
+        // Making the file draws the plate's pictures, which must not run in the web view's callback.
+        CallAfter([this, payload] { upload(payload); });
+    else if (command == "sent") {
+        m_sent = from_u8(word(payload, "text"));
+        close(wxID_OK);
+    } else
+        return false;
+    return true;
+}
+
+// ---- HubFilesDialog ----
+
+HubFilesDialog::HubFilesDialog(wxWindow* parent, Mode mode, const std::string& name)
+    : HubDialog(parent, "files.html", mode == Mode::Open ? _L("Open a project") : mode == Mode::Add ? _L("Add models") : _L("Save project"),
+                mode == Mode::Save ? wxSize(820, 600) : wxSize(1040, 680), wxSize(720, 520)),
+      m_mode(mode), m_name(name)
+{}
+
+json HubFilesDialog::start()
+{
+    return json{{"mode", m_mode == Mode::Open ? "open" : m_mode == Mode::Add ? "add" : "save"}, {"name", m_name}};
+}
+
+void HubFilesDialog::fetch(std::vector<json> wanted, const json& id)
+{
+    if (wanted.empty()) {
+        close(wxID_OK);
+        return;
+    }
+    const json file = wanted.front();
+    wanted.erase(wanted.begin());
+    const int fid = file.value("file_id", 0);
+    if (fid <= 0)
+        return answer(id, HubReply{400, "", ""});
+    // A project remembers where it came from; a model is only added.
+    const json                    note = m_mode == Mode::Open ? file : json();
+    const boost::filesystem::path to   = HubFiles::place(note, word(file, "filename"));
+    HubClient::get().download("/desktop/files/" + std::to_string(fid) + "/download", to,
+                              while_open([this, id](int percent) { call_web_handler(json{{"command", "progress"}, {"id", id}, {"percent", percent}}); }),
+                              while_open([this, id, to, wanted](const HubReply& reply) {
+                                  if (!reply.ok()) {
+                                      answer(id, reply);
+                                      return;
+                                  }
+                                  m_files.push_back(to);
+                                  fetch(wanted, id);
+                              }));
+}
+
+bool HubFilesDialog::on_command(const std::string& command, const json& payload)
+{
+    if (command == "computer") {
+        m_computer = true;
+        close(wxID_OK);
+    } else if (command == "take") {
+        const auto files = payload.find("files");
+        if (files != payload.end() && files->is_array())
+            fetch(files->get<std::vector<json>>(), payload.value("id", json()));
+    } else if (command == "save_there") {
+        m_place = payload.value("place", json::object());
+        close(wxID_OK);
+    } else
+        return false;
+    return true;
+}
+
+// ---- HubAboutDialog ----
+
+HubAboutDialog::HubAboutDialog(wxWindow* parent) : HubDialog(parent, "about.html", _L("About OpenPrintHQ"), wxSize(760, 560), wxSize(680, 520)) {}
+
+json HubAboutDialog::start() { return json{{"version", OPHQ_VERSION}, {"orca", SoftFever_VERSION}, {"build", GIT_COMMIT_HASH}}; }
+
+bool HubAboutDialog::on_command(const std::string& command, const json& payload)
+{
+    if (command == "license")
+        CallAfter([this] {
+            CopyrightsDialog dialog;
+            dialog.ShowModal();
+            Raise();
+        });
+    else if (command == "link") {
+        const std::string to = word(payload, "to");
+        wxLaunchDefaultBrowser(to == "source" ? "https://github.com/OrcaSlicer/OrcaSlicer" : "https://www.orcaslicer.com");
+    } else
+        return false;
+    return true;
+}
+
+}} // namespace Slic3r::GUI

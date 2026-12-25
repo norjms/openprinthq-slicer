@@ -420,7 +420,7 @@ private:
         gc->DrawRectangle(0, half_h, size.x, FromDIP(3));
 
         if (m_selected) {
-            gc->SetPen(wxPen(wxColour("#00AE42"), FromDIP(2)));
+            gc->SetPen(wxPen(wxColour("#8FD3FF"), FromDIP(2)));
             gc->SetBrush(*wxTRANSPARENT_BRUSH);
             gc->DrawRoundedRectangle(0, 0, size.x - FromDIP(1), size.y - FromDIP(1), FromDIP(3));
         } else if (m_color.GetLuminance() > 0.95 || m_slot_color.GetLuminance() > 0.95) {
@@ -570,7 +570,7 @@ void PrintHostSendDialog::init()
     // .gcode suffix control
     auto validate_path = [this](const wxString &path) -> bool {
         if (! path.Lower().EndsWith(m_valid_suffix.Lower())) {
-            MessageDialog msg_wingow(this, wxString::Format(_L("Upload filename doesn't end with \"%s\". Do you wish to continue?"), m_valid_suffix), wxString(SLIC3R_APP_NAME), wxYES | wxNO);
+            MessageDialog msg_wingow(this, wxString::Format(_L("Upload filename doesn't end with \"%s\". Do you wish to continue?"), m_valid_suffix), wxString(OPHQ_APP_NAME), wxYES | wxNO);
             if (msg_wingow.ShowModal() == wxID_NO)
                 return false;
         }
@@ -850,7 +850,7 @@ void FlashforgePrintHostSendDialog::init()
     auto validate_path = [this](const wxString& filename) -> bool {
         if (!filename.Lower().EndsWith(m_valid_suffix.Lower())) {
             MessageDialog msg_wingow(this, wxString::Format(_L("Upload filename doesn't end with \"%s\". Do you wish to continue?"), m_valid_suffix),
-                                     wxString(SLIC3R_APP_NAME), wxYES | wxNO);
+                                     wxString(OPHQ_APP_NAME), wxYES | wxNO);
             if (msg_wingow.ShowModal() == wxID_NO)
                 return false;
         }
@@ -1861,7 +1861,7 @@ void ElegooPrintHostSendDialog::init() {
             MessageDialog msg_wingow(this,
                                      wxString::Format(_L("Upload filename doesn't end with \"%s\". Do you wish to continue?"),
                                                       m_valid_suffix),
-                                     wxString(SLIC3R_APP_NAME), wxYES | wxNO);
+                                     wxString(OPHQ_APP_NAME), wxYES | wxNO);
             if (msg_wingow.ShowModal() == wxID_NO)
                 return false;
         }

@@ -343,7 +343,7 @@ bool GLTexture::load_from_svg_files_as_sprites_array(const std::vector<std::stri
     const unsigned char pressed_color_dark[3] = {60, 60, 65};
     const unsigned char hover_color_dark[3] = {60, 60, 65};
     const unsigned char normal_color_dark[3] = {182, 182, 182};
-    const unsigned char disable_color_dark[3] = {76, 76, 85};
+    const unsigned char disable_color_dark[3] = {62, 84, 105};
 
     NSVGrasterizer* rast = nsvgCreateRasterizer();
     if (rast == nullptr) {

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Files</title><link rel="stylesheet" href="ophq.css"><script src="host.js"></script>
+<style>
+main { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; } .list { overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; align-content: start; padding: 2px; }
+.thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: rgba(20, 30, 38, .5); display: block; margin-bottom: 8px; } .side { overflow: auto; display: grid; gap: 10px; align-content: start; }
+.version { padding: 9px 12px; border-radius: 12px; } .bar-row { padding: 0 24px 10px; } .empty { grid-column: 1 / -1; text-align: center; padding: 50px 20px; }
+#save { flex: 1; padding: 6px 24px; display: grid; gap: 14px; align-content: start; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .two .tile { padding: 18px; } .two b { font-family: Sora; display: block; margin-bottom: 4px; }
+</style></head><body>
+<header class="top"><h1 class="grow" id="title"></h1><div class="tabs" id="place"></div></header>
+<div class="row bar-row" id="bar"><div class="tabs" id="kind"></div><input type="search" id="search" class="grow" placeholder="Search"><select id="sort" style="width:170px"><option value="new">Newest first</option><option value="name">By name</option></select></div>
+<main id="browse"><section class="list" id="list"></section><aside class="side card" id="side"></aside></main>
+<section id="save" hidden>
+  <div class="two"><button class="tile on" type="button" id="to-hub"><b>To the hub</b><span class="small muted">Your team can open it, and each save is kept as a version</span></button><button class="tile" type="button" id="to-computer"><b>To this computer</b><span class="small muted">A file in a folder you pick</span></button></div>
+  <div class="card" style="display:grid;gap:12px"><label class="muted" for="project">Project</label><select id="project"></select><div id="new-row" style="display:grid;gap:6px"><label class="muted" for="new-name">New project's name</label><input type="text" id="new-name" maxlength="120"></div><label class="muted" for="name">File name</label><input type="text" id="name" maxlength="120"></div>
+</section>
+<footer><div class="grow" style="display:grid;gap:6px"><span class="muted small" id="foot"></span><div class="bar" id="progress" hidden><i></i></div></div><button id="cancel">Cancel</button><button class="main" id="go" disabled>Open</button></footer>
+<script>
+let S = {}, hub = {}, kind = "projects", rows = [], models = [], current = null, detail = null, version = 0, picked = new Map(), busy = false, turn = 0;
+const pictures = new Map();
+const open = () => S.mode === "open";
+async function picture(img, path) { if (!pictures.has(path)) pictures.set(path, host.picture(path)); const url = await pictures.get(path); if (url) img.src = url; else img.style.visibility = "hidden"; }
+const thumb = (path) => { const img = el("img.thumb", { alt: "" }); if (path) picture(img, path); return img; };
+const projectFile = (v) => (v.files || []).find((f) => f.kind === "project");
+function draw() {
+  const words = $("#search").value.trim().toLowerCase(), sort = $("#sort").value;
+  $("#kind").replaceChildren(...[["projects", "Projects"], ["models", "Models"]].map(([key, name]) => el("button" + (kind === key ? ".on" : ""), { type: "button", onclick: () => { kind = key; detail = current = null; draw(); if (key === "models" && !models.length) loadModels(); } }, name)));
+  const source = (kind === "projects" ? rows : models).filter((r) => !words || (r.name || r.title || "").toLowerCase().includes(words));
+  source.sort((a, b) => sort === "name" ? (a.name || a.title).localeCompare(b.name || b.title) : String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")));
+  $("#list").replaceChildren(...source.slice(0, 200).map((r) => kind === "projects"
+    ? el("button.tile" + (current === r.id ? ".on" : ""), { type: "button", onclick: () => look(r.id), ondblclick: () => take() }, thumb(r.picture_file ? `/library/files/${r.picture_file}/picture` : ""), el("div.cut", {}, r.name), el("div.small.muted", {}, [r.versions ? `${r.versions} ${r.versions === 1 ? "version" : "versions"}` : "", ago(r.updated_at)].filter(Boolean).join(", ")))
+    : el("button.tile" + (picked.has(r.id) ? ".on" : ""), { type: "button", onclick: () => { if (picked.has(r.id)) picked.delete(r.id); else { if (open()) picked.clear(); picked.set(r.id, { file_id: r.id, filename: r.filename }); } draw(); }, ondblclick: () => take() }, thumb(r.has_picture ? `/library/files/${r.id}/picture` : ""), el("div.cut", {}, r.title), el("div.small.muted", {}, [r.kind.toUpperCase(), ago(r.created_at)].filter(Boolean).join(", ")))),
+    ...(source.length ? [] : [el("div.empty.muted", {}, busy ? "Asking your hub..." : words ? "Nothing on your hub matches that." : kind === "projects" ? "Your hub has no projects yet." : "Your hub has no models yet.")]));
+  side();
+  const n = picked.size;
+  $("#go").disabled = busy || !n;
+  $("#go").textContent = open() ? (detail && version ? `Open ${(detail.versions.find((v) => v.id === version) || {}).name || ""}`.trim() : "Open") : n > 1 ? `Add ${n} models` : "Add model";
+  $("#foot").textContent = open() ? "" : "Only the models. Your printer and settings stay.";
+}
+function side() {
+  const box = $("#side");
+  if (kind !== "projects" || !detail) return box.replaceChildren(el("p.muted.small", {}, kind === "projects" ? "Pick a project to see its versions." : open() ? "Pick a file to open." : "Pick one or more models to add to the plate."));
+  const v = detail.versions.find((x) => x.id === version) || detail.versions[0];
+  box.replaceChildren(el("h2", {}, detail.name), ...(detail.may && detail.may.save === false ? [el("span.pill.warn", {}, "View only, opens a copy")] : []),
+    el("h3.muted", {}, "Versions"), ...detail.versions.map((x) => el("button.tile.version" + (v && x.id === v.id ? ".on" : ""), { type: "button", onclick: () => { version = x.id; choose(); draw(); } }, el("div", {}, x.name), el("div.small.muted", {}, [ago(x.at), x.by].filter(Boolean).join(", ")))),
+    ...(!open() && v ? [el("h3.muted", {}, "Models in it"), ...v.files.filter((f) => f.kind !== "plate").map((f) => el("label.check", {}, el("input", { type: "checkbox", checked: picked.has(f.id), onchange: (e) => { e.target.checked ? picked.set(f.id, { file_id: f.id, filename: f.filename }) : picked.delete(f.id); draw(); } }), el("span.cut", {}, f.title)))] : []),
+    ...(open() && v && !projectFile(v) ? [el("p.small.warn", {}, "This version has no project file, only sliced plates.")] : []));
+}
+function choose() {
+  picked.clear();
+  const v = detail && (detail.versions.find((x) => x.id === version) || detail.versions[0]);
+  if (!v) return;
+  version = v.id;
+  const file = projectFile(v);
+  if (open() && file) picked.set(file.id, { file_id: file.id, filename: file.filename, project_id: detail.id, project_name: detail.name, version_id: v.id, version_name: v.name, may_save: !(detail.may && detail.may.save === false) });
+}
+async function look(id) {
+  current = id; detail = null; picked.clear(); draw();
+  const mine = ++turn, got = await host.get(`/desktop/projects/${id}`);
+  if (mine !== turn) return;
+  if (!got.ok) { $("#side").replaceChildren(el("p.warn", {}, got.why)); return; }
+  detail = got.body; version = 0; choose(); draw();
+}
+async function loadModels() {
+  busy = true; draw();
+  const got = await host.get("/library/files?all=true");
+  busy = false;
+  models = got.ok ? (got.body.files || []).filter((f) => !f.sliced) : [];
+  draw(); if (!got.ok) $("#list").replaceChildren(el("div.empty.warn", {}, got.why));
+}
+async function load() {
+  busy = true; draw();
+  const got = await host.get("/desktop/projects");
+  busy = false;
+  if (!got.ok) { draw(); $("#list").replaceChildren(el("div.empty", {}, el("p.warn", {}, got.status === 0 ? "Your hub isn't answering." : got.why), el("button", { type: "button", style: "margin-top:14px", onclick: load }, "Try again"))); return; }
+  rows = got.body.projects; draw();
+  if (S.mode === "save") savePage();
+}
+async function take() {
+  if (busy || !picked.size) return;
+  busy = true; $("#go").disabled = true; show("#progress", true); $("#foot").textContent = "Getting it from your hub";
+  const got = await host.ask({ command: "take", files: [...picked.values()] }, (percent) => { $("#progress i").style.width = percent + "%"; });
+  busy = false; show("#progress", false); draw(); $("#foot").textContent = got.why || ""; $("#foot").className = "small warn";
+}
+function savePage() {
+  $("#project").replaceChildren(el("option", { value: "" }, "New project"), ...rows.map((r) => el("option", { value: r.id }, r.name)));
+  const update = () => { show("#new-row", !$("#project").value); $("#go").disabled = !$("#name").value.trim() || (!$("#project").value && !$("#new-name").value.trim()); };
+  $("#project").onchange = update; $("#name").oninput = update; $("#new-name").oninput = update; update();
+}
+$("#search").oninput = draw; $("#sort").onchange = draw;
+$("#cancel").onclick = host.close;
+$("#to-computer").onclick = () => host.post({ command: "computer" });
+$("#go").onclick = () => {
+  if (S.mode !== "save") return take();
+  const id = Number($("#project").value) || 0, row = rows.find((r) => r.id === id);
+  host.post({ command: "save_there", place: { project_id: id, project_name: row ? row.name : $("#new-name").value.trim(), name: $("#name").value.trim(), version_id: 0, may_save: true } });
+};
+host.on("start", (message) => {
+  S = message; hub = message.hub;
+  $("#title").textContent = S.mode === "open" ? "Open a project" : S.mode === "add" ? "Add models" : "Save project";
+  if (S.mode === "save") {
+    show("#browse", false); show("#bar", false); show("#place", false); show("#save", true);
+    const name = S.name === "Untitled" ? "" : S.name;
+    $("#name").value = name; $("#new-name").value = name; $("#go").textContent = "Save to hub";
+  } else {
+    if (S.mode === "add") { kind = "models"; loadModels(); }
+    $("#place").replaceChildren(el("button.on", { type: "button" }, "From the hub"), el("button", { type: "button", onclick: () => host.post({ command: "computer" }) }, "From this computer"));
+  }
+  load();
+});
+</script></body></html>

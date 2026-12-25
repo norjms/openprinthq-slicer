@@ -806,7 +806,7 @@ private:
             wxPaintDC dc(row);
             if (key != m_hovered)
                 return;
-            dc.SetPen(wxPen(StateColor::darkModeColorFor(wxColour("#009688")), FromDIP(1)));
+            dc.SetPen(wxPen(StateColor::darkModeColorFor(wxColour("#8FD3FF")), FromDIP(1)));
             dc.SetBrush(*wxTRANSPARENT_BRUSH);
             dc.DrawRectangle(row->GetClientRect());
         });

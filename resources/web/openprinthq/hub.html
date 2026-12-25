@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hub</title><link rel="stylesheet" href="ophq.css"><script src="host.js"></script>
+<style>main { display: grid; place-items: center; } .card { max-width: 560px; padding: 34px; border-radius: 22px; text-align: center; display: grid; gap: 14px; justify-items: center; } img { width: 72px; }</style></head>
+<body><main><div class="card"><img src="mark.png" alt=""><h1 id="title">Your hub goes here</h1>
+<p class="muted" id="note">Connect to your hub to see its printers, queue and projects in this tab.</p><button class="main" id="go">Connect to your hub</button></div></main>
+<script>
+const away = new URLSearchParams(location.search).get("away");
+if (away) { $("#title").textContent = "Your hub isn't answering"; $("#note").textContent = `${away} didn't open. Your slicing work isn't affected.`; $("#go").textContent = "Try again"; }
+$("#go").onclick = () => host.post({ command: away ? "again" : "connect" });
+</script></body></html>

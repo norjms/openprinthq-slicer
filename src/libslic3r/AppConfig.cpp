@@ -63,8 +63,8 @@ using namespace nlohmann;
 
 namespace Slic3r {
 
-static const std::string VERSION_CHECK_URL = "https://check-version.orcaslicer.com/latest";
-static const std::string PROFILE_UPDATE_URL = "https://check-version.orcaslicer.com/profile";
+static const std::string VERSION_CHECK_URL = "https://openprinthq.invalid/latest";
+static const std::string PROFILE_UPDATE_URL = "https://openprinthq.invalid/profile";
 
 constexpr const char* CONFIG_ORCA_UPDATER_URL = "orca_updater_url";
 
@@ -112,11 +112,9 @@ std::string AppConfig::get_hms_host()
 
 bool AppConfig::get_stealth_mode()
 {
-    // Until the wizard is finished, default to stealth unless a cloud account is signed in.
-    if (!m_cloud_logged_in && !get_bool("firstguide","finish")) {
-        return true;
-    }
-    return get_bool("stealth_mode");
+    // OpenPrintHQ: the app talks to one place, the person's own hub. Orca Cloud, Bambu Cloud and the preset
+    // servers stay off for good.
+    return true;
 }
 
 bool AppConfig::get_hide_login_side_panel()
@@ -462,8 +460,9 @@ void AppConfig::set_defaults()
 //#endif
 
 #ifdef SUPPORT_DARK_MODE
-    if (get("dark_color_mode").empty())
-        set("dark_color_mode", "0");
+    // OpenPrintHQ has one look, the dark one.
+    if (get("dark_color_mode") != "1")
+        set("dark_color_mode", "1");
 #endif
 
 //#ifdef SUPPORT_SYS_MENU
@@ -505,8 +504,8 @@ void AppConfig::set_defaults()
     }
 
     // Orca
-    if (get("stealth_mode").empty()) {
-        set_bool("stealth_mode", false);
+    if (!get_bool("stealth_mode")) {
+        set_bool("stealth_mode", true);
     }
     if (get("hide_login_side_panel").empty()) {
         set_bool("hide_login_side_panel", false);

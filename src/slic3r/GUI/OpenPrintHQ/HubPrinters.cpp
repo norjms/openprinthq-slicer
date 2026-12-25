@@ -1,0 +1,358 @@
+#include "HubPrinters.hpp"
+
+#include <algorithm>
+#include <fstream>
+#include <map>
+#include <regex>
+#include <set>
+
+#include <boost/algorithm/string.hpp>
+#include <boost/filesystem.hpp>
+#include <boost/log/trivial.hpp>
+
+#include "HubClient.hpp"
+#include "libslic3r/AppConfig.hpp"
+#include "libslic3r/PresetBundle.hpp"
+#include "libslic3r/Utils.hpp"
+#include "slic3r/GUI/GUI.hpp"
+#include "slic3r/GUI/GUI_App.hpp"
+#include "slic3r/GUI/I18N.hpp"
+#include "slic3r/GUI/MainFrame.hpp"
+#include "slic3r/GUI/MsgDialog.hpp"
+#include "slic3r/GUI/NotificationManager.hpp"
+#include "slic3r/GUI/Operations/InstallOps.hpp"
+#include "slic3r/GUI/Operations/PresetOps.hpp"
+#include "slic3r/GUI/Plater.hpp"
+#include "slic3r/GUI/Tab.hpp"
+#include "slic3r/Utils/Http.hpp"
+
+namespace Slic3r { namespace GUI {
+
+using json = nlohmann::json;
+
+namespace {
+
+constexpr const char* SECTION = "openprinthq_printers"; // preset name = the hub printer's id
+
+std::string text(const json& object, const char* key)
+{
+    const auto it = object.is_object() ? object.find(key) : object.end();
+    return object.is_object() && it != object.end() && it->is_string() ? it->get<std::string>() : std::string();
+}
+
+std::string id_of(const json& printer)
+{
+    const auto it = printer.is_object() ? printer.find("id") : printer.end();
+    if (!printer.is_object() || it == printer.end())
+        return {};
+    return it->is_string() ? it->get<std::string>() : it->dump();
+}
+
+// A name every file system and the preset files take.
+std::string preset_name(std::string name)
+{
+    for (char& c : name)
+        if (std::string("<>[]:/\\|?*\"@;").find(c) != std::string::npos || (unsigned char) c < 32)
+            c = ' ';
+    boost::trim(name);
+    return name;
+}
+
+// The vendor whose shipped profiles have `model`, and the nozzles they have for it.
+bool shipped_model(const std::string& model, Ops::PrinterModel& out)
+{
+    static const std::vector<std::pair<const char*, const char*>> vendors{{"Bambu Lab ", "BBL"}, {"Prusa ", "Prusa"}, {"Voron ", "Voron"},
+                                                                         {"Snapmaker ", "Snapmaker"}};
+    for (const auto& vendor : vendors) {
+        if (!boost::starts_with(model, vendor.first))
+            continue;
+        const boost::filesystem::path profiles = boost::filesystem::path(resources_dir()) / "profiles";
+        std::ifstream                 index((profiles / (std::string(vendor.second) + ".json")).string());
+        const json                    listed = json::parse(index, nullptr, false);
+        if (!listed.is_object() || !listed.contains("machine_model_list"))
+            return false;
+        for (const json& entry : listed["machine_model_list"]) {
+            if (text(entry, "name") != model)
+                continue;
+            std::ifstream file((profiles / vendor.second / text(entry, "sub_path")).string());
+            const json    machine = json::parse(file, nullptr, false);
+            out                   = {vendor.second, model, {}, {}};
+            boost::split(out.nozzles, text(machine, "nozzle_diameter"), boost::is_any_of(";"));
+            out.nozzles.erase(std::remove(out.nozzles.begin(), out.nozzles.end(), std::string()), out.nozzles.end());
+            return !out.nozzles.empty();
+        }
+        return false;
+    }
+    return false;
+}
+
+void tell(const wxString& message, bool warning = false)
+{
+    if (Plater* plater = wxGetApp().plater())
+        plater->get_notification_manager()->push_notification(NotificationType::CustomNotification,
+                                                              warning ? NotificationManager::NotificationLevel::WarningNotificationLevel :
+                                                                        NotificationManager::NotificationLevel::RegularNotificationLevel,
+                                                              into_u8(message));
+}
+
+} // namespace
+
+HubPrinters& HubPrinters::get()
+{
+    static HubPrinters printers;
+    return printers;
+}
+
+std::string HubPrinters::slicer_model(const json& printer)
+{
+    static const std::map<std::string, std::string> bambu{
+        {"H2D", "Bambu Lab H2D"},   {"H2DPRO", "Bambu Lab H2D Pro"}, {"H2C", "Bambu Lab H2C"}, {"H2S", "Bambu Lab H2S"},
+        {"X1C", "Bambu Lab X1 Carbon"}, {"X1CARBON", "Bambu Lab X1 Carbon"}, {"X1E", "Bambu Lab X1E"}, {"X1", "Bambu Lab X1"},
+        {"P1S", "Bambu Lab P1S"},   {"P1P", "Bambu Lab P1P"},        {"P2S", "Bambu Lab P2S"}, {"A1", "Bambu Lab A1"},
+        {"A1MINI", "Bambu Lab A1 mini"}, {"H3C", "Bambu Lab H3C"},   {"A2L", "Bambu Lab A2L"}, {"X2D", "Bambu Lab X2D"},
+        // The codes the printers report for themselves.
+        {"O1D", "Bambu Lab H2D"},   {"O1E", "Bambu Lab H2D Pro"},    {"O2D", "Bambu Lab H2D Pro"}, {"O1C", "Bambu Lab H2C"},
+        {"O1C2", "Bambu Lab H2C"},  {"O1S", "Bambu Lab H2S"},        {"C11", "Bambu Lab X1 Carbon"}, {"C12", "Bambu Lab X1"},
+        {"C13", "Bambu Lab X1E"},   {"N10", "Bambu Lab H3C"},        {"A11", "Bambu Lab A1"},   {"A12", "Bambu Lab A1 mini"},
+        {"N1", "Bambu Lab A1 mini"}, {"N2S", "Bambu Lab A1"},        {"A04", "Bambu Lab A1 mini"}};
+    const std::string model = text(printer, "model"), name = text(printer, "name");
+    std::string       family = boost::to_lower_copy(text(printer, "family"));
+    if (family == "bambu" || text(printer, "brand") == "Bambu Lab") {
+        std::string code;
+        for (char c : std::regex_replace(boost::to_upper_copy(model), std::regex(R"(^\s*BAMBU\s*LAB\s*)"), ""))
+            if (std::isalnum((unsigned char) c))
+                code += c;
+        if (const auto it = bambu.find(code); it != bambu.end())
+            return it->second;
+    }
+    static const std::vector<std::pair<std::regex, std::string>> others{
+        {std::regex(R"(\bMK4S\b)", std::regex::icase), "Prusa MK4S"},
+        {std::regex(R"(\bMK4\b)", std::regex::icase), "Prusa MK4"},
+        {std::regex(R"(\bMK3\.5\b)", std::regex::icase), "Prusa MK3.5"},
+        {std::regex(R"(\bMK3S\b)", std::regex::icase), "Prusa MK3S"},
+        {std::regex(R"(\bcore\s*one\b)", std::regex::icase), "Prusa CORE One"},
+        {std::regex(R"(\bsnapmaker\s*u1\b|^\s*U1\s*$)", std::regex::icase), "Snapmaker U1"}};
+    for (const std::string& words : {model, name}) {
+        std::smatch m;
+        if (std::regex_search(words, m, std::regex(R"(\bvoron\s*2\.4\s*(?:r2\s*)?(250|300|350)\b)", std::regex::icase)))
+            return "Voron 2.4 " + m[1].str();
+        for (const auto& other : others)
+            if (std::regex_search(words, other.first))
+                return other.second;
+    }
+    return {};
+}
+
+bool HubPrinters::is_hub_preset(const std::string& preset) const { return !wxGetApp().app_config->get(SECTION, preset).empty(); }
+
+bool HubPrinters::in_charge() const
+{
+    if (!HubClient::get().known())
+        return false;
+    const PresetCollection& printers = wxGetApp().preset_bundle->printers;
+    return std::any_of(printers.begin(), printers.end(), [this](const Preset& preset) { return !preset.is_system && is_hub_preset(preset.name); });
+}
+
+const json* HubPrinters::selected() const
+{
+    const PresetCollection& printers = wxGetApp().preset_bundle->printers;
+    const Preset&           preset   = printers.get_selected_preset();
+    const std::string       id       = wxGetApp().app_config->get(SECTION, preset.name);
+    const std::string       model    = printers.get_edited_preset().config.opt_string("printer_model");
+    const json*             same     = nullptr;
+    int                     count    = 0;
+    for (const json& printer : m_list) {
+        if (!id.empty() && id_of(printer) == id)
+            return &printer;
+        if (slicer_model(printer) == model) {
+            same = &printer;
+            ++count;
+        }
+    }
+    // A printer of another nozzle size, or picked by its model: which one it is, is plain where the hub has just one.
+    return count == 1 ? same : nullptr;
+}
+
+void HubPrinters::refresh(std::function<void()> then)
+{
+    if (!HubClient::get().signed_in()) {
+        if (then)
+            then();
+        return;
+    }
+    HubClient::get().request("GET", "/printers", nullptr, [this, then](const HubReply& reply) {
+        const json answer = reply.json();
+        if (reply.ok() && answer.is_object() && answer.contains("printers") && answer["printers"].is_array()) {
+            m_list = answer["printers"];
+            make_presets();
+        }
+        if (then)
+            then();
+    });
+}
+
+void HubPrinters::make_presets()
+{
+    GUI_App& app = wxGetApp();
+    if (m_making || app.plater() == nullptr || app.mainframe == nullptr)
+        return;
+    PresetCollection& printers = app.preset_bundle->printers;
+
+    std::vector<std::pair<std::string, const json*>> wanted; // preset name, printer
+    Ops::InstallPrintersArgs                         install;
+    install.changes = Ops::PresetChanges::Discard;
+    for (const json& printer : m_list) {
+        const std::string model = slicer_model(printer), name = preset_name(text(printer, "name")), id = id_of(printer);
+        if (model.empty() || name.empty() || id.empty())
+            continue;
+        const Preset* there = printers.find_preset(name, false);
+        if (there != nullptr) {
+            // One the person made themselves under this name stays theirs.
+            if (!there->is_system && is_hub_preset(name) && app.app_config->get(SECTION, name) != id)
+                app.app_config->set(SECTION, name, id);
+            continue;
+        }
+        Ops::PrinterModel shipped;
+        if (!shipped_model(model, shipped)) {
+            BOOST_LOG_TRIVIAL(info) << "HubPrinters: no profiles for " << model;
+            continue;
+        }
+        wanted.emplace_back(name, &printer);
+        if (std::none_of(install.known.begin(), install.known.end(), [&](const Ops::PrinterModel& known) { return known.model == model; })) {
+            install.known.push_back(shipped);
+            install.models.push_back({shipped.vendor, shipped.model, shipped.nozzles});
+        }
+    }
+    // Reloading the presets would drop changes the person has not saved: the next refresh after that makes them.
+    if (wanted.empty() || app.has_current_preset_changes() || app.plater()->is_background_process_slicing())
+        return;
+
+    m_making                   = true;
+    const std::string selected = printers.get_selected_preset_name();
+    const bool        first    = !in_charge();
+    if (const auto installed = Ops::install_printers(install); !installed) {
+        BOOST_LOG_TRIVIAL(warning) << "HubPrinters: " << installed.refusal().english();
+        m_making = false;
+        return;
+    }
+    std::string made;
+    const std::string before = printers.get_selected_preset_name();
+    for (const auto& [name, printer] : wanted) {
+        const std::string model = slicer_model(*printer);
+        const Preset*     base  = nullptr;
+        for (const Preset& preset : printers)
+            if (preset.is_system && preset.config.opt_string("printer_model") == model &&
+                (base == nullptr || preset.config.opt_string("printer_variant") == "0.4"))
+                base = &preset;
+        if (base == nullptr)
+            continue;
+        Preset copy = *base;
+        printers.save_current_preset(name, false, false, &copy);
+        if (printers.find_preset(name, false) == nullptr)
+            continue;
+        app.app_config->set(SECTION, name, id_of(*printer));
+        if (made.empty())
+            made = name;
+    }
+    printers.select_preset_by_name(before, true);
+    app.app_config->save();
+    // The first time, the hub's first printer; later, what was selected stays so.
+    const std::string next = first && !made.empty() ? made : selected;
+    if (const auto done = Ops::select_preset({Ops::PresetKind::Printer, next, Ops::PresetChanges::Discard}); !done)
+        BOOST_LOG_TRIVIAL(warning) << "HubPrinters: " << done.refusal().english();
+    app.plater()->sidebar().update_all_preset_comboboxes();
+    m_making = false;
+}
+
+void HubPrinters::sync_filaments()
+{
+    if (!HubClient::get().signed_in()) {
+        tell(_L("Sign in to your hub to get the filament that's loaded."), true);
+        return;
+    }
+    const json* printer = selected();
+    if (printer == nullptr && m_list.empty()) {
+        refresh([this] {
+            if (selected() != nullptr)
+                sync_filaments();
+            else
+                tell(_L("Pick one of your hub's printers first."), true);
+        });
+        return;
+    }
+    if (printer == nullptr) {
+        tell(_L("Pick one of your hub's printers first."), true);
+        return;
+    }
+    const std::string name = text(*printer, "name");
+    HubClient::get().request("GET", "/printers/" + Http::url_encode(name) + "/loaded", nullptr, [this, name](const HubReply& reply) {
+        if (!reply.ok()) {
+            tell(from_u8(reply.why()), true);
+            return;
+        }
+        apply_loaded(reply.json(), name);
+    });
+}
+
+void HubPrinters::apply_loaded(const json& loaded, const std::string& printer)
+{
+    GUI_App&      app    = wxGetApp();
+    PresetBundle& bundle = *app.preset_bundle;
+    if (const json* now = selected(); now == nullptr || text(*now, "name") != printer)
+        return; // the person went on to another printer
+
+    // The keys of the slicer's own list of slots: the main (right) toolhead's slots first, each by unit and place.
+    std::map<int, DynamicPrintConfig> slots;
+    const auto                        items = loaded.is_object() ? loaded.find("slots") : loaded.end();
+    if (loaded.is_object() && items != loaded.end() && items->is_array())
+        for (const json& slot : *items) {
+            const json none      = json::object();
+            const json& assigned = slot.contains("assignment") && slot["assignment"].is_object() ? slot["assignment"] : none;
+            const json& live     = slot.contains("live") && slot["live"].is_object() ? slot["live"] : none;
+            std::string type     = text(assigned, "material").empty() ? text(live, "tray_type") : text(assigned, "material");
+            if (type.empty())
+                continue;
+            std::string color = text(assigned, "color").empty() ? text(live, "tray_color") : text(assigned, "color");
+            boost::trim_left_if(color, boost::is_any_of("#"));
+            color = color.size() >= 6 ? "#" + boost::to_upper_copy(color.substr(0, 6)) : "#CECECE";
+
+            const int ams  = slot.value("ams_id", json()).is_number_integer() ? slot["ams_id"].get<int>() : 0;
+            const int tray = slot.value("tray_id", json()).is_number_integer() ? slot["tray_id"].get<int>() : 0;
+            const int side = slot.value("extruder_index", json()).is_number_integer() ? slot["extruder_index"].get<int>() : 0;
+            // The slicer's id of the filament: what the printer read or was told, else unknown, which takes the generic
+            // preset of the material.
+            std::string filament = text(live, "tray_info_idx");
+            if (const std::string own = text(assigned, "slicer_preset"); filament.empty() && own.size() <= 10 && own.find(' ') == std::string::npos)
+                filament = own;
+            if (filament.empty())
+                filament = UNKNOWN_FILAMENT_ID;
+            const auto info = bundle.get_filament_by_filament_id(filament);
+
+            DynamicPrintConfig config;
+            config.set_key_value("filament_id", new ConfigOptionStrings{filament});
+            config.set_key_value("tag_uid", new ConfigOptionStrings{""});
+            config.set_key_value("ams_id", new ConfigOptionStrings{std::to_string(ams)});
+            config.set_key_value("slot_id", new ConfigOptionStrings{std::to_string(tray)});
+            config.set_key_value("filament_type", new ConfigOptionStrings{type});
+            config.set_key_value("tray_name", new ConfigOptionStrings{text(slot, "label").empty() ? type : text(slot, "label")});
+            config.set_key_value("filament_colour", new ConfigOptionStrings{color});
+            config.set_key_value("filament_multi_colour", new ConfigOptionStrings{color});
+            config.set_key_value("filament_colour_type", new ConfigOptionStrings{"1"});
+            config.set_key_value("filament_exist", new ConfigOptionBools{true});
+            config.set_key_value("filament_slot_placeholder", new ConfigOptionBools{false});
+            config.set_key_value("filament_is_support", new ConfigOptionBools{info.has_value() && info->is_support});
+            slots.emplace((side == 1 ? 0 : 0x10000) + ams * 4 + tray, std::move(config));
+        }
+    if (slots.empty()) {
+        tell(format_wxstr(_L("%1% has no filament loaded that the hub knows of."), from_u8(printer)), true);
+        return;
+    }
+    bundle.filament_ams_list = std::move(slots);
+    const Sidebar::AmsSyncApplied applied = app.plater()->sidebar().apply_ams_sync(true, {}, true, {});
+    if (applied.filaments == 0)
+        tell(format_wxstr(_L("Nothing that %1% has loaded fits its printer preset."), from_u8(printer)), true);
+    else
+        tell(format_wxstr(_L("Filament list filled with what %1% has loaded."), from_u8(printer)));
+}
+
+}} // namespace Slic3r::GUI

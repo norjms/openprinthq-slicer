@@ -119,7 +119,7 @@ void Bed_2D::repaint(const std::vector<Vec2d>& shape)
 		// Fill DC with the background on Windows & Linux / GTK.
 		wxColour color;
 		if (is_dark) {// SetBackgroundColour
-			color = wxColour(45, 45, 49);
+			color = wxColour(37, 50, 61);
 		}
 		else {
 			color = *wxWHITE;

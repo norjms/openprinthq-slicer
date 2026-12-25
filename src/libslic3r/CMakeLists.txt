@@ -598,6 +598,8 @@ set(lisbslic3r_sources
     TriangulateWall.hpp
     UpdateChannel.cpp
     UpdateChannel.hpp
+    OpenPrintHQ/HubCode.cpp
+    OpenPrintHQ/HubCode.hpp
     UpdateHandoff.cpp
     UpdateHandoff.hpp
     utils.cpp
