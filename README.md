@@ -22,6 +22,11 @@ Downloads are on the [releases page](https://github.com/norjms/openprinthq-slice
 silicon and an installer for 64-bit Windows. The app looks there for new versions and installs one when you say so. Every
 download is signed with the project's own key, and the app refuses an update without that signature.
 
+Neither download carries Apple's or Microsoft's approval yet, so the first start takes one more step:
+
+- **Mac:** open the app once, then open **System Settings > Privacy & Security** and press **Open Anyway**.
+- **Windows:** when Windows says that it protected your PC, press **More info** and then **Run anyway**.
+
 ## Where things are
 
 - `src/slic3r/GUI/OpenPrintHQ/`: the hub client, windows and pages' app side. Hooks in OrcaSlicer's own files are kept small.
