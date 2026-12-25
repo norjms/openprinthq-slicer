@@ -18,6 +18,7 @@
 #include <vector>
 #include <utility>
 #include "libslic3r/Utils.hpp"
+#include "libslic3r_version.h"
 #include "slic3r/Utils/FileTransferUtils.hpp"
 #include "slic3r/GUI/I18N.hpp"
 #include <cstddef>

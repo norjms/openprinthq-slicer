@@ -140,6 +140,7 @@ InstallDir "${PER_USER_DIR}"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 Page custom HubPageShow HubPageLeave
+Var FinishText
 !define MUI_FINISHPAGE_TITLE "OpenPrintHQ is ready"
 !define MUI_FINISHPAGE_TEXT "$FinishText"
 !define MUI_FINISHPAGE_RUN
@@ -207,7 +208,6 @@ Var HubText
 Var HubAnswer
 Var HubRead
 Var HubName
-Var FinishText
 
 ; 1 when the caller marked its tree with --tree-named. /D= alone cannot say it:
 ; NSIS strips that from $CMDLINE, so a named default tree and an unnamed

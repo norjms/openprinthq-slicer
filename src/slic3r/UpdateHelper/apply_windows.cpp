@@ -1,6 +1,7 @@
 #include "slic3r/UpdateHelper/InstallPlatform.hpp"
 #include "slic3r/UpdateHelper/InstallDecision.hpp"
 #include <libslic3r/UpdateHandoff.hpp>
+#include <libslic3r_version.h>
 #include <slic3r/UpdateHelper/InstallApply.hpp>
 
 #if defined(_WIN32)
