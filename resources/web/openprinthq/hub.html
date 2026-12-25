@@ -4,7 +4,8 @@
 <body><main><div class="card"><img src="mark.png" alt=""><h1 id="title">Your hub goes here</h1>
 <p class="muted" id="note">Connect to your hub to see its printers, queue and projects in this tab.</p><button class="main" id="go">Connect to your hub</button></div></main>
 <script>
-const away = new URLSearchParams(location.search).get("away");
+const why = new URLSearchParams(location.search), away = why.get("away"), again = why.get("again");
+if (again) { $("#title").textContent = "Connect once more"; $("#note").textContent = `Then ${again} opens here without asking you to sign in, until you disconnect this computer.`; $("#go").textContent = "Connect"; }
 if (away) { $("#title").textContent = "Your hub isn't answering"; $("#note").textContent = `${away} didn't open. Your slicing work isn't affected.`; $("#go").textContent = "Try again"; }
 $("#go").onclick = () => host.post({ command: away ? "again" : "connect" });
 </script></body></html>

@@ -28,6 +28,8 @@ public:
 private:
     void create_browser();
     void load();
+    void own_page(const std::string& query);
+    void sign_in(const std::string& page, const wxString& instead);
     void on_navigating(wxWebViewEvent& event);
     void on_error(wxWebViewEvent& event);
     void on_message(wxWebViewEvent& event);
@@ -36,6 +38,11 @@ private:
     std::string m_hub;     // the hub the page shown belongs to; empty: the app's own page
     std::string m_path;    // where to go next
     bool        m_loaded{false}, m_failed{false}, m_reset_on_show{false};
+    bool        m_in{false};           // the app was signed in when this page was loaded
+    bool        m_ask_hub{false};      // let the hub ask for the password: it can't do without, or somebody signed out here
+    // Three sign-ins in half a minute at the most: a page that goes on asking after that gets its way.
+    long long   m_since{0};
+    int         m_tries{0}, m_turn{0};
     std::shared_ptr<int> m_alive{std::make_shared<int>(0)};
 };
 
