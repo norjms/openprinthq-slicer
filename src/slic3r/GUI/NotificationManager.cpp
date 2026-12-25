@@ -2537,11 +2537,9 @@ void NotificationManager::OrcaSyncConflictNotification::render_text(ImGuiWrapper
 
 void NotificationManager::push_shared_profiles_notification(const std::string& explore_url)
 {
+	// OpenPrintHQ: shared profiles are on Orca Cloud, which this app does not use.
+	(void) explore_url;
 	close_notification_of_type(NotificationType::OrcaSharedProfilesAvailable);
-	NotificationData data{ NotificationType::OrcaSharedProfilesAvailable, NotificationLevel::RegularNotificationLevel, 0,
-		_u8L("Shared profiles may be available for this printer."),
-		_u8L("Browse shared profiles") };
-	push_notification_data(std::make_unique<NotificationManager::SharedProfilesNotification>(data, m_id_provider, m_evt_handler, explore_url), 0);
 }
 
 void NotificationManager::push_preview_slow_render_notification(int fps, const std::string& mode)

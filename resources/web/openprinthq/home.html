@@ -31,7 +31,7 @@ function who() {
   if (hub.state === "out" || hub.state === "ended") return box.replaceChildren(el("h3", {}, hub.state === "ended" ? "Your sign-in ended" : "Signed out"), el("p.small.muted", {}, `You can slice without signing in. Sending needs ${hub.host}.`), go("Sign in", "ophq_connect"));
   box.replaceChildren(el("div.row", {}, el("span.dot", { style: `background:var(--${hub.state === "away" ? "attention" : "success"});border:0;width:9px;height:9px` }), el("h3.cut", {}, hub.person || "Signed in")),
     el("p.small.muted.cut", {}, hub.state === "away" ? `${hub.host} isn't answering` : hub.host), ...(hub.known && !(hub.may || {}).queue ? [el("span.pill.warn", {}, "Limited access")] : []),
-    el("div", {}, el("button.plain", { type: "button", onclick: () => host.post({ command: "ophq_open", path: "/" }) }, "Open the hub"), " ", el("button.plain", { type: "button", onclick: () => host.post({ command: "ophq_sign_out" }) }, "Sign out")));
+    el("div", {}, el("button.plain", { type: "button", onclick: () => host.post({ command: "ophq_open", path: "/" }) }, "Open the hub"), "\u00a0\u00a0\u00a0", el("button.plain", { type: "button", onclick: () => host.post({ command: "ophq_sign_out" }) }, "Sign out")));
 }
 const name = (r) => r.project_name.replace(/\.3mf$/i, "");
 function draw() {

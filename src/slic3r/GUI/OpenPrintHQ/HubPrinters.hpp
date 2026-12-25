@@ -34,6 +34,8 @@ public:
     static bool is_a(const nlohmann::json& printer, const std::string& model);
     // Whether the hub has a printer whose profile the person has to pick.
     bool some_unknown() const;
+    // Whether a shipped printer of this model stays in the selector: it may stand for a printer the hub knows only loosely.
+    bool picked_by_hand(const std::string& model) const;
 
     // Whether the printer selector lists the hub's printers and nothing else.
     bool in_charge() const;

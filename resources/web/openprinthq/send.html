@@ -144,7 +144,9 @@ function draw() {
   options(list);
   $("#foot").textContent = stop && target ? stop : mode === "now" ? "The hub starts it as soon as the printer is free and its plate is clear." : "";
   const names = [...new Set(list.map(goes))], there = names.length === 1 && names[0] && names[0] !== "*" ? ` on ${names[0]}` : "";
-  $("#go").textContent = mode === "project" ? (hub.desktop ? "Save to project" : "Save to library") : mode === "now" ? `Print${there}` : hold ? "Add to queue, held" : "Add to queue";
+  // Written only when it differs: a name that is left for this button redraws, and a new label under the pointer loses the press.
+  const label = mode === "project" ? (hub.desktop ? "Save to project" : "Save to library") : mode === "now" ? `Print${there}` : hold ? "Add to queue, held" : "Add to queue";
+  if ($("#go").textContent !== label) $("#go").textContent = label;
   $("#go").disabled = sending || (!S.project_only && !list.length) || !!stop || (!!ask && !agreed) || (hub.desktop && project === "+" && !newName.trim());
 }
 function options(list) {

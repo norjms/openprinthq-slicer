@@ -1349,7 +1349,7 @@ void PlaterPresetComboBox::update()
         }
 
         // OpenPrintHQ: the list is the hub's printers, by their names.
-        if (hub_printers && !is_selected && (preset.is_system || preset.is_default) && !HubPrinters::get().some_unknown())
+        if (hub_printers && !is_selected && (preset.is_system || preset.is_default) && !HubPrinters::get().picked_by_hand(preset.config.opt_string("printer_model")))
             continue;
 
         bool single_bar = false;

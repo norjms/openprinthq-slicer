@@ -161,6 +161,11 @@ bool HubPrinters::some_unknown() const
     return std::any_of(m_list.begin(), m_list.end(), [](const json& printer) { return slicer_model(printer).empty(); });
 }
 
+bool HubPrinters::picked_by_hand(const std::string& model) const
+{
+    return std::any_of(m_list.begin(), m_list.end(), [&](const json& printer) { return slicer_model(printer).empty() && is_a(printer, model); });
+}
+
 bool HubPrinters::is_hub_preset(const std::string& preset) const { return !wxGetApp().app_config->get(SECTION, preset).empty(); }
 
 bool HubPrinters::in_charge() const

@@ -69,6 +69,8 @@ void first_run()
         HubConnectDialog dialog(frame, true);
         dialog.ShowModal();
     }
+    // The window under the first dialog was not laid out while that stood over it.
+    frame->SendSizeEvent();
     const auto finish = [] {
         // No hub, or a hub with none of the printers the slicer knows: the person picks one, as in OrcaSlicer.
         if (wxGetApp().preset_bundle->printers.only_default_printers())
