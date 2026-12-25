@@ -443,7 +443,7 @@ else ()
             # not a value LaunchServices or Sparkle will read.
             set(MACOSX_BUNDLE_BUNDLE_VERSION "0")
         endif ()
-        set(MACOSX_BUNDLE_COPYRIGHT "Copyright(C) 2022-2024 Li Jiang All Rights Reserved")
+        set(MACOSX_BUNDLE_COPYRIGHT "Based on OrcaSlicer, copyright 2022-2026 Li Jiang, OrcaSlicer Pte Ltd and contributors. Changes copyright 2026 Norman Networks. GNU AGPL version 3.")
         if (XCODE)
             # Xcode's CodeSign phase fails on the bundled Python runtime's dotted
             # dirs (python3.12) under Contents/MacOS. Skip it for local dev builds

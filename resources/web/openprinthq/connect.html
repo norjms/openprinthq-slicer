@@ -5,7 +5,7 @@ main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap:
 .left img { width: 76px; } .left h1 { font-size: 30px; margin: 18px 0 10px; } .left ul { padding: 0; margin: 22px 0 0; list-style: none; display: grid; gap: 12px; }
 .left li { display: flex; gap: 10px; color: var(--text-2); } .left li::before { content: ""; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--accent); flex: none; }
 .box { padding: 24px; border-radius: 22px; min-height: 380px; display: flex; flex-direction: column; gap: 14px; }
-textarea { height: 104px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+textarea { height: 104px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; } .facts span:nth-child(odd) { color: var(--muted); }
 </style></head><body>
 <main>
@@ -13,7 +13,7 @@ textarea { height: 104px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospac
     <img src="mark.png" alt="">
     <h1 id="title">Connect to your hub</h1>
     <p class="muted" id="lead">Paste the setup code your hub made for you, or the phone link from its Devices page.</p>
-    <ul><li>Your hub's printers, by the names you gave them</li><li>The filament that's loaded right now</li><li>Send to hub, in place of cards and network passwords</li></ul>
+    <ul><li>Your hub's printers, by the names you gave them</li><li>The filament that's loaded right now</li><li>Send plates straight to your hub's queue, with no SD card or printer access codes</li></ul>
   </section>
   <section class="card box">
     <div id="ask" class="grow" style="display:flex;flex-direction:column;gap:14px">
