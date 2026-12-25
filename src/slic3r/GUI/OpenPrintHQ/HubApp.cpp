@@ -5,6 +5,7 @@
 
 #include "HubClient.hpp"
 #include "HubDialogs.hpp"
+#include "HubFilaments.hpp"
 #include "HubFiles.hpp"
 #include "HubPrinters.hpp"
 #include "HubTabPanel.hpp"
@@ -95,7 +96,9 @@ void start()
         const HubClient&  hub = HubClient::get();
         const std::string now = hub.signed_in() && hub.reachable() ? hub.hub() + "/" + hub.person() + (hub.desktop() ? "+" : "") : std::string();
         if (now != was && !now.empty()) {
-            HubPrinters::get().refresh();
+            // The printers first: a printer that has filaments of the hub's gets no others of its own.
+            HubPrinters::get().refresh([] { HubFilaments::get().refresh(); });
+            HubFilaments::get().keep_up();
             HubFiles::send_waiting();
         }
         was = now;
@@ -162,6 +165,7 @@ void refresh_printers()
         return;
     }
     HubPrinters::get().refresh([] {
+        HubFilaments::get().refresh();
         if (HubClient::get().signed_in() && HubClient::get().reachable())
             tell(_L("Your hub's printers are up to date."));
         else

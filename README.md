@@ -7,6 +7,7 @@ and layout.
 What differs from OrcaSlicer:
 
 - The printer list is your hub's printers, by the names you gave them. The filament list fills from what they have loaded.
+- Filaments added on the hub's Filament page are system filaments here, for every printer the hub has.
 - **Send to hub** takes the place of Print. Nothing in the app talks to a printer.
 - The Hub tab takes the place of the Device tab, and there are no other clouds to sign in to.
 - Projects open from and save to the hub, or this computer.
@@ -25,7 +26,7 @@ download is signed with the project's own key, and the app refuses an update wit
 
 - `src/slic3r/GUI/OpenPrintHQ/`: the hub client, windows and pages' app side. Hooks in OrcaSlicer's own files are kept small.
 - `resources/web/openprinthq/`: the windows themselves.
-- `src/libslic3r/OpenPrintHQ/`: the setup code.
+- `src/libslic3r/OpenPrintHQ/`: the setup code, and the hub's filaments as a vendor of system profiles.
 - `scripts/openprinthq/`: the colors, for use again after taking in a new OrcaSlicer, and `release.py`, which signs a release.
 
 Build it as OrcaSlicer is built (`README-OrcaSlicer.md`).

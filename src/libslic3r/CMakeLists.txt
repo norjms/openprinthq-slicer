@@ -600,6 +600,8 @@ set(lisbslic3r_sources
     UpdateChannel.hpp
     OpenPrintHQ/HubCode.cpp
     OpenPrintHQ/HubCode.hpp
+    OpenPrintHQ/HubVendor.cpp
+    OpenPrintHQ/HubVendor.hpp
     UpdateHandoff.cpp
     UpdateHandoff.hpp
     utils.cpp
