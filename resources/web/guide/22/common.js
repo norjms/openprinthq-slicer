@@ -209,8 +209,31 @@ function SortUI()
 	
 	if(SelectNumber==0)
 		ChooseDefaultFilament();
+	else
+		TickColumns();
 	
 	UpdateStats();
+}
+
+// OpenPrintHQ: the three columns select filaments. Unticking a type, a vendor or a printer takes its filaments off the list,
+// and ticking it puts them back, so what a column shows ticked is what the slicer offers after Confirm.
+function TickColumns()
+{
+	let Rows=$("#ItemBlockArea .MItem input").get();
+	let Ticked=Rows.filter(function(One){ return One.checked; });
+	let Any=function(Column, Fits)
+	{
+		let Boxes=$(Column+" input:gt(0)");
+		Boxes.each(function(){ let Box=this; $(Box).prop("checked", Ticked.length==0 || Ticked.some(function(One){ return Fits(Box, One); })); });
+		$(Column+" input:first").prop("checked", Boxes.filter(":checked").length==Boxes.length);
+	};
+	Any("#FilatypeList", function(Box, One){ return Box.getAttribute("filatype").toLowerCase()==One.getAttribute("filatype").toLowerCase(); });
+	Any("#VendorList", function(Box, One){ return Box.getAttribute("vendor").toLowerCase()==One.getAttribute("vendor").toLowerCase(); });
+	Any("#MachineList", function(Box, One){
+		let fModel=One.getAttribute("model");
+		return fModel=='' || Box.getAttribute("nozzle").split(';').some(function(Nozzle){ return fModel.indexOf('['+Box.getAttribute("mode")+'++'+Nozzle+']')>=0; });
+	});
+	SortFilament(true);
 }
 
 function ChooseAllMachine()
@@ -284,7 +307,7 @@ function VendorClick()
 	SortFilament();
 }
 
-function SortFilament()
+function SortFilament( bKeepTicks )
 {
 	let FilaNodes=$("#ItemBlockArea .MItem");
 	let nFilament=FilaNodes.length;
@@ -324,7 +347,7 @@ function SortFilament()
 	for(let n=0;n<nType;n++)
 	{
 		let OneType=pType[n];
-		TypeList.push(  OneType.getAttribute("filatype") );
+		TypeList.push(  OneType.getAttribute("filatype").toLowerCase() );
 	}	
 	
 	//VendorList
@@ -334,7 +357,7 @@ function SortFilament()
 	for(let n=0;n<nVendor;n++)
 	{
 		let OneVendor=pVendor[n];
-		VendorList.push(  OneVendor.getAttribute("vendor") );
+		VendorList.push(  OneVendor.getAttribute("vendor").toLowerCase() );
 	}		
 	
 	//Update Filament UI
@@ -348,29 +371,14 @@ function SortFilament()
 		let fType=OneFF.getAttribute("filatype");
 		let fName=OneFF.getAttribute("name");
 		
-		if(TypeList.in_array(fType) && VendorList.in_array(fVendor))
-		{
-			let HasModel=false;
-			for(let m=0;m<ModelList.length;m++)
-			{
-				let ModelSrc=ModelList[m];
-				
-				if( fModel.indexOf(ModelSrc)>=0)
-				{
-					HasModel=true;
-					break;
-				}
-			}
-			
-			if(HasModel || fModel=='')
-			    $(OneNode).show();
-			else
-				$(OneNode).hide();
-		}
-		else{
-			$(OneNode).hide();
-			//alert(fName) //debug non common filament type
-		}
+		let bOnList=TypeList.in_array(fType.toLowerCase()) && VendorList.in_array(fVendor.toLowerCase()) &&
+			(fModel=='' || ModelList.some(function(ModelSrc){ return fModel.indexOf(ModelSrc)>=0; }));
+		let bWasOnList=!OneNode.classList.contains("OffList");
+
+		if( !bKeepTicks && bOnList!=bWasOnList )
+			$(OneFF).prop("checked",bOnList);
+		OneNode.classList.toggle("OffList",!bOnList);
+		$(OneNode).toggle(bOnList);
 	}
 
 	UpdateStats();
@@ -472,7 +480,7 @@ function ChooseDefaultFilament()
 	
 	ShowNotice(0);
 
-	UpdateStats();
+	TickColumns();
 }
 
 function ResponseFilamentResult()
