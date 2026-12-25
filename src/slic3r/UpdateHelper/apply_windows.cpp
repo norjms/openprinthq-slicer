@@ -455,7 +455,7 @@ bool apply_windows_install(const UpdateHandoff& handoff, const std::string& arti
         // its own silent message never reaches the user. Only when the tree holds no
         // executable is the application really gone, and the downloaded installer
         // is still the way back.
-        const bool new_copy_missing = !fs::is_regular_file(to_path(install_root + "\\orca-slicer.exe"), ec);
+        const bool new_copy_missing = !fs::is_regular_file(to_path(install_root + "\\" OPHQ_EXE_NAME ".exe"), ec);
         if (new_copy_missing)
             error += " OrcaSlicer is not installed now. Run the downloaded installer again: " + artifact_path;
         return false;
@@ -473,7 +473,7 @@ bool apply_windows_install(const UpdateHandoff& handoff, const std::string& arti
     if (!write_install_record(record))
         BOOST_LOG_TRIVIAL(warning) << "Could not record the installed build " << handoff.version;
 
-    const std::string exe_path = handoff.exe_path.empty() ? install_root + "\\orca-slicer.exe" : handoff.exe_path;
+    const std::string exe_path = handoff.exe_path.empty() ? install_root + "\\" OPHQ_EXE_NAME ".exe" : handoff.exe_path;
     if (sink.release_lock)
         sink.release_lock();
     if (!launch_detached(exe_path, error)) {

@@ -821,7 +821,7 @@ if "%build_slicer%" == "ON" (
         )
         set "installer_arch=_x64"
         if /I "%arch%" == "ARM64" set "installer_arch=_arm64"
-        set "installer_name=OrcaSlicer_Windows_Installer_V!orca_version!!installer_arch!.exe"
+        set "installer_name=OpenPrintHQ_Windows_Installer_V!orca_version!!installer_arch!.exe"
         set "installer_out=!build_full!\!installer_name!"
 
         REM Release builds sign the payload, the uninstaller and the installer;
@@ -896,8 +896,8 @@ REM worked out the same way in either run.
 :summary
     for %%p in ("!DEP_TREE!") do set "dep_full=%%~fp"
     REM The binary only leaves the build tree when it is installed.
-    set "slicer_exe=%build_dir%\src\%build_type%\orca-slicer.exe"
-    if "%install_slicer%" == "ON" set "slicer_exe=%build_dir%\OrcaSlicer\orca-slicer.exe"
+    set "slicer_exe=%build_dir%\src\%build_type%\openprinthq.exe"
+    if "%install_slicer%" == "ON" set "slicer_exe=%build_dir%\OrcaSlicer\openprinthq.exe"
     for %%p in ("!slicer_exe!") do set "slicer_full=%%~fp"
     REM The 2026 generator writes OrcaSlicer.slnx, the releases before it
     REM OrcaSlicer.sln. A file already there wins, in case an older CMake

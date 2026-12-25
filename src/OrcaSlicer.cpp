@@ -58,6 +58,7 @@
 #include "libslic3r/Polygon.hpp"
 #include "libslic3r/GCode/ThumbnailData.hpp"
 #include "slic3r/GUI/3DScene.hpp"
+#include "slic3r/GUI/OpenPrintHQ/HubApp.hpp"
 #include "slic3r/GUI/GLShader.hpp"
 #include <cassert>
 #include <boost/filesystem/exception.hpp>
@@ -1237,6 +1238,8 @@ int CLI::run(int argc, char **argv)
     save_main_thread_id();
 
 #ifdef SLIC3R_GUI
+    if (argc == 2 && std::strcmp(argv[1], "--read-setup-text") == 0)
+        return Slic3r::GUI::HubApp::read_setup_text();
     // The stdio bridge is a plain pipe to a running GUI instance; it needs none of the setup below.
     for (int i = 1; i < argc; ++i)
         if (std::strcmp(argv[i], "--mcp-stdio") == 0)

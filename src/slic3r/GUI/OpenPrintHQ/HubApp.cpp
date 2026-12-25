@@ -9,6 +9,7 @@
 #include "HubPrinters.hpp"
 #include "HubTabPanel.hpp"
 #include "libslic3r/AppConfig.hpp"
+#include "libslic3r/OpenPrintHQ/HubCode.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r_version.h"
 #include "slic3r/GUI/GUI.hpp"
@@ -18,6 +19,10 @@
 #include "slic3r/GUI/NotificationManager.hpp"
 #include "slic3r/GUI/Plater.hpp"
 #include "slic3r/GUI/WebViewDialog.hpp"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace Slic3r { namespace GUI { namespace HubApp {
 
@@ -40,7 +45,43 @@ void tell(const wxString& message)
                                                               into_u8(message));
 }
 
+#ifdef _WIN32
+constexpr const wchar_t* SETUP_KEY = L"Software\\OpenPrintHQ";
+#endif
+
+// What a person pasted in the installer, once.
+std::string installer_text(bool take)
+{
+#ifdef _WIN32
+    DWORD size = 0;
+    if (::RegGetValueW(HKEY_CURRENT_USER, SETUP_KEY, L"SetupText", RRF_RT_REG_SZ, nullptr, nullptr, &size) != ERROR_SUCCESS || size > 64 * 1024)
+        return {};
+    std::wstring text(size / sizeof(wchar_t) + 1, L'\0');
+    size = DWORD(text.size() * sizeof(wchar_t));
+    if (::RegGetValueW(HKEY_CURRENT_USER, SETUP_KEY, L"SetupText", RRF_RT_REG_SZ, nullptr, text.data(), &size) != ERROR_SUCCESS)
+        return {};
+    text.resize(::wcslen(text.c_str()));
+    if (take)
+        ::RegDeleteKeyValueW(HKEY_CURRENT_USER, SETUP_KEY, L"SetupText");
+    return into_u8(wxString(text));
+#else
+    (void) take;
+    return {};
+#endif
+}
+
 } // namespace
+
+int read_setup_text()
+{
+    const OpenPrintHQ::HubInvite invite = OpenPrintHQ::read_invite(installer_text(false));
+#ifdef _WIN32
+    const std::wstring hub = from_u8(invite.hub.substr(invite.hub.find("://") == std::string::npos ? 0 : invite.hub.find("://") + 3)).ToStdWstring();
+    ::RegSetKeyValueW(HKEY_CURRENT_USER, SETUP_KEY, L"SetupHub", REG_SZ, hub.c_str(), DWORD((hub.size() + 1) * sizeof(wchar_t)));
+#endif
+    using Kind = OpenPrintHQ::HubInvite::Kind;
+    return invite.kind == Kind::Code ? 10 : invite.kind == Kind::Pairing ? 11 : invite.kind == Kind::Address ? 12 : invite.kind == Kind::Damaged ? 13 : 14;
+}
 
 void start()
 {
@@ -60,6 +101,10 @@ void start()
         was = now;
     });
     HubClient::get().refresh();
+    // Installed again with a code, on a computer where the app has run before.
+    if (wxGetApp().app_config->get("firstguide", "finish") == "true")
+        if (const std::string text = installer_text(true); !text.empty())
+            wxGetApp().CallAfter([text] { connect(text); });
 }
 
 void first_run()
@@ -67,6 +112,7 @@ void first_run()
     MainFrame* frame = wxGetApp().mainframe;
     {
         HubConnectDialog dialog(frame, true);
+        dialog.prefill(installer_text(true));
         dialog.ShowModal();
     }
     // The window under the first dialog was not laid out while that stood over it.

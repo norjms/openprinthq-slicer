@@ -11,6 +11,7 @@ set(OPHQ_APP_NAME "OpenPrintHQ")
 set(OPHQ_BUNDLE_ID "com.openprinthq.desktop")
 set(OPHQ_URL_SCHEME "openprinthq")
 set(OPHQ_VERSION "0.1.0")
+set(OPHQ_EXE_NAME "openprinthq")   # the program file on Windows
 
 if(NOT DEFINED BBL_INTERNAL_TESTING)
 set(BBL_INTERNAL_TESTING "0")

@@ -64,15 +64,21 @@ Unicode true
 !include "FileFunc.nsh"
 ; ${TrimNewLines}: the uninstaller reads the payload list line by line.
 !include "TextFunc.nsh"
+; The page "Connect to your hub".
+!include "nsDialogs.nsh"
+!include "WinMessages.nsh"
 
-!define APP_NAME     "OrcaSlicer"
-!define APP_EXE      "orca-slicer.exe"
+!define APP_NAME     "OpenPrintHQ"
+!define APP_EXE      "openprinthq.exe"
 ; current_install_flavour() in GUI_Utils.cpp calls a directory that holds this
 ; file beside the executable a Windows installer install.
 !define UNINST_EXE   "uninstall.exe"
 !define UNINST_KEY   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
-; The CPack-era installer recorded its tree only in this key's default value.
-!define LEGACY_KEY   "Software\SoftFever\OrcaSlicer"
+; OrcaSlicer's older installer recorded its tree only in a key of this kind. OpenPrintHQ never had that installer, so
+; this names a key of its own that no program writes: an OrcaSlicer on the computer is never found, replaced or removed.
+!define LEGACY_KEY   "Software\OpenPrintHQ\Legacy"
+; Where the page "Connect to your hub" leaves the text for the program, and the program its answer.
+!define SETUP_KEY    "Software\OpenPrintHQ"
 ; The tree a double-click lands on. A per-user install needs no token, so it is
 ; the default.
 !define PER_USER_DIR  "$LOCALAPPDATA\Programs\${APP_NAME}"
@@ -133,6 +139,12 @@ InstallDir "${PER_USER_DIR}"
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW DirPageShow
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
+Page custom HubPageShow HubPageLeave
+!define MUI_FINISHPAGE_TITLE "OpenPrintHQ is ready"
+!define MUI_FINISHPAGE_TEXT "$FinishText"
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_TEXT "Open OpenPrintHQ now"
+!define MUI_FINISHPAGE_RUN_FUNCTION OpenTheApp
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -189,6 +201,13 @@ InstallDir "${PER_USER_DIR}"
 ; the administrator token. 0 is a per-user install. The switches below only
 ; choose the tree; this follows from the tree, always.
 Var AllUsers
+
+; The page "Connect to your hub": its text field, the line under it, the text that was last read, the hub it named.
+Var HubText
+Var HubAnswer
+Var HubRead
+Var HubName
+Var FinishText
 
 ; 1 when the caller marked its tree with --tree-named. /D= alone cannot say it:
 ; NSIS strips that from $CMDLINE, so a named default tree and an unnamed
@@ -357,7 +376,7 @@ check_executable_busy_${Tag}:
   ; code is the report.
   SetErrorLevel 2
   MessageBox MB_RETRYCANCEL|MB_ICONSTOP|MB_DEFBUTTON2 \
-    "${Path} could not be opened for writing.$\r$\n$\r$\nIt is probably running, held by another program, or read-only. Close OrcaSlicer, then click Retry, or Cancel to stop. Nothing was changed." \
+    "${Path} could not be opened for writing.$\r$\n$\r$\nIt is probably running, held by another program, or read-only. Close ${APP_NAME}, then click Retry, or Cancel to stop. Nothing was changed." \
     /SD IDCANCEL IDRETRY check_executable_${Tag}
   Abort
 check_executable_done_${Tag}:
@@ -468,9 +487,9 @@ delete_stale_done_${Tag}:
   WriteRegStr   ${Hive} "${UNINST_KEY}" "DisplayName"         "${APP_NAME}"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "DisplayVersion"      "${APP_VERSION}"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "DisplayIcon"         "$INSTDIR\${APP_EXE}"
-  WriteRegStr   ${Hive} "${UNINST_KEY}" "Publisher"           "SoftFever"
-  WriteRegStr   ${Hive} "${UNINST_KEY}" "HelpLink"            "https://github.com/OrcaSlicer/OrcaSlicer"
-  WriteRegStr   ${Hive} "${UNINST_KEY}" "URLInfoAbout"        "https://github.com/OrcaSlicer/OrcaSlicer"
+  WriteRegStr   ${Hive} "${UNINST_KEY}" "Publisher"           "OpenPrintHQ"
+  WriteRegStr   ${Hive} "${UNINST_KEY}" "HelpLink"            "https://openprinthq.com"
+  WriteRegStr   ${Hive} "${UNINST_KEY}" "URLInfoAbout"        "https://openprinthq.com"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "InstallLocation"     "$INSTDIR"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "UninstallString"     '"$INSTDIR\${UNINST_EXE}"'
   WriteRegStr   ${Hive} "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\${UNINST_EXE}" /S'
@@ -901,7 +920,7 @@ verify_dir_dots_done:
   !insertmacro TrimRoot $INSTDIR verify_scope
   StrCmp $INSTDIR $StartTree verify_dir_scope_ok
   MessageBox MB_YESNO|MB_ICONEXCLAMATION \
-    "$INSTDIR is outside your own profile, so OrcaSlicer will be installed for all users on this computer. That needs administrator rights, and each update asks for them again. Only install here if administrators control this folder.$\r$\n$\r$\nInstall for all users here?" \
+    "$INSTDIR is outside your own profile, so ${APP_NAME} will be installed for all users on this computer. That needs administrator rights, and each update asks for them again. Only install here if administrators control this folder.$\r$\n$\r$\nInstall for all users here?" \
     /SD IDYES IDYES verify_dir_scope_ok
   Abort
 verify_dir_scope_ok:
@@ -918,7 +937,7 @@ verify_dir_scan:
   StrCmp $1 ".." verify_dir_next
   FindClose $0
   MessageBox MB_YESNO|MB_ICONEXCLAMATION \
-    "$INSTDIR is not empty, and it holds no OrcaSlicer install. Files and folders there with the same names as OrcaSlicer's are replaced, and removed again when OrcaSlicer is uninstalled.$\r$\n$\r$\nInstall here anyway?" \
+    "$INSTDIR is not empty, and it holds no ${APP_NAME} install. Files and folders there with the same names as ${APP_NAME}'s are replaced, and removed again when ${APP_NAME} is uninstalled.$\r$\n$\r$\nInstall here anyway?" \
     /SD IDNO IDYES verify_dir_done
   Abort
 verify_dir_next:
@@ -934,6 +953,131 @@ Function DirPageShow
   GetDlgItem $0 $HWNDPARENT 3
   EnableWindow $0 0
 dir_page_show_done:
+FunctionEnd
+
+; ---- Connect to your hub ----
+; Comes after the files are in place, because the installed program reads the setup code: the code's format is known in
+; one place only. The page leaves the text in the user's own hive, the program answers there and shows the text again
+; when it opens the first time. Updates and silent runs skip the page.
+Function HubPageShow
+  StrCmp $IsUpgrade "1" 0 hub_show_new
+  Abort
+hub_show_new:
+  !insertmacro MUI_HEADER_TEXT "Connect to your hub" "Paste the setup code that your hub gave you."
+  nsDialogs::Create 1018
+  Pop $0
+  StrCmp $0 "error" 0 hub_show_made
+  Abort
+hub_show_made:
+  ${NSD_CreateLabel} 0 0 100% 20u "Make one on your hub under Devices, Desktop app, or paste the whole message you were sent."
+  Pop $0
+  nsDialogs::CreateControl ${__NSD_Text_CLASS} ${__NSD_Text_STYLE}|${ES_MULTILINE}|${ES_WANTRETURN}|${WS_VSCROLL} ${__NSD_Text_EXSTYLE} 0 24u 100% 42u ""
+  Pop $HubText
+  SendMessage $HubText ${EM_SETLIMITTEXT} 8000 0
+  ${NSD_CreateLabel} 0 69u 100% 10u "Extra words, spaces and line breaks don't matter."
+  Pop $0
+  ${NSD_CreateLabel} 0 86u 100% 36u ""
+  Pop $HubAnswer
+  StrCpy $HubRead ""
+  GetDlgItem $0 $HWNDPARENT 1
+  SendMessage $0 ${WM_SETTEXT} 0 "STR:Next >"
+  ; The files are in place, so there is nothing left to cancel.
+  GetDlgItem $0 $HWNDPARENT 2
+  ShowWindow $0 0
+  ${NSD_CreateButton} 0 126u 70u 14u "Use a setup file..."
+  Pop $0
+  ${NSD_OnClick} $0 HubUseFile
+  ${NSD_CreateButton} 74u 126u 60u 14u "Skip for now"
+  Pop $0
+  ${NSD_OnClick} $0 HubSkip
+  GetDlgItem $0 $HWNDPARENT 3
+  ShowWindow $0 0
+  ${NSD_SetFocus} $HubText
+  nsDialogs::Show
+FunctionEnd
+
+Function HubSkip
+  Pop $0
+  ${NSD_SetText} $HubText ""
+  SendMessage $HWNDPARENT 0x408 1 0
+FunctionEnd
+
+; The setup file a hub gives holds the code as text.
+Function HubUseFile
+  Pop $0
+  nsDialogs::SelectFileDialog open "" "Setup files (*.ophqsetup;*.txt)|*.ophqsetup;*.txt|All files (*.*)|*.*"
+  Pop $0
+  StrCmp $0 "" hub_file_done
+  ClearErrors
+  FileOpen $1 "$0" r
+  IfErrors hub_file_done
+  StrCpy $2 ""
+hub_file_next:
+  FileRead $1 $3
+  IfErrors hub_file_end
+  StrCpy $2 "$2$3"
+  Goto hub_file_next
+hub_file_end:
+  FileClose $1
+  ${NSD_SetText} $HubText "$2"
+hub_file_done:
+FunctionEnd
+
+; Next reads the text. The first press shows what was read, the second goes on; nothing typed goes on at once.
+Function HubPageLeave
+  ; A whole message can be longer than an NSIS string, so it goes to the registry straight from a buffer.
+  System::Call 'user32::GetWindowTextLengthW(p $HubText) i .r4'
+  StrCmp $4 "0" hub_leave_none
+  System::Call 'user32::GetWindowTextW(p $HubText, w .r1, i ${NSIS_MAX_STRLEN})'
+  StrCmp "$4 $1" $HubRead hub_leave_done
+  WriteRegStr HKCU "${SETUP_KEY}" "SetupText" ""
+  System::Alloc 16004
+  Pop $3
+  System::Call 'user32::GetWindowTextW(p $HubText, p r3, i 8001)'
+  IntOp $5 $4 + 1
+  IntOp $5 $5 * 2
+  System::Call 'advapi32::RegSetKeyValueW(p 0x80000001, w "${SETUP_KEY}", w "SetupText", i 1, p r3, i r5)'
+  System::Free $3
+  DeleteRegValue HKCU "${SETUP_KEY}" "SetupHub"
+  StrCpy $0 "error"
+  ClearErrors
+  ExecWait '"$INSTDIR\${APP_EXE}" --read-setup-text' $0
+  ReadRegStr $2 HKCU "${SETUP_KEY}" "SetupHub"
+  DeleteRegValue HKCU "${SETUP_KEY}" "SetupHub"
+  StrCmp $0 "10" hub_leave_good
+  StrCmp $0 "11" hub_leave_good
+  StrCmp $0 "12" hub_leave_good
+  DeleteRegValue HKCU "${SETUP_KEY}" "SetupText"
+  StrCmp $0 "13" hub_leave_damaged
+  SetCtlColors $HubAnswer 0x8A1C10 0xFDE9E7
+  SendMessage $HubAnswer ${WM_SETTEXT} 0 "STR:There is no setup code or hub address in that.$\r$\nCopy it again on your hub, or skip this and connect when OpenPrintHQ opens."
+  Abort
+hub_leave_damaged:
+  SetCtlColors $HubAnswer 0x8A1C10 0xFDE9E7
+  SendMessage $HubAnswer ${WM_SETTEXT} 0 "STR:Part of the code is missing or wrong.$\r$\nGo back to your hub or the message, press Copy, and paste it again."
+  Abort
+hub_leave_good:
+  StrCpy $HubRead "$4 $1"
+  StrCpy $HubName $2
+  SetCtlColors $HubAnswer 0x14532D 0xE8F6EC
+  SendMessage $HubAnswer ${WM_SETTEXT} 0 "STR:This is for the hub at $2.$\r$\nPress Next. You sign in when OpenPrintHQ opens."
+  Abort
+hub_leave_none:
+  StrCpy $HubName ""
+  DeleteRegValue HKCU "${SETUP_KEY}" "SetupText"
+hub_leave_done:
+  Call SetFinishText
+FunctionEnd
+
+Function SetFinishText
+  StrCpy $FinishText "OpenPrintHQ is installed. You can connect it to your hub when it opens."
+  StrCmp $HubName "" +2
+  StrCpy $FinishText "OpenPrintHQ is installed and knows your hub. Your browser opens once so that you can sign in."
+FunctionEnd
+
+; The user's own token, also when the installer had to take an administrator's for an all-users folder.
+Function OpenTheApp
+  Exec '"$WINDIR\explorer.exe" "$INSTDIR\${APP_EXE}"'
 FunctionEnd
 
 ; Abort in a page's pre function skips the page.
@@ -1056,7 +1200,7 @@ uninstall_old_blocked:
   ; It could not start, so the copy in that tree is untouched.
   SetErrorLevel 2
   MessageBox MB_OK|MB_ICONSTOP \
-    "The existing OrcaSlicer copy in $OldTree could not be started to remove it.$\r$\n$\r$\nClose OrcaSlicer, then run the installer again. Nothing was changed." \
+    "The existing ${APP_NAME} copy in $OldTree could not be started to remove it.$\r$\n$\r$\nClose ${APP_NAME}, then run the installer again. Nothing was changed." \
     /SD IDOK
   Abort
 
@@ -1065,7 +1209,7 @@ uninstall_old_failed:
   ; not in the state a "nothing was changed" message describes.
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "The existing OrcaSlicer copy in $OldTree could not be removed completely, and the new version was not installed.$\r$\n$\r$\nClose any OrcaSlicer window, then run the installer again." \
+    "The existing ${APP_NAME} copy in $OldTree could not be removed completely, and the new version was not installed.$\r$\n$\r$\nClose any ${APP_NAME} window, then run the installer again." \
     /SD IDOK
   Abort
 
@@ -1075,13 +1219,13 @@ uninstall_target_blocked:
   StrCmp $OldRemoved "1" 0 uninstall_target_blocked_kept
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "The previous OrcaSlicer copy in $OldTree was already removed, and the copy in $INSTDIR could not be started to remove it.$\r$\n$\r$\nClose OrcaSlicer, then run the installer again. The new version is not installed." \
+    "The previous ${APP_NAME} copy in $OldTree was already removed, and the copy in $INSTDIR could not be started to remove it.$\r$\n$\r$\nClose ${APP_NAME}, then run the installer again. The new version is not installed." \
     /SD IDOK
   Abort
 uninstall_target_blocked_kept:
   SetErrorLevel 2
   MessageBox MB_OK|MB_ICONSTOP \
-    "The previous OrcaSlicer copy in $INSTDIR could not be started to remove it.$\r$\n$\r$\nClose OrcaSlicer, then run the installer again. Nothing was changed." \
+    "The previous ${APP_NAME} copy in $INSTDIR could not be started to remove it.$\r$\n$\r$\nClose ${APP_NAME}, then run the installer again. Nothing was changed." \
     /SD IDOK
   Abort
 
@@ -1091,13 +1235,13 @@ uninstall_target_failed:
   IfFileExists "$INSTDIR\${APP_EXE}" 0 uninstall_target_partly
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "The previous OrcaSlicer copy in $INSTDIR could not be removed completely, and the new version was not installed.$\r$\n$\r$\nClose any OrcaSlicer window, then run the installer again." \
+    "The previous ${APP_NAME} copy in $INSTDIR could not be removed completely, and the new version was not installed.$\r$\n$\r$\nClose any ${APP_NAME} window, then run the installer again." \
     /SD IDOK
   Abort
 uninstall_target_partly:
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "The previous OrcaSlicer copy in $INSTDIR was partly removed and the new version was not installed. Run the installer again." \
+    "The previous ${APP_NAME} copy in $INSTDIR was partly removed and the new version was not installed. Run the installer again." \
     /SD IDOK
   Abort
 
@@ -1154,22 +1298,6 @@ uninstalled_carried:
   ; uninstaller that names a half-written tree.
   WriteUninstaller "$INSTDIR\${UNINST_EXE}"
   IfErrors install_failed
-
-  ; H3C fork only, not for upstream: put the bundled Studio-tagged Open Bamboo
-  ; network plug-in where Orca loads it from. The first file it replaces is kept
-  ; as <name>.bak-before-h3c-installer. Uninstalling leaves that folder alone.
-  !define H3C_PLUGIN "bambu_networking_02.03.00.dll"
-  !if /FileExists "${STAGE}\${H3C_PLUGIN}"
-    SetShellVarContext current
-    CreateDirectory "$APPDATA\OrcaSlicer\plugins"
-    IfFileExists "$APPDATA\OrcaSlicer\plugins\${H3C_PLUGIN}" 0 h3c_plugin_copy
-    IfFileExists "$APPDATA\OrcaSlicer\plugins\${H3C_PLUGIN}.bak-before-h3c-installer" h3c_plugin_copy
-    CopyFiles /SILENT "$APPDATA\OrcaSlicer\plugins\${H3C_PLUGIN}" "$APPDATA\OrcaSlicer\plugins\${H3C_PLUGIN}.bak-before-h3c-installer"
-h3c_plugin_copy:
-    CopyFiles /SILENT "$INSTDIR\${H3C_PLUGIN}" "$APPDATA\OrcaSlicer\plugins"
-    ClearErrors
-    Call ApplyScopeContext
-  !endif
 
   ; SetOutPath made the tree the working directory; leave it, so this process
   ; holds no handle on the folder.
@@ -1237,13 +1365,13 @@ install_failed:
   StrCmp $OldRemoved "1" 0 install_failed_kept
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "OrcaSlicer could not be written to $INSTDIR.$\r$\n$\r$\nThe previous version was already removed, so OrcaSlicer is not installed now. Run the installer again." \
+    "${APP_NAME} could not be written to $INSTDIR.$\r$\n$\r$\nThe previous version was already removed, so ${APP_NAME} is not installed now. Run the installer again." \
     /SD IDOK
   Abort
 install_failed_kept:
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "OrcaSlicer could not be written to $INSTDIR.$\r$\n$\r$\nPart of the new files may be there, but OrcaSlicer is not installed. Run the installer again." \
+    "${APP_NAME} could not be written to $INSTDIR.$\r$\n$\r$\nPart of the new files may be there, but ${APP_NAME} is not installed. Run the installer again." \
     /SD IDOK
   Abort
 
@@ -1259,7 +1387,7 @@ old_stuck:
 old_stuck_kept:
   SetErrorLevel 2
   MessageBox MB_OK|MB_ICONSTOP \
-    "A previous install left files in $INSTDIR\.stage or $INSTDIR\.old that could not be removed.$\r$\n$\r$\nThis run changed nothing. If OrcaSlicer does not start, install it again from the release page." \
+    "A previous install left files in $INSTDIR\.stage or $INSTDIR\.old that could not be removed.$\r$\n$\r$\nThis run changed nothing. If ${APP_NAME} does not start, install it again from the release page." \
     /SD IDOK
   Abort
 
@@ -1369,7 +1497,7 @@ un_silent_declined:
 un_needs_admin:
   SetErrorLevel 1
   MessageBox MB_OK|MB_ICONSTOP \
-    "Uninstalling the all-users install needs administrator rights.$\r$\n$\r$\nRun uninstall.exe in the OrcaSlicer folder as an administrator." \
+    "Uninstalling the all-users install needs administrator rights.$\r$\n$\r$\nRun uninstall.exe in the ${APP_NAME} folder as an administrator." \
     /SD IDOK
   Quit
 
