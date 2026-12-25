@@ -37,9 +37,14 @@ def sign(key, path):
 
 
 def notes_html(text):
-    """The few forms the release notes use: headings, lists, **bold** and paragraphs."""
+    """The few forms the release notes use: headings, lists, **bold**, `code`, [links](https://...) and paragraphs."""
     out, items = [], []
-    line_html = lambda t: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(t, quote=False))
+
+    def line_html(t):
+        t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(t))
+        t = re.sub(r"`(.+?)`", r"<code>\1</code>", t)
+        return re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', t)
+
     for line in text.strip().splitlines() + [""]:
         if line.startswith("- "):
             items.append(f"<li>{line_html(line[2:])}</li>")
