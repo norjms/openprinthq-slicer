@@ -116,6 +116,9 @@ InstallDir "${PER_USER_DIR}"
 
 !define MUI_ICON   "${__FILEDIR__}\..\..\resources\images\OrcaSlicer.ico"
 !define MUI_UNICON "${MUI_ICON}"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}\installer-side.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "${MUI_WELCOMEFINISHPAGE_BITMAP}"
+BrandingText "OpenPrintHQ ${APP_VERSION}"
 !define MUI_ABORTWARNING
 ; MUI2 defines .onUserAbort itself, so the updater's abort handling is a hook
 ; that MUI2 calls from it.
