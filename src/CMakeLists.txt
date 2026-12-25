@@ -138,6 +138,8 @@ endif()
 
 # Create a slic3r executable
 # Process manifests for various platforms.
+# A version resource takes four numbers with commas; with dots Windows shows no name or version at all.
+string(REPLACE "." "," OPHQ_VERSION_RC "${OPHQ_VERSION}.0")
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dev-utils/platform/msw/OrcaSlicer.rc.in ${CMAKE_CURRENT_BINARY_DIR}/OrcaSlicer.rc @ONLY)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dev-utils/platform/msw/OrcaSlicerUpdater.rc.in ${CMAKE_CURRENT_BINARY_DIR}/OrcaSlicerUpdater.rc @ONLY)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dev-utils/platform/msw/OrcaSlicer.manifest.in ${CMAKE_CURRENT_BINARY_DIR}/OrcaSlicer.manifest @ONLY)

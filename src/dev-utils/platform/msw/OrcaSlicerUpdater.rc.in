@@ -1,16 +1,16 @@
 1 VERSIONINFO
-FILEVERSION @SLIC3R_VERSION@
-PRODUCTVERSION @SLIC3R_VERSION@
+FILEVERSION @OPHQ_VERSION_RC@
+PRODUCTVERSION @OPHQ_VERSION_RC@
 {
  BLOCK "StringFileInfo"
  {
   BLOCK "040904E4"
   {
-   VALUE "CompanyName", "SoftFever"
-   VALUE "FileDescription", "OrcaSlicer Update Helper"
-   VALUE "FileVersion", "@SLIC3R_BUILD_ID@"
-   VALUE "ProductName", "@SLIC3R_APP_NAME@"
-   VALUE "ProductVersion", "@SLIC3R_BUILD_ID@"
+   VALUE "CompanyName", "OpenPrintHQ"
+   VALUE "FileDescription", "@OPHQ_APP_NAME@ updates"
+   VALUE "FileVersion", "@OPHQ_VERSION@"
+   VALUE "ProductName", "@OPHQ_APP_NAME@"
+   VALUE "ProductVersion", "@OPHQ_VERSION@"
    VALUE "InternalName", "OrcaSlicerUpdater"
    VALUE "LegalCopyright", ""
    VALUE "OriginalFilename", "OrcaSlicerUpdater.exe"
