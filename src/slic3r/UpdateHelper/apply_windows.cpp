@@ -91,6 +91,11 @@ std::wstring signer_display_name(HCERTSTORE store, HCRYPTMSG message)
 // signer with a warning, which is what a local build wants.
 bool verify_signature(const std::string& artifact_path, std::string& error)
 {
+    // OpenPrintHQ: its installers carry no Authenticode certificate. The helper has already checked the release's own
+    // signature (ReleaseSignature.hpp), and holds the file open since, so it is still the same one.
+    if (std::string(ORCA_UPDATER_PUBLISHER).empty())
+        return true;
+
     const std::wstring file = boost::nowide::widen(artifact_path);
     if (file.empty()) {
         error = "The installer path is not valid.";
@@ -230,7 +235,7 @@ InstallerResult wait_for_installer(HANDLE process, std::string& error)
             // an existing copy could not be started to be removed, a leftover of an older
             // build could not be cleared, or the administrator prompt was declined. Its
             // silent message never reaches the user.
-            error = "The installer made no changes: another OrcaSlicer window kept a file in use, "
+            error = "The installer made no changes: another OpenPrintHQ window kept a file in use, "
                     "the administrator prompt was declined, or an earlier install's leftover could not be cleared.";
         } else if (got_exit && exit_code == 3) {
             // The installer's code for a changed tree with the new version not in
@@ -398,7 +403,7 @@ bool apply_windows_install(const UpdateHandoff& handoff, const std::string& arti
     }
 
     if (other_instance_running(install_root)) {
-        sink.say(Stage::Installing, 0, "Waiting for other OrcaSlicer windows to close");
+        sink.say(Stage::Installing, 0, "Waiting for other OpenPrintHQ windows to close");
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
         while (other_instance_running(install_root)) {
             if (sink.cancelled && sink.cancelled()) {
@@ -406,7 +411,7 @@ bool apply_windows_install(const UpdateHandoff& handoff, const std::string& arti
                 return false;
             }
             if (std::chrono::steady_clock::now() >= deadline) {
-                error = "Another OrcaSlicer window is still open. Close all OrcaSlicer windows, then try the update again.";
+                error = "Another OpenPrintHQ window is still open. Close all OpenPrintHQ windows, then try the update again.";
                 return false;
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
@@ -433,7 +438,7 @@ bool apply_windows_install(const UpdateHandoff& handoff, const std::string& arti
         // It may still be writing the tree, so no install record is written, the
         // pending record stays for the next start to settle, and the install lock is
         // not released here.
-        error = "The installer did not report whether the update finished. Start OrcaSlicer to check; "
+        error = "The installer did not report whether the update finished. Start OpenPrintHQ to check; "
                 "if it does not start, install it again from the release page.";
         sink.say(Stage::Installing, 100, error);
         return true;
@@ -458,7 +463,7 @@ bool apply_windows_install(const UpdateHandoff& handoff, const std::string& arti
         // is still the way back.
         const bool new_copy_missing = !fs::is_regular_file(to_path(install_root + "\\" OPHQ_EXE_NAME ".exe"), ec);
         if (new_copy_missing)
-            error += " OrcaSlicer is not installed now. Run the downloaded installer again: " + artifact_path;
+            error += " OpenPrintHQ is not installed now. Run the downloaded installer again: " + artifact_path;
         return false;
     }
 
@@ -481,7 +486,7 @@ bool apply_windows_install(const UpdateHandoff& handoff, const std::string& arti
         // The tree is in place and recorded; only starting it failed. Keep both records
         // so the build the user starts knows what it is, and report the start, not the
         // update, as what went wrong.
-        sink.say(Stage::Failed, 100, "OrcaSlicer was updated but could not be started. Start it again.");
+        sink.say(Stage::Failed, 100, "OpenPrintHQ was updated but could not be started. Start it again.");
         return false;
     }
     return true;

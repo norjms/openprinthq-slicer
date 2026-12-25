@@ -1,6 +1,8 @@
 #include "slic3r/UpdateHelper/UpdateHelperFrame.hpp"
 
 #include "slic3r/UpdateHelper/HttpDownloader.hpp"
+#include "slic3r/UpdateHelper/ReleaseSignature.hpp"
+#include "libslic3r_version.h"
 
 #include <algorithm>
 #include <boost/algorithm/string/case_conv.hpp>
@@ -292,7 +294,7 @@ Slic3r::GUI::SplashPalette splash_palette(bool dark)
 // The line the splash shows where the version sits.
 wxString version_line(const UpdateHandoff& handoff)
 {
-    wxString label = "OrcaSlicer";
+    wxString label = "OpenPrintHQ";
     if (!handoff.version_label.empty())
         label += " " + wxString::FromUTF8(handoff.version_label);
     if (!handoff.channel.empty()) {
@@ -340,11 +342,11 @@ bool dark_theme(const UpdateHandoff& handoff)
 }
 
 UpdateHelperFrame::UpdateHelperFrame(const UpdateHandoff& handoff, Mode mode)
-    : wxFrame(nullptr, wxID_ANY, "OrcaSlicer Update")
+    : wxFrame(nullptr, wxID_ANY, "OpenPrintHQ Update")
     , m_handoff(handoff)
     , m_mode(mode)
     , m_log(handoff.log_path)
-    , m_status_text("Waiting for OrcaSlicer to close...")
+    , m_status_text("Waiting for OpenPrintHQ to close...")
 {
     const bool dark = dark_theme(handoff);
 
@@ -516,7 +518,7 @@ void UpdateHelperFrame::finish(int code, const wxString& message, bool alert)
             if (!log_path.empty())
                 text += "\n\nLog: " + log_path;
             // A run that exits 0 has something to say, not a failure to report.
-            wxMessageBox(text, "OrcaSlicer Update", wxOK | (code == 0 ? wxICON_INFORMATION : wxICON_ERROR), this);
+            wxMessageBox(text, "OpenPrintHQ Update", wxOK | (code == 0 ? wxICON_INFORMATION : wxICON_ERROR), this);
         }
         wxTheApp->ExitMainLoop();
     });
@@ -527,7 +529,7 @@ UpdateHelperFrame::WaitResult UpdateHelperFrame::wait_for_parent()
     if (m_handoff.parent_pid <= 0)
         return WaitResult::Ready;
 
-    post(Stage::Idle, -1, "Waiting for OrcaSlicer to close...");
+    post(Stage::Idle, -1, "Waiting for OpenPrintHQ to close...");
     m_log.write("waiting for process " + std::to_string(m_handoff.parent_pid) + " to exit");
 
     // A silent run has no window and no Cancel, so it gives up after a while. The
@@ -622,6 +624,27 @@ bool UpdateHelperFrame::verify_artifact(const fs::path& path, std::string& error
     }
     if (actual != expected) {
         error = "Checksum mismatch: the file is sha256:" + actual + ".";
+        if (failure != nullptr)
+            *failure = VerifyFailure::DigestMismatch;
+        return false;
+    }
+
+    // OpenPrintHQ: the checksum comes from the same place as the file, so it only says the download is whole. The
+    // signature says who made it.
+    const auto read_all = [](const fs::path& file, std::string& out) {
+        boost::nowide::ifstream in(file.string(), std::ios::binary);
+        out.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        return !in.bad() && !out.empty();
+    };
+    std::string content, signature;
+    if (!read_all(path, content) || !read_all(fs::path(path.string() + ".sig"), signature)) {
+        error = "The release's signature could not be read.";
+        if (failure != nullptr)
+            *failure = VerifyFailure::ReadError;
+        return false;
+    }
+    if (!release_signature_valid(content, signature, OPHQ_UPDATE_PUBLIC_KEY)) {
+        error = "The download is not signed by " OPHQ_APP_NAME ", so it was not run.";
         if (failure != nullptr)
             *failure = VerifyFailure::DigestMismatch;
         return false;
@@ -760,6 +783,21 @@ bool UpdateHelperFrame::fetch_artifact(const fs::path& download_dir, const fs::p
     return true;
 }
 
+bool UpdateHelperFrame::fetch_signature(const fs::path& artifact)
+{
+    const std::string         file = artifact.string() + ".sig";
+    boost::system::error_code ec;
+    fs::remove(file, ec);
+    const DownloadResult result = HttpDownloader().download(m_handoff.url + ".sig", file, nullptr, m_cancel_requested, 200);
+    if (result.cancelled) {
+        finish(2, "Update cancelled.", false);
+        return false;
+    }
+    if (!result.ok)
+        fail(1, "The release's signature could not be downloaded: " + result.error);
+    return result.ok;
+}
+
 bool UpdateHelperFrame::check_artifact(const fs::path& artifact)
 {
     // Recorded before verifying, so verification can tell a file that is not there at all
@@ -801,7 +839,7 @@ void UpdateHelperFrame::run()
                 finish(0, "", false);
                 return;
             }
-            if (fetch_artifact(download_dir, part, artifact) && check_artifact(artifact)) {
+            if (fetch_artifact(download_dir, part, artifact) && fetch_signature(artifact) && check_artifact(artifact)) {
                 // The marker is what the application reads as "ready": a run that cannot
                 // record it has to report a failure, or the user is told nothing at all.
                 if (!Slic3r::mark_download_verified(download_dir.string(), m_handoff.asset_name, m_handoff.digest)) {
@@ -831,7 +869,7 @@ void UpdateHelperFrame::run()
         }
         if (waited == WaitResult::Timeout) {
             m_log.write("giving up: the parent process is still running");
-            fail(1, "OrcaSlicer is still running.");
+            fail(1, "OpenPrintHQ is still running.");
             return;
         }
         m_parent_gone = true;
@@ -861,7 +899,7 @@ void UpdateHelperFrame::run()
             fail(1, "The update is still downloading. Try again in a moment.");
             return;
         }
-        const bool fetched = fetch_artifact(download_dir, part, artifact);
+        const bool fetched = fetch_artifact(download_dir, part, artifact) && fetch_signature(artifact);
         Slic3r::release_install_lock(download_lock);
         if (!fetched)
             return;
@@ -885,7 +923,7 @@ void UpdateHelperFrame::run()
             fail(1, "The downloaded file is damaged.");
             return;
         }
-        m_log.write("checksum and size match");
+        m_log.write("checksum, size and signature match");
 
         ProgressSink sink;
         sink.report = [this](Stage stage, int percent, const std::string& message) {
@@ -945,7 +983,7 @@ void UpdateHelperFrame::run()
         m_log.write("update installed, helper done");
         // A failure left by an earlier silent run no longer applies.
         Slic3r::remove_update_failure();
-        finish(0, "Update installed. OrcaSlicer is starting...", false);
+        finish(0, "Update installed. OpenPrintHQ is starting...", false);
     } catch (const std::exception& ex) {
         m_log.write(std::string("unexpected error: ") + ex.what());
         fail(1, "The update helper stopped unexpectedly.");

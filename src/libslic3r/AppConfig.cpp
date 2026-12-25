@@ -63,7 +63,7 @@ using namespace nlohmann;
 
 namespace Slic3r {
 
-static const std::string VERSION_CHECK_URL = "https://openprinthq.invalid/latest";
+static const std::string VERSION_CHECK_URL = "https://api.github.com/repos/" OPHQ_REPOSITORY "/releases?per_page=20";
 static const std::string PROFILE_UPDATE_URL = "https://openprinthq.invalid/profile";
 
 constexpr const char* CONFIG_ORCA_UPDATER_URL = "orca_updater_url";
@@ -502,6 +502,9 @@ void AppConfig::set_defaults()
         boost::uuids::uuid uuid = boost::uuids::random_generator()();
         set("slicer_uuid", to_string(uuid));
     }
+
+    if (get("check_updates").empty())
+        set_bool("check_updates", true);
 
     // Orca
     if (!get_bool("stealth_mode")) {

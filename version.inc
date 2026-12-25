@@ -10,7 +10,8 @@ set(SLIC3R_APP_KEY "OrcaSlicer")
 set(OPHQ_APP_NAME "OpenPrintHQ")
 set(OPHQ_BUNDLE_ID "com.openprinthq.desktop")
 set(OPHQ_URL_SCHEME "openprinthq")
-set(OPHQ_VERSION "0.1.0")
+set(OPHQ_VERSION "0.1.1")
+set(OPHQ_REPOSITORY "norjms/openprinthq-slicer")   # its releases on GitHub are where the app gets its updates
 set(OPHQ_EXE_NAME "openprinthq")   # the program file on Windows
 
 if(NOT DEFINED BBL_INTERNAL_TESTING)
@@ -44,11 +45,15 @@ endmacro()
 orca_signing_pin(ORCA_UPDATER_SIG_KEY "Base64 encoded updater signature key (url or standard alphabet)")
 orca_signing_pin(ORCA_BUILD_TIMESTAMP "Build timestamp (UTC ISO-8601) used for the macOS bundle version")
 orca_signing_pin(ORCA_UPDATER_PUBLISHER "Expected Authenticode signer display name of update artifacts")
+# OpenPrintHQ: the public half of the key every release is signed with (scripts/openprinthq/release.py). The Mac app and
+# the Windows helper refuse an update without its signature.
+set(ORCA_SPARKLE_PUBLIC_KEY "eeTrs39DSN9pxUvthtphVOpL9oq09Ut38elkcw88QBI="
+    CACHE STRING "EdDSA public key releases are signed with")
 orca_signing_pin(ORCA_SPARKLE_PUBLIC_KEY "EdDSA public key the macOS update feed is signed with")
 
 # The feed the macOS bundle advertises. The default is set first so the pin macro can
 # apply the same environment override as the other values.
-set(ORCA_SPARKLE_FEED_URL "https://openprinthq.invalid/appcast.xml"
+set(ORCA_SPARKLE_FEED_URL "https://github.com/${OPHQ_REPOSITORY}/releases/latest/download/appcast.xml"
     CACHE STRING "Sparkle feed URL")
 orca_signing_pin(ORCA_SPARKLE_FEED_URL "Sparkle feed URL")
 

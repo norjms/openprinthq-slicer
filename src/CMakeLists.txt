@@ -250,6 +250,7 @@ if (SLIC3R_GUI AND WIN32)
         slic3r/UpdateHelper/InstallApply.hpp
         slic3r/UpdateHelper/InstallDecision.hpp
         slic3r/UpdateHelper/InstallPlatform.hpp
+        slic3r/UpdateHelper/ReleaseSignature.hpp
         slic3r/UpdateHelper/apply_windows.cpp
         # The helper's window is the application's startup splash, compiled from the same
         # file: the widget holds no dependency on libslic3r_gui, so both targets can build it.
@@ -276,7 +277,8 @@ if (SLIC3R_GUI AND WIN32)
     # wants; version.inc refuses to configure with ORCA_RELEASE_BUILD=ON and an empty
     # pin, so a build that ships installers always carries one.
     target_compile_definitions(OrcaSlicerUpdater PRIVATE
-        "ORCA_UPDATER_PUBLISHER=\"${ORCA_UPDATER_PUBLISHER}\"")
+        "ORCA_UPDATER_PUBLISHER=\"${ORCA_UPDATER_PUBLISHER}\""
+        "OPHQ_UPDATE_PUBLIC_KEY=\"${ORCA_SPARKLE_PUBLIC_KEY}\"")
 
     target_link_libraries(OrcaSlicerUpdater libslic3r boost_headeronly cereal::cereal ${wxWidgets_LIBRARIES} libcurl OpenSSL::SSL OpenSSL::Crypto)
     # libcurl's peer.c calls if_nametoindex, which lives in iphlpapi.

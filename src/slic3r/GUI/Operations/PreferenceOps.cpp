@@ -578,6 +578,10 @@ std::vector<Preference> build_table()
 
     //// ONLINE > Update & sync
     t.section(kOnline, L("Update & sync"));
+    // OpenPrintHQ: "true" unless somebody turned it off.
+    t.checkbox("check_updates", L("Check for updates"),
+               {L("Look on GitHub for a new version when the app starts. It is installed only when you say so.")})
+        .fallback = "true";
     // Ordered by risk: Stable, Pre-Release. The stored value is the key, never the index.
     Preference& update_channel = t.choice("update_channel", L("Update channel"),
                                           {{"stable", L("Stable")}, {"prerelease", L("Pre-Release")}},

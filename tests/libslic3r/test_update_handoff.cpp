@@ -572,7 +572,7 @@ TEST_CASE("A leftover partial download that cannot be removed is not recorded fo
 
 TEST_CASE("A release download of the named asset from the OrcaSlicer repository is accepted", "[UpdateHandoff]")
 {
-    const std::string release = "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/";
+    const std::string release = "https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/";
     CHECK(is_release_download_url(release + kAsset, kAsset));
     CHECK_FALSE(is_release_download_url(release + "other.AppImage", kAsset));
     CHECK_FALSE(is_release_download_url(release + kAsset, ""));
@@ -580,13 +580,13 @@ TEST_CASE("A release download of the named asset from the OrcaSlicer repository 
 
 TEST_CASE("Release URLs that leave the release path or name another file are rejected", "[UpdateHandoff]")
 {
-    const std::string release = "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/";
+    const std::string release = "https://github.com/norjms/openprinthq-slicer/releases/download/";
     const std::string asset   = kAsset;
     const std::string url     = GENERATE_COPY(as<std::string>{},
                                               "",
-                                              "http://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/" + asset,
+                                              "http://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/" + asset,
                                               "https://github.com/someone/OrcaSlicer/releases/download/v2.5.0/" + asset,
-                                              "https://example.com/https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/" + asset,
+                                              "https://example.com/https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/" + asset,
                                               release + "../../../evil/x/releases/download/v1/" + asset,
                                               release + "../" + asset,
                                               release + "%2e%2e/" + asset,
@@ -683,7 +683,7 @@ TEST_CASE("The handoff round-trips through a cache directory with non-ASCII char
     written.version       = "2.5.0";
     written.version_label = "2.5.0";
     written.asset_name    = "app.AppImage";
-    written.url           = "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/app.AppImage";
+    written.url           = "https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/app.AppImage";
     written.digest        = kDigest;
     written.size          = kSize;
     written.flavour       = "linux_appimage";

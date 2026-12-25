@@ -539,7 +539,7 @@ void discard_download(const std::string& dir, const std::string& asset_name)
 
 bool is_release_download_url(const std::string& url, const std::string& asset_name)
 {
-    static const std::string prefix = "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/";
+    static const std::string prefix = "https://github.com/" OPHQ_REPOSITORY "/releases/download/";
     if (asset_name.empty() || url.compare(0, prefix.size(), prefix) != 0)
         return false;
 

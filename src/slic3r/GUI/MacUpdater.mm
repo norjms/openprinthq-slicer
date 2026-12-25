@@ -77,10 +77,9 @@ SPUStandardUpdaterController* controller()
     s_controller = [[SPUStandardUpdaterController alloc] initWithStartingUpdater:YES
                                                                 updaterDelegate:s_delegate
                                                              userDriverDelegate:nil];
-    // The startup check and Sparkle's schedule follow the same switch: stealth mode
-    // keeps the app offline.
+    // The startup check and Sparkle's schedule follow the same switch, in Preferences.
     s_controller.updater.automaticallyChecksForUpdates =
-        !Slic3r::GUI::wxGetApp().app_config->get_stealth_mode();
+        Slic3r::GUI::wxGetApp().app_config->get("check_updates") != "false";
     return s_controller;
 }
 
@@ -92,9 +91,10 @@ namespace MacUpdater {
 
 void start()
 {
-    if (Slic3r::GUI::wxGetApp().app_config->get_stealth_mode())
-        return;
-    controller();
+    SPUStandardUpdaterController* updater_controller = controller();
+    // Sparkle's own schedule is once a day, counted from the last check: a first start would wait that long.
+    if (updater_controller != nil && updater_controller.updater.lastUpdateCheckDate == nil)
+        [updater_controller.updater checkForUpdatesInBackground];
 }
 
 void check_now()

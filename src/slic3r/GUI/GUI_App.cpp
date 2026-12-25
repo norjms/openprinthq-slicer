@@ -1118,10 +1118,10 @@ void GUI_App::post_init()
                 bool        sys_preset  = app_config->get("sync_system_preset") == "true";
                 this->preset_updater->sync(http_url, language, network_ver, sys_preset ? preset_bundle : nullptr);
 
-                // The check starts a background download of the new build, so it stays offline
-                // in stealth mode with the rest. Help > Check for Updates still works.
-                this->check_new_version_sf();
             }
+            // OpenPrintHQ: stealth mode only keeps Orca's and Bambu's clouds out, which is always so here.
+            if (app_config->get("check_updates") != "false")
+                this->check_new_version_sf();
             if (!cw_showed)
                 this->check_legacy_user_filament_presets(false);
             const auto cloud_provider = get_printer_cloud_provider();
@@ -6723,10 +6723,6 @@ void maybe_attach_updater_signature(Http& http, const std::string& canonical_que
 
 void GUI_App::check_new_version_sf(int by_user)
 {
-    // OpenPrintHQ: OrcaSlicer's releases are not this app's. Its own come with its first published release.
-    static const bool own_releases = false;
-    if (!own_releases)
-        return;
 #ifdef __APPLE__
     // Sparkle runs the check and the install on macOS. The automatic call only schedules
     // its checks; Help > Check for Updates and a channel change check now.
@@ -6740,24 +6736,7 @@ void GUI_App::check_new_version_sf(int by_user)
     AppConfig* app_config = wxGetApp().app_config;
     auto version_check_url = app_config->version_check_url();
 
-    UpdaterQuery query{
-        detect_updater_iid(app_config),
-        detect_updater_version(),
-        platform_os_type(),
-        platform_architecture(),
-        detect_updater_os_info()
-    };
-
-    const std::string query_string = build_updater_query(query);
-    if (!query_string.empty()) {
-        const bool has_query = version_check_url.find('?') != std::string::npos;
-        if (!has_query)
-            version_check_url.push_back('?');
-        else if (!version_check_url.empty() && version_check_url.back() != '&' && version_check_url.back() != '?')
-            version_check_url.push_back('&');
-        version_check_url += query_string;
-    }
-
+    // OpenPrintHQ: this app's releases are on GitHub, which is told nothing about this computer.
     // Read on the UI thread: the response is resolved on the Http worker thread.
     const InstallFlavour flavour            = current_install_flavour();
     const UpdateChannel  channel            = effective_update_channel(app_config->update_channel(), flavour);
@@ -6766,7 +6745,6 @@ void GUI_App::check_new_version_sf(int by_user)
     const std::string    installed_channel  = app_config->installed_channel(install_root);
 
     auto http = Http::get(version_check_url);
-    maybe_attach_updater_signature(http, query_string, version_check_url);
 
     http.header("accept", "application/vnd.github.v3+json")
         .tls_verify(true)
@@ -6812,7 +6790,7 @@ void GUI_App::check_new_version_sf(int by_user)
             boost::trim(body);
 
             const UpdateCandidate candidate = resolve_update(body, channel, installed_artifact, installed_channel,
-                                                             SoftFever_VERSION, flavour, platform_architecture());
+                                                             OPHQ_VERSION, flavour, platform_architecture());
 
             if (candidate.reason == "unreadable") {
                 // The body was not a release list at all, such as a proxy's page or a truncated

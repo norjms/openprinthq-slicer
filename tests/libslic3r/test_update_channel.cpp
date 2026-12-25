@@ -777,7 +777,7 @@ TEST_CASE("A release asset without a digest is offered but cannot be installed i
     UpdateCandidate candidate = resolve_update(stable_release_without_digest_json(), UpdateChannel::Stable, "",
                                                "", "2.4.9", InstallFlavour::WindowsInstaller, "x86_64");
     candidate.asset.url =
-        "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
+        "https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
 
     CHECK(candidate.available);
     CHECK(candidate.reason == "no_digest");
@@ -805,7 +805,7 @@ TEST_CASE("Only a candidate with an asset, URL, digest and size is installed in-
     UpdateCandidate candidate = resolve_update(stable_releases_json(), UpdateChannel::Stable, "", "", "2.4.9",
                                                InstallFlavour::WindowsInstaller, "x86_64");
     candidate.asset.url =
-        "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
+        "https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
 
     CHECK(can_install_in_app(candidate, InstallFlavour::WindowsInstaller));
     CHECK_FALSE(can_install_in_app(candidate, InstallFlavour::Msix));
@@ -818,7 +818,7 @@ TEST_CASE("An asset without a size is not installed in-app", "[UpdateChannel]")
     UpdateCandidate candidate;
     candidate.asset.name = "OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.url =
-        "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
+        "https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.digest = "sha256:2222";
     candidate.asset.size   = 0;
 
@@ -844,7 +844,7 @@ TEST_CASE("A candidate whose digest has no sha256 prefix is not installed in-app
     UpdateCandidate candidate;
     candidate.asset.name = "OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.url =
-        "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
+        "https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.digest = "sha512:2222";
     candidate.asset.size   = 200;
 
@@ -856,7 +856,7 @@ TEST_CASE("A candidate whose digest is a bare hex value is not installed in-app"
     UpdateCandidate candidate;
     candidate.asset.name = "OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.url =
-        "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
+        "https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.digest = "2222";
     candidate.asset.size   = 200;
 
@@ -868,7 +868,7 @@ TEST_CASE("A candidate whose sha256 digest is empty is not installed in-app", "[
     UpdateCandidate candidate;
     candidate.asset.name = "OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.url =
-        "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
+        "https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.digest = "sha256:";
     candidate.asset.size   = 200;
 
@@ -880,7 +880,7 @@ TEST_CASE("A candidate with an allowlisted URL and a sha256 digest is installed 
     UpdateCandidate candidate;
     candidate.asset.name = "OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.url =
-        "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
+        "https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.digest = "sha256:2222";
     candidate.asset.size   = 200;
 
@@ -893,7 +893,7 @@ TEST_CASE("An uppercase SHA256 digest prefix is installed in-app", "[UpdateChann
     UpdateCandidate candidate;
     candidate.asset.name = "OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.url =
-        "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
+        "https://github.com/norjms/openprinthq-slicer/releases/download/v2.5.0/OrcaSlicer_Windows_Installer_V2.5.0_x64.exe";
     candidate.asset.digest = "SHA256:2222";
     candidate.asset.size   = 200;
 

@@ -24,7 +24,7 @@ namespace fs = boost::filesystem;
 
 namespace {
 
-const char* kDialogTitle = "OrcaSlicer Update";
+const char* kDialogTitle = "OpenPrintHQ Update";
 
 // Accepts "--handoff <path>" and "--handoff=<path>".
 bool parse_handoff_path(int argc, wxChar** argv, wxString& out)
@@ -169,7 +169,7 @@ bool UpdateHelperApp::OnInit()
         release_lock();
         if (silent_run) {
             // No window and no relaunch: the next start reports this.
-            Slic3r::write_update_failure("The update information is incomplete or does not point to an OrcaSlicer release.");
+            Slic3r::write_update_failure("The update information is incomplete or does not point to an OpenPrintHQ release.");
         } else {
             // The application is still closing. A second instance started now would exit on
             // the single-instance check, and the user would be left with none running.
@@ -177,7 +177,7 @@ bool UpdateHelperApp::OnInit()
                 for (int i = 0; i < 100 && wxProcess::Exists(static_cast<int>(handoff.parent_pid)); ++i)
                     wxMilliSleep(100);
             Slic3r::Updater::relaunch_app(handoff);
-            wxMessageBox("The update information is incomplete or does not point to an OrcaSlicer release.", kDialogTitle,
+            wxMessageBox("The update information is incomplete or does not point to an OpenPrintHQ release.", kDialogTitle,
                          wxOK | wxICON_ERROR);
         }
         m_startup_failed = true;

@@ -15,12 +15,18 @@ What differs from OrcaSlicer:
 
 G-code and project files still name OrcaSlicer as their generator, because printers and other programs check for it.
 
+## Install
+
+Downloads are on the [releases page](https://github.com/norjms/openprinthq-slicer/releases): a disk image for Macs with Apple
+silicon and an installer for 64-bit Windows. The app looks there for new versions and installs one when you say so. Every
+download is signed with the project's own key, and the app refuses an update without that signature.
+
 ## Where things are
 
 - `src/slic3r/GUI/OpenPrintHQ/`: the hub client, windows and pages' app side. Hooks in OrcaSlicer's own files are kept small.
 - `resources/web/openprinthq/`: the windows themselves.
 - `src/libslic3r/OpenPrintHQ/`: the setup code.
-- `scripts/openprinthq/`: the colors, for use again after taking in a new OrcaSlicer.
+- `scripts/openprinthq/`: the colors, for use again after taking in a new OrcaSlicer, and `release.py`, which signs a release.
 
 Build it as OrcaSlicer is built (`README-OrcaSlicer.md`).
 

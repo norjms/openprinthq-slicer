@@ -164,7 +164,7 @@ std::string respond_error(CURLcode result, long http_code, const char* error_buf
 
 std::string HttpDownloader::user_agent()
 {
-    return std::string("OrcaSlicer-Updater/") + SoftFever_VERSION;
+    return std::string("OpenPrintHQ-Updater/") + OPHQ_VERSION;
 }
 
 DownloadResult HttpDownloader::download(const std::string&       url,
