@@ -22,6 +22,7 @@ async function picture(img, path) { if (!pictures.has(path)) pictures.set(path, 
 const thumb = (path) => { const img = el("img.thumb", { alt: "" }); if (path) picture(img, path); return img; };
 const projectFile = (v) => (v.files || []).find((f) => f.kind === "project");
 function draw() {
+  if (S.mode === "save") return;                 // that page has no list
   const words = $("#search").value.trim().toLowerCase(), sort = $("#sort").value;
   $("#kind").replaceChildren(...[["projects", "Projects"], ["models", "Models"]].map(([key, name]) => el("button" + (kind === key ? ".on" : ""), { type: "button", onclick: () => { kind = key; detail = current = null; draw(); if (key === "models" && !models.length) loadModels(); } }, name)));
   const source = (kind === "projects" ? rows : models).filter((r) => !words || (r.name || r.title || "").toLowerCase().includes(words));
@@ -71,6 +72,7 @@ async function load() {
   busy = true; draw();
   const got = await host.get("/desktop/projects");
   busy = false;
+  if (!got.ok && S.mode === "save") { $("#foot").textContent = got.status === 0 ? "Your hub isn't answering. You can save to this computer." : got.why; $("#foot").className = "small warn"; savePage(); return; }
   if (!got.ok) { draw(); $("#list").replaceChildren(el("div.empty", {}, el("p.warn", {}, got.status === 0 ? "Your hub isn't answering." : got.why), el("button", { type: "button", style: "margin-top:14px", onclick: load }, "Try again"))); return; }
   rows = got.body.projects; draw();
   if (S.mode === "save") savePage();

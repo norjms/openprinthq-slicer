@@ -58,3 +58,5 @@ label.check { display: flex; align-items: center; gap: 9px; cursor: pointer; } l
 .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(143, 211, 255, .3); border-top-color: var(--accent); animation: spin .9s linear infinite; display: inline-block; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 4s; } .bar i { transition: none; } }
+/* A picture still missing draws nothing, not a frame. */
+img:not([src]), img[src=""] { content: url("data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="); }
