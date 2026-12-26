@@ -97,7 +97,11 @@ void start()
         const std::string now = hub.signed_in() && hub.reachable() ? hub.hub() + "/" + hub.person() + (hub.desktop() ? "+" : "") : std::string();
         if (now != was && !now.empty()) {
             // The printers first: a printer that has filaments of the hub's gets no others of its own.
-            HubPrinters::get().refresh([] { HubFilaments::get().refresh(); });
+            HubPrinters::get().refresh([] {
+                HubFilaments::get().refresh();
+                // Empty plates start with the nozzles the printer has now; a project opened before this keeps its size.
+                HubPrinters::get().sync_nozzles(wxGetApp().model().objects.empty() ? HubPrinters::Nozzles::Picked : HubPrinters::Nozzles::ThisSize);
+            });
             HubFilaments::get().keep_up();
             HubFiles::send_waiting();
         }

@@ -45,6 +45,15 @@ public:
     // The hub printer the selected printer preset stands for, or null.
     const nlohmann::json* selected() const;
 
+    // Sets the plate up for the nozzles the selected printer has, its nozzle rack's too: when the person picked the printer,
+    // picked a nozzle size or opened a project (that size then stays), or asked for it. A message says what changed and what doesn't fit.
+    enum class Nozzles { Picked, ThisSize, Asked };
+    void sync_nozzles(Nozzles why);
+
+    // The hub preset whose printer is selected through one of the slicer's own presets, or empty: a printer with nozzles of
+    // another size than its preset takes the slicer's preset for that size.
+    std::string own_preset_stands_for() const;
+
     // Fills the filament list with what the selected printer has loaded; a message says why not.
     void sync_filaments();
 
@@ -55,6 +64,7 @@ private:
     // Moves presets to the names the hub gives their printers now. `selected` follows. Whether one moved.
     bool rename_presets(const std::vector<std::pair<std::string, std::string>>& renamed, std::string& selected);
     void apply_loaded(const nlohmann::json& loaded, const std::string& printer);
+    void apply_nozzles(const nlohmann::json& held, const std::string& printer, Nozzles why);
 
     nlohmann::json m_list = nlohmann::json::array();
     bool           m_making{false};

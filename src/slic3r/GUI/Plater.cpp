@@ -1140,7 +1140,8 @@ void Sidebar::priv::layout_printer(bool isBBL, bool isDual)
     //btn_connect_printer->Show(!isBBL);
     m_printer_connect->Show(false);
     //btn_sync_printer->Show(isBBL);
-    m_printer_bbl_sync->Show(false);
+    // OpenPrintHQ: the hub knows every printer's nozzles.
+    m_printer_bbl_sync->Show(HubPrinters::get().in_charge());
 
     // ORCA show plate type combo box only when its supported
     PresetBundle &preset_bundle = *wxGetApp().preset_bundle;
@@ -1973,6 +1974,11 @@ bool Sidebar::priv::switch_diameter_to(const wxString &diameter, bool device_syn
         return false;
     }
     preset->is_visible = true; // force visible
+    // OpenPrintHQ: nozzle sizes picked on the nozzle card are no change of the person's to save: the preset for the new size
+    // takes their place without a question.
+    const std::vector<std::string> changed = preset_bundle->printers.current_dirty_options();
+    if (!changed.empty() && std::all_of(changed.begin(), changed.end(), [](const std::string &key) { return key == "nozzle_diameter" || key == "extruder_nozzle_stats"; }))
+        preset_bundle->printers.discard_current_changes();
     return wxGetApp().get_tab(Preset::TYPE_PRINTER)->select_preset(preset->name);
 }
 
@@ -3087,7 +3093,7 @@ Sidebar::Sidebar(Plater *parent)
 
         // ORCA use sync button on titlebar
         p->m_printer_bbl_sync = new ScalableButton(p->m_panel_printer_title, wxID_ANY, "printer_sync_not");
-        p->m_printer_bbl_sync->SetToolTip(_L("Synchronize nozzle information and the number of AMS"));
+        p->m_printer_bbl_sync->SetToolTip(_L("Set the plate up for the nozzles this printer has"));
         p->m_printer_bbl_sync->Bind(wxEVT_BUTTON, [this](wxCommandEvent &e) {
             deal_btn_sync();
         });
@@ -3285,6 +3291,7 @@ Sidebar::Sidebar(Plater *parent)
                 p->is_switching_diameter = true;
                 p->switch_diameter_to(diameter);
                 p->is_switching_diameter = false;
+                HubPrinters::get().sync_nozzles(HubPrinters::Nozzles::ThisSize);
             });
             e.Skip();
         });
@@ -3525,6 +3532,8 @@ Sidebar::Sidebar(Plater *parent)
             p->is_switching_diameter = true;
             p->switch_diameter(extruder == p->single_extruder);
             p->is_switching_diameter = false;
+            // OpenPrintHQ: the flow types the printer has in that size.
+            CallAfter([] { HubPrinters::get().sync_nozzles(HubPrinters::Nozzles::ThisSize); });
         };
         p->left_extruder->combo_diameter->Bind(wxEVT_COMBOBOX, switch_diameter);
         p->right_extruder->combo_diameter->Bind(wxEVT_COMBOBOX, switch_diameter);
@@ -6618,6 +6627,156 @@ static ComboBox *flow_combo(const ExtruderGroup &single, const ExtruderGroup &le
     return extruder == 0 ? single.rows[0].flow : nullptr;
 }
 
+Sidebar::NozzleFit Sidebar::fit_nozzles(const std::vector<InstalledNozzle>& nozzles, bool keep_size)
+{
+    NozzleFit     fit;
+    PresetBundle& bundle  = *wxGetApp().preset_bundle;
+    const auto    printer = [&bundle]() -> DynamicPrintConfig& { return bundle.printers.get_edited_preset().config; };
+    const auto*   now     = printer().option<ConfigOptionFloats>("nozzle_diameter");
+    const size_t  count   = now != nullptr ? now->values.size() : 0;
+    if (count == 0 || count > 2 || nozzles.empty())
+        return fit;
+    const std::vector<double> before = now->values;
+    const std::vector<int>    sides  = effective_physical_extruder_map(printer().option<ConfigOptionInts>("physical_extruder_map"), int(count)).values;
+    if (sides.size() < count)
+        return fit;
+    const auto same = [](double a, double b) { return std::abs(a - b) < 0.05; };
+
+    // The rack's positions, for a printer whose rack is its only toolhead's: the file has to name what each one holds.
+    const auto* most = printer().option<ConfigOptionIntsNullable>("extruder_max_nozzle_count");
+    const auto  many = [most](size_t i) {
+        return most != nullptr && i < most->values.size() && most->values[i] > 1 && most->values[i] != ConfigOptionIntsNullable::nil_value();
+    };
+    if (is_single_ext_multi_nozzle(printer())) {
+        MultiNozzleRackSlots rack;
+        std::map<int, const InstalledNozzle*> placed;
+        for (const InstalledNozzle& nozzle : nozzles)
+            if (nozzle.place >= 0 && many(0) && nozzle.place < most->values[0])
+                placed[nozzle.place] = &nozzle;
+        for (const auto& [place, nozzle] : placed) {
+            rack.volume_types.push_back(int(nozzle->flow));
+            rack.diameters.push_back(nozzle->diameter);
+            rack.slots.push_back(place);
+        }
+        if (!placed.empty()) {
+            rack.counts = {int(placed.size())};
+            bundle.set_synced_multi_nozzle_rack(std::move(rack));
+            p->plater->update(false, true);
+        }
+    }
+
+    // What each extruder can print with: size, then flow type, then how many. A toolhead's own size where it has no rack.
+    const bool                                            rack = count == 2 && (many(0) || many(1));
+    std::vector<std::map<double, std::map<NozzleVolumeType, int>>> holds(count);
+    for (size_t i = 0; i < count; ++i)
+        for (const InstalledNozzle& nozzle : nozzles)
+            if (nozzle.side == sides[i] && nozzle.diameter > 0. && (nozzle.place < 0 || (rack && many(i))))
+                ++holds[i][std::round(nozzle.diameter * 100.) / 100.][nozzle.flow];
+    if (std::any_of(holds.begin(), holds.end(), [](const auto& extruder) { return extruder.empty(); }))
+        return fit; // the printer did not tell a side's nozzle
+
+    std::vector<double> want(count);
+    if (rack) {
+        std::map<double, int> sizes;
+        for (const auto& extruder : holds)
+            for (const auto& [size, flows] : extruder)
+                for (const auto& [flow, number] : flows)
+                    sizes[size] += number;
+        const auto held = [&](size_t i) {
+            return std::any_of(holds[i].begin(), holds[i].end(), [&](const auto& size) { return same(size.first, before[i]); });
+        };
+        // The sizes set now stay where the printer has them: one size, on either side, or a size of its own for each side.
+        const bool stay = keep_size || (held(0) && held(1)) || (same(before[0], before[1]) && (held(0) || held(1)));
+        if (stay)
+            want = before;
+        else
+            std::fill(want.begin(), want.end(),
+                      std::max_element(sizes.begin(), sizes.end(), [](const auto& a, const auto& b) { return a.second < b.second; })->first);
+        for (const auto& size : sizes)
+            if (std::none_of(want.begin(), want.end(), [&](double w) { return same(size.first, w); }))
+                fit.other_sizes.push_back(get_diameter_string(float(size.first)));
+    } else
+        for (size_t i = 0; i < count; ++i)
+            want[i] = keep_size ? before[i] : holds[i].begin()->first;
+
+    bool differs = false;
+    for (size_t i = 0; i < count; ++i)
+        differs = differs || !same(want[i], before[i]);
+    if (differs && !keep_size) {
+        ComboBox* const boxes[2] = {count == 2 ? p->left_extruder->combo_diameter : p->single_extruder->combo_diameter, p->right_extruder->combo_diameter};
+        std::vector<int> choices;
+        for (size_t i = 0; i < count; ++i)
+            choices.push_back(boxes[i]->FindString(from_u8(get_diameter_string(float(want[i])))));
+        if (std::find(choices.begin(), choices.end(), -1) != choices.end())
+            return fit; // no profile for that size
+        for (size_t i = 0; i < count; ++i)
+            boxes[i]->SetSelection(choices[i]);
+        p->is_switching_diameter = true;
+        // As a pick on the nozzle card: the sync's own lookup goes by the preset's name, which here is the hub's for the printer.
+        p->switch_diameter(count == 1, false);
+        p->is_switching_diameter = false;
+        const auto* sizes = printer().option<ConfigOptionFloats>("nozzle_diameter");
+        for (size_t i = 0; i < count; ++i)
+            if (sizes == nullptr || i >= sizes->values.size() || !same(sizes->values[i], want[i]))
+                return fit;
+        fit.changed = true;
+    }
+
+    // The flow types, on the preset selected now. An extruder the printer has no nozzle of this size for counts none, so
+    // that the slicer gives it no filament.
+    auto*       tab     = dynamic_cast<TabPrinter*>(wxGetApp().get_tab(Preset::TYPE_PRINTER));
+    const auto* volumes = bundle.project_config.option<ConfigOptionEnumsGeneric>("nozzle_volume_type");
+    if (tab == nullptr || volumes == nullptr)
+        return fit;
+    fit.sizes = want;
+    fit.fits  = true;
+    std::vector<std::map<NozzleVolumeType, int>> flows(count);
+    for (size_t i = 0; i < count; ++i) {
+        for (const auto& [size, types] : holds[i])
+            if (same(size, want[i]))
+                flows[i] = types;
+        fit.usable.push_back(!flows[i].empty());
+    }
+    // A plate can print with what one side has where the other side's nozzles are of another size only on a rack printer.
+    fit.fits = rack ? std::find(fit.usable.begin(), fit.usable.end(), true) != fit.usable.end() :
+                      std::find(fit.usable.begin(), fit.usable.end(), false) == fit.usable.end();
+    if (rack && fit.fits) {
+        for (size_t i = 0; i < count; ++i) {
+            bool first = true;
+            if (flows[i].empty())
+                for (NozzleVolumeType type : get_extruder_supported_nozzle_volume_types(printer(), int(i))) {
+                    setExtruderNozzleCount(&bundle, int(i), type, 0, first);
+                    first = false;
+                }
+            for (const auto& [type, number] : flows[i]) {
+                setExtruderNozzleCount(&bundle, int(i), type, number, first);
+                first = false;
+            }
+        }
+        setNozzleStatsFromMachine(true);
+    }
+    for (size_t i = 0; i < count; ++i) {
+        const NozzleVolumeType set = i < volumes->values.size() ? NozzleVolumeType(volumes->values[i]) : nvtStandard;
+        NozzleVolumeType       type = flows[i].size() > 1 ? nvtHybrid : flows[i].size() == 1 ? flows[i].begin()->first : set;
+        const auto             kinds = get_extruder_supported_nozzle_volume_types(printer(), int(i));
+        if (type != nvtHybrid && !kinds.empty() && kinds.count(type) == 0)
+            type = set; // the profile has no such nozzle, as none has a high flow one of 0.2 mm
+        fit.flows.push_back(type);
+        if (i < volumes->values.size() && type != set) {
+            tab->set_extruder_volume_type(int(i), type);
+            p->plater->update_filament_volume_map(int(i), int(type));
+            fit.changed = true;
+        } else
+            updateNozzleCountDisplay(&bundle, int(i), type);
+        if (ComboBox* combo = flow_combo(*p->single_extruder, *p->left_extruder, *p->right_extruder, int(i)))
+            for (unsigned int k = 0; k < combo->GetCount(); ++k)
+                if (NozzleVolumeType(intptr_t(combo->GetClientData(k))) == type)
+                    combo->SetSelection(int(k));
+    }
+    p->m_printer_bbl_sync->SetBitmap_(fit.fits ? "printer_sync_ok" : "printer_sync_not");
+    return fit;
+}
+
 std::vector<NozzleVolumeType> Sidebar::nozzle_volume_types(int extruder) const
 {
     std::vector<NozzleVolumeType> types;
@@ -7429,6 +7588,11 @@ bool Sidebar::is_multifilament()
 }
 
 void Sidebar::deal_btn_sync() {
+    // OpenPrintHQ: from the hub, for every kind of printer.
+    if (HubPrinters::get().in_charge()) {
+        HubPrinters::get().sync_nozzles(HubPrinters::Nozzles::Asked);
+        return;
+    }
     m_begin_sync_printer_status = true;
     bool only_external_material;
     // Manual "sync machine" button: is_manual=true so an H2C pops the MultiNozzleSyncDialog to pick a nozzle option.
@@ -14327,6 +14491,10 @@ void Plater::priv::on_select_preset(wxCommandEvent &evt)
                 wxGetApp().plater()->sidebar().auto_calc_flushing_volumes(-1);
             }
 
+            // OpenPrintHQ: the nozzles the hub's printer has, once this switch is through.
+            if (HubPrinters::get().in_charge())
+                q->CallAfter([] { HubPrinters::get().sync_nozzles(HubPrinters::Nozzles::Picked); });
+
             // sync extruder info when select multi_extruder preset
             if (Slic3r::DeviceManager *dev = Slic3r::GUI::wxGetApp().getDeviceManager()) {
                 MachineObject *obj = dev->get_selected_machine();
@@ -17677,6 +17845,10 @@ void Plater::load_project(wxString const& filename2,
         }
 
     }
+
+    // OpenPrintHQ: a project keeps its nozzle size, with the flow types and the number of nozzles the hub's printer has in it.
+    if (loaded && !using_exported_file() && (strategy & LoadStrategy::LoadConfig))
+        CallAfter([] { HubPrinters::get().sync_nozzles(HubPrinters::Nozzles::ThisSize); });
 
     // BBS set default 3D view and direction after loading project
     //p->select_view_3D("3D");

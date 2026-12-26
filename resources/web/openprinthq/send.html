@@ -11,7 +11,7 @@ main { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; }
 .printers .tile { display: grid; gap: 6px; align-content: start; } .fils { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; min-height: 16px; }
 .options { display: grid; gap: 12px; } .options .row > .muted { width: 74px; }
 table { width: 100%; border-collapse: collapse; } td, th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); } th { font-weight: 600; color: var(--muted); font-size: 12.5px; } td select { padding: 7px 10px; }
-.spools { display: grid; gap: 12px; } .spools .need { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 12px; align-items: start; } .spools .need > .row { min-height: 40px; }
+.spools { display: grid; gap: 12px; } .spools .need { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: start; } .spools .need > :first-child { min-height: 40px; } .spools .need .row { min-height: 22px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips .tile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 9px; align-items: center; padding: 7px 12px; border-radius: 12px; max-width: 240px; } .chips .tile .small { grid-column: 2; }
 .full { flex: 1; display: grid; place-items: center; } .full .card { max-width: 520px; text-align: center; display: grid; gap: 14px; justify-items: center; padding: 30px; }
 .result { display: grid; grid-template-columns: 1fr 190px; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -40,7 +40,7 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; pad
 </main>
 <footer><span class="grow muted small" id="foot"></span><button id="cancel">Cancel</button><button class="main" id="go" disabled>Add to queue</button></footer>
 <script>
-let S = null, hub = {}, printers = [], loaded = {}, projects = null, sending = false;
+let S = null, hub = {}, printers = [], loaded = {}, holds = {}, projects = null, sending = false;
 let mode = "queue", spread = "same", target = "", each = {}, picked = new Set(), copies = 1, hold = false, project = "", newName = "", agreed = false, shown = 0, picks = {};
 const esc = encodeURIComponent, sliced = () => S.plates.filter((p) => p.sliced), chosen = () => S.plates.filter((p) => picked.has(p.plate));
 const title = (p) => p.name || `Plate ${p.number}`;
@@ -74,6 +74,30 @@ function verdict(plate, name) {
     if (near > FAR && worst.level === "good") worst = { level: "ask", text: `Its ${want.type} is another color`, slot: fits.sort((a, b) => far(a.color, color(want.color)) - far(b.color, color(want.color)))[0] };
   }
   return worst;
+}
+// Why a printer can't print these plates with the nozzles it holds, or "". Each nozzle a plate uses on the side with a rack
+// takes one of its own. What the printer didn't report is not judged, and the size of a plate from an older slice neither.
+const side = (n) => n ? "left" : "right", flowWords = (flow) => (flow || "Standard").replace(/^(Standard|High Flow)$/, (w) => w.toLowerCase());
+const nozzleWords = (f) => `${f.size} mm ${flowWords(f.flow)}`;
+function misfit(name, plates) {
+  const answer = holds[name], own = ((answer || {}).nozzles || []).filter((n) => n.source !== "default");
+  if (!own.length) return "";
+  for (const plate of plates) {
+    const taken = [], done = new Set();
+    for (const f of plate.filaments || []) {
+      const at = f.nozzle || 0, mounted = own.find((n) => n.extruder_index === at);
+      if (!f.size || !mounted) continue;
+      const flows = f.flow === "Hybrid" ? ["Standard", "High Flow"] : [f.flow || "Standard"], key = `${at}/${f.size}/${f.flow}/${(f.group || []).join()}`;
+      if (done.has(key)) continue;
+      done.add(key);
+      const rack = at === 0 && own.length > 1 ? answer.rack || [] : [], fits = (n) => Math.abs((n.diameter_mm || 0) - f.size) < .05, all = [mounted, ...rack].filter((n) => fits(n) && flows.includes(n.volume_type));
+      const free = all.find((n) => !taken.includes(n));
+      if (free) { if (rack.length) taken.push(free); continue; }
+      const where = own.length < 2 ? "" : at ? " on the left" : rack.length ? " on the right or in its rack" : " on the right";
+      return `${name} has no ${all.length ? "free " : ""}${nozzleWords(f)} nozzle${where}, which the ${f.type} was sliced for`;
+    }
+  }
+  return "";
 }
 // Which loaded spool each filament prints from on a printer: the one picked here, else the nearest color no other filament
 // has. A filament with no near color is left for the person to pick. Null when the hub or the printer can't tell the spools.
@@ -112,7 +136,8 @@ function spools() {
     const all = plan(name, chosen().filter((p) => goes(p) === name));
     if (!all || !all.rows.length) continue;
     parts.push(el("h2", {}, `Prints from${names.length > 1 ? `, on ${name}` : ""}`), ...all.rows.map((row) => el("div.need", {},
-      el("div.row", {}, el("span.dot", { style: `background:${color(row.need.color)}` }), el("span", {}, row.need.type), el("span.small.muted", {}, `${Math.max(1, Math.round(row.need.grams * copies))} g`)),
+      el("div", {}, el("div.row", {}, el("span.dot", { style: `background:${color(row.need.color)}` }), el("span", {}, row.need.type), el("span.small.muted", {}, `${Math.max(1, Math.round(row.need.grams * copies))} g`)),
+        row.need.size ? el("div.small.muted", {}, `${row.need.nozzle === undefined ? "" : side(row.need.nozzle) + ", "}${nozzleWords(row.need)}`) : null),
       row.options.length ? el("div.chips", { role: "radiogroup", "aria-label": `Spool for ${row.need.type}` }, ...row.options.map((s) => el("button.tile" + (row.at === s ? ".on" : ""), { type: "button", role: "radio", "aria-checked": row.at === s, onclick: () => pick(name, row, s) },
         el("span.dot", { style: `background:${color(s.color)}` }), el("b.cut", {}, s.label), el("span.small.muted.cut", {}, [s.type, s.name, s.left ? `${Math.round(s.left)} g left` : ""].filter(Boolean).join(", ")))))
         : el("span.small.warn", {}, row.unreached ? `None of its ${row.need.type} reaches the ${row.need.nozzle ? "left" : "right"} nozzle` : `No ${row.need.type} loaded`))));
@@ -132,8 +157,10 @@ function problems() {
     const name = goes(plate);
     if (!name) { stop = stop || "Choose a printer."; continue; }
     if (name === "*") continue;
-    const printer = find(name), v = verdict(plate, name), all = plan(name, chosen().filter((p) => goes(p) === name));
+    const printer = find(name), v = verdict(plate, name), all = plan(name, chosen().filter((p) => goes(p) === name)), bad = misfit(name, [plate]);
     if (!printer) continue;
+    if (bad && mode === "now") { stop = `${bad}. Press the sync button beside Printer to set up the nozzles it has, then slice again.`; continue; }
+    if (bad) ask = ask || `${bad}. Change the nozzle before the plate's turn, or slice again for the nozzles it has.`;
     if (mode === "now" && !free(printer)) stop = `${name} is ${printer.online === false ? "offline" : "printing"}. Pick another printer, or add the plate to its queue.`;
     else if (mode === "now" && v.level === "no") stop = `${name} has ${v.text.replace(/^N/, "n")}. Load it first, or add the plate to its queue.`;
     else if (v.level === "no") ask = ask || `${name} has ${v.text.replace(/^N/, "n")}. The plate waits in the queue until it's loaded.`;
@@ -147,7 +174,7 @@ function problems() {
 }
 const swatches = (name) => { const have = slots(name); return el("div.fils", {}, ...(have ? have.slice(0, 16).map((s) => el("span.dot", { style: `background:${color(s.color)}`, title: `${s.label ? s.label + ": " : ""}${s.type}${s.name ? ", " + s.name : ""}` })) : [el("span.small.muted", {}, "")])); };
 function tile(printer, off) {
-  const [words, kind] = stateWords(printer), v = chosen().map((p) => verdict(p, printer.name)).sort((a, b) => ["good", "unknown", "ask", "no"].indexOf(b.level) - ["good", "unknown", "ask", "no"].indexOf(a.level))[0];
+  const [words, kind] = stateWords(printer), bad = off ? "" : misfit(printer.name, chosen()), v = bad ? { level: "no", text: "Other nozzles than this was sliced for" } : chosen().map((p) => verdict(p, printer.name)).sort((a, b) => ["good", "unknown", "ask", "no"].indexOf(b.level) - ["good", "unknown", "ask", "no"].indexOf(a.level))[0];
   const blocked = off || (mode === "now" && !free(printer));
   return el("button.tile" + (blocked ? ".off" : "") + (target === printer.name ? ".on" : ""), { type: "button", disabled: !!blocked, onclick: () => { target = printer.name; agreed = false; draw(); }, "aria-pressed": target === printer.name },
     el("b.cut", {}, printer.name), el("div", {}, el("span.pill" + (kind ? "." + kind : ""), {}, words)),
@@ -289,7 +316,8 @@ async function begin() {
   else if (!target && same().length === 1) target = same()[0].name;
   draw();
   if (hub.desktop) host.get("/desktop/projects").then((list) => { projects = list.ok ? list.body.projects : []; if (S.file && projects.some((p) => p.id === S.file.project_id)) project = String(S.file.project_id); else if (mode === "project") project = "+"; if (!newName) newName = S.project === "Untitled" ? "" : S.project; draw(); });
-  same().forEach((p) => host.get(`/printers/${esc(p.name)}/loaded`).then((got) => { if (got.ok) loaded[p.name] = got.body; if (!sending) draw(); }));
+  same().forEach((p) => { host.get(`/printers/${esc(p.name)}/loaded`).then((got) => { if (got.ok) loaded[p.name] = got.body; if (!sending) draw(); });
+    host.get(`/printers/${esc(p.name)}/nozzles`).then((got) => { if (got.ok) holds[p.name] = got.body; if (!sending) draw(); }); });
 }
 host.on("start", (message) => {
   S = message; hub = message.hub;

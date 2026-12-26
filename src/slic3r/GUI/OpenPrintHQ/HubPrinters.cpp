@@ -35,6 +35,7 @@ using json = nlohmann::json;
 namespace {
 
 constexpr const char* SECTION = "openprinthq_printers"; // preset name = the hub printer's id
+constexpr const char* PICKED  = "openprinthq_printer";  // the id of the printer picked last, for a hub that has several of one model
 
 std::string text(const json& object, const char* key)
 {
@@ -183,6 +184,7 @@ const json* HubPrinters::selected() const
     const std::string       id       = wxGetApp().app_config->get(SECTION, preset.name);
     const std::string       model    = printers.get_edited_preset().config.opt_string("printer_model");
     const json*             same     = nullptr;
+    const json*             picked   = nullptr;
     int                     count    = 0;
     for (const json& printer : m_list) {
         if (!id.empty() && id_of(printer) == id)
@@ -190,10 +192,21 @@ const json* HubPrinters::selected() const
         if (is_a(printer, model)) {
             same = &printer;
             ++count;
+            if (id_of(printer) == wxGetApp().app_config->get(PICKED))
+                picked = &printer;
         }
     }
     // A printer of another nozzle size, or picked by its model: which one it is, is plain where the hub has just one.
-    return count == 1 ? same : nullptr;
+    // Of several, the one picked last: a nozzle of another size takes the slicer's own preset for it.
+    return count == 1 ? same : picked;
+}
+
+std::string HubPrinters::own_preset_stands_for() const
+{
+    const PresetCollection& printers = wxGetApp().preset_bundle->printers;
+    const Preset&           preset   = printers.get_selected_preset();
+    const json*             printer  = preset.is_system ? selected() : nullptr;
+    return printer != nullptr ? preset_of(id_of(*printer), preset.name, preset.config.opt_string("printer_model")) : std::string();
 }
 
 void HubPrinters::refresh(std::function<void()> then)
@@ -206,8 +219,11 @@ void HubPrinters::refresh(std::function<void()> then)
     HubClient::get().request("GET", "/printers", nullptr, [this, then](const HubReply& reply) {
         const json answer = reply.json();
         if (reply.ok() && answer.is_object() && answer.contains("printers") && answer["printers"].is_array()) {
-            m_list = answer["printers"];
+            const bool first = m_list.empty();
+            m_list           = answer["printers"];
             make_presets();
+            if (first && !own_preset_stands_for().empty()) // the selector could not tell whose it was before
+                wxGetApp().plater()->sidebar().update_all_preset_comboboxes();
         }
         if (then)
             then();
@@ -361,6 +377,96 @@ void HubPrinters::make_presets()
         BOOST_LOG_TRIVIAL(warning) << "HubPrinters: " << done.refusal().english();
     app.plater()->sidebar().update_all_preset_comboboxes();
     m_making = false;
+}
+
+void HubPrinters::sync_nozzles(Nozzles why)
+{
+    const bool asked = why == Nozzles::Asked;
+    if (!HubClient::get().signed_in()) {
+        if (asked)
+            tell(_L("Sign in to your hub to get the printer's nozzles."), true);
+        return;
+    }
+    const json* printer = selected();
+    if (printer == nullptr) {
+        if (asked)
+            tell(_L("Pick one of your hub's printers first."), true);
+        return;
+    }
+    wxGetApp().app_config->set(PICKED, id_of(*printer));
+    const std::string name = text(*printer, "name");
+    HubClient::get().request("GET", "/printers/" + Http::url_encode(name) + "/nozzles", nullptr, [this, name, why, asked](const HubReply& reply) {
+        if (reply.ok())
+            apply_nozzles(reply.json(), name, why);
+        else if (asked)
+            tell(from_u8(reply.why()), true);
+    });
+}
+
+void HubPrinters::apply_nozzles(const json& held, const std::string& printer, Nozzles why)
+{
+    if (const json* now = selected(); now == nullptr || text(*now, "name") != printer || wxGetApp().plater()->is_background_process_slicing())
+        return; // the person went on
+
+    static const std::map<std::string, NozzleVolumeType> flows{{"Standard", nvtStandard}, {"High Flow", nvtHighFlow}, {"TPU High Flow", nvtTPUHighFlow},
+                                                               {"TPU285", nvtTPU285}, {"E3D High Flow", nvtE3DHighFlow}};
+    std::vector<Sidebar::InstalledNozzle> nozzles;
+    const auto add = [&nozzles](const json& entry, int side, int place) {
+        const auto size = entry.find("diameter_mm");
+        const auto flow = flows.find(text(entry, "volume_type"));
+        if (size != entry.end() && size->is_number() && flow != flows.end())
+            nozzles.push_back({side, size->get<double>(), flow->second, place});
+    };
+    const auto number = [](const json& entry, const char* key) {
+        const auto it = entry.find(key);
+        return it != entry.end() && it->is_number_integer() ? it->get<int>() : -1;
+    };
+    bool told = held.is_object();
+    if (told && held.contains("nozzles") && held["nozzles"].is_array())
+        for (const json& entry : held["nozzles"])
+            if (entry.is_object()) {
+                told = told && text(entry, "source") != "default"; // the hub's guess for a printer that tells none
+                add(entry, number(entry, "extruder_index"), -1);
+            }
+    if (!told || nozzles.empty()) {
+        if (why == Nozzles::Asked)
+            tell(format_wxstr(_L("%1% doesn't tell the hub which nozzles it has. Set the size and flow type here yourself."), from_u8(printer)), true);
+        return;
+    }
+    constexpr int RACK = 16; // the printers count a rack's positions from here
+    if (held.contains("rack") && held["rack"].is_array())
+        for (const json& entry : held["rack"])
+            if (entry.is_object() && number(entry, "id") >= RACK)
+                add(entry, 0, number(entry, "id") - RACK);
+
+    const Sidebar::NozzleFit fit = wxGetApp().sidebar().fit_nozzles(nozzles, why == Nozzles::ThisSize);
+    if (fit.sizes.empty()) {
+        if (why == Nozzles::Asked)
+            tell(format_wxstr(_L("The slicer has no profile for the nozzles %1% has."), from_u8(printer)), true);
+        return;
+    }
+    const auto size = [](double value) { return wxString::Format("%g mm", value); };
+    const auto flow = [](NozzleVolumeType type) { return type == nvtHybrid ? _L("standard and high flow") : type == nvtStandard ? _L("standard") : type == nvtHighFlow ? _L("high flow") : from_u8(get_nozzle_volume_type_string(type)); };
+    const bool two  = fit.sizes.size() == 2, alike = !two || std::abs(fit.sizes[0] - fit.sizes[1]) < 0.05;
+    if (!fit.fits) {
+        const wxString wanted = alike ? size(fit.sizes[0]) : size(fit.sizes[0]) + " / " + size(fit.sizes[1]);
+        tell(format_wxstr(_L("%1% has no %2% nozzle for this. Press the sync button beside Printer to set up the nozzles it has."), from_u8(printer), wanted), true);
+        return;
+    }
+    // Said too where the person can choose between sizes, since a side may have none of this one.
+    const bool all = std::find(fit.usable.begin(), fit.usable.end(), false) == fit.usable.end();
+    if (!fit.changed && all && why != Nozzles::Asked && (why != Nozzles::Picked || fit.other_sizes.empty()))
+        return;
+    wxString what;
+    if (!two)
+        what = size(fit.sizes[0]) + " " + flow(fit.flows[0]);
+    else
+        for (size_t i = 0; i < 2; ++i)
+            what += (i == 0 ? _L("left") : ", " + _L("right")) + " " + (fit.usable[i] ? size(fit.sizes[i]) + " " + flow(fit.flows[i]) : _L("none of this size"));
+    wxString message = format_wxstr(_L("Set up for the nozzles in %1%: %2%."), from_u8(printer), what);
+    if (!fit.other_sizes.empty())
+        message += "\n" + format_wxstr(_L("It also has %1% mm: pick that size on the nozzle card to use it."), from_u8(boost::join(fit.other_sizes, ", ")));
+    tell(message);
 }
 
 void HubPrinters::sync_filaments()
