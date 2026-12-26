@@ -4,16 +4,23 @@
     nightly.py compare [--installed REF]    what the nightly changes, against the code under the version that is installed
     nightly.py merge                        merges the nightly into the branch that is checked out
     nightly.py verify [--before REF]        after the merge: whether each of our own changes is still there, as it was
+    nightly.py prs                          OrcaSlicer's open pull requests for our printers: which are in, and what is new
+    nightly.py diff N                       what one of them changes, and where it meets our own changes
+    nightly.py take N                       merges that one, by itself
 
-compare and verify write their report to the standard output and change nothing. merge stops at a conflict; resolve it
-so that both sides still do what they did, commit, and run verify. The nightly a tree is on is in nightly.json.
+compare, verify, prs and diff write their report to the standard output and change nothing in the tree. merge and take
+stop at a conflict; resolve it so that both sides still do what they did, commit, and run verify. The nightly a tree is
+on is in nightly.json, and what was decided about each pull request in prs.json.
 """
-import argparse, collections, json, pathlib, re, subprocess, sys
+import argparse, collections, json, pathlib, re, subprocess, sys, urllib.parse, urllib.request
 
 UPSTREAM = "https://github.com/OrcaSlicer/OrcaSlicer.git"
 TAG = "nightly-builds"    # OrcaSlicer moves this tag to the commit its nightly was built from
 OURS = ("src/slic3r/GUI/OpenPrintHQ/", "src/libslic3r/OpenPrintHQ/", "src/libslic3r/BuildPlates")
 RECORD = pathlib.Path(__file__).with_name("nightly.json")
+PRS = pathlib.Path(__file__).with_name("prs.json")
+PRINTERS = ("P3C", "H3C", "H2C", "H2D", "Snapmaker U1", "MK4S")    # the printers in use, as pull request titles name them
+SHARED = r"PresetBundle|PrintConfig|/Preset\.|bbs_3mf|GCode|ToolOrdering|FilamentGroup|MachineTopology|WipeTower|SelectMachine"
 
 
 def git(*args, check=True):
@@ -127,15 +134,87 @@ def verify(before):
         print("none")
 
 
+def api(path):
+    ask = urllib.request.Request(f"https://api.github.com/{path}", headers={"Accept": "application/vnd.github+json", "User-Agent": "nightly.py"})
+    with urllib.request.urlopen(ask, timeout=30) as answer:
+        return json.load(answer)
+
+
+def pull(number):
+    git("fetch", "-q", "--force", "--no-tags", UPSTREAM, f"refs/pull/{number}/head:refs/prs/{number}")
+    return git("rev-parse", f"refs/prs/{number}").strip()
+
+
+def conflicts(ref):
+    done = subprocess.run(["git", "merge-tree", "--write-tree", "--name-only", "--no-messages", "HEAD", ref], capture_output=True, text=True, errors="replace")
+    return done.stdout.strip().split("\n")[1:] if done.returncode else []
+
+
+def prs():
+    known, found = json.loads(PRS.read_text()), {}
+    for name in PRINTERS:
+        words = urllib.parse.quote(f'repo:OrcaSlicer/OrcaSlicer is:pr is:open in:title "{name}"')
+        found.update({str(hit["number"]): hit["title"] for hit in api(f"search/issues?per_page=100&q={words}")["items"]})
+    for number in sorted(found.keys() | known.keys(), key=int):
+        was, title = known.get(number), found.get(number)
+        if title is None:
+            now = api(f"repos/OrcaSlicer/OrcaSlicer/pulls/{number}")
+            title = now["title"]
+            if now["state"] != "open":
+                print(f"#{number} {'merged' if now['merged_at'] else 'closed'}, take it off prs.json: {title}")
+                continue
+        ref = pull(number)
+        clash = conflicts(ref)
+        state = "NEW: read it and decide" if was is None else was["state"] + ("" if was["at"] == ref[:10] else f", CHANGED since {was['at']}: read it again")
+        print(f"#{number} {state} | {title} | {len(clash) or 'no'} conflicts" + (f"\n        {was['why']}" if was else ""))
+
+
+def diff(number):
+    ref, nightly = pull(number), json.loads(RECORD.read_text())["nightly"]
+    base = git("merge-base", ref, nightly).strip()
+    theirs, ours = names(base, ref), names(nightly, "HEAD")
+    print(git("diff", "--stat=140", base, ref).rstrip())
+    for title, some in (("Files we changed too", theirs & ours), ("Conflicts", conflicts(ref)),
+                        ("Shared by every printer: slicing, presets, project files", {f for f in theirs if f.startswith("src/") and re.search(SHARED, f)})):
+        head(title)
+        print("\n".join(sorted(some)) or "none")
+    head("Settings")
+    old_options, new_options = options(base), options(ref)
+    print("\n".join(sorted([f"new      {k}" for k in new_options.keys() - old_options.keys()] + [f"gone     {k}" for k in old_options.keys() - new_options.keys()] +
+                           [f"changed  {k}" for k in old_options.keys() & new_options.keys() if old_options[k] != new_options[k]])) or "unchanged")
+    head("Profiles that exist already and change, or go away")
+    print(git("diff", "--name-status", "--diff-filter=MDR", base, ref, "--", "resources/profiles").rstrip() or "none")
+    print(f"\nRead all of it: git diff {base[:10]} refs/prs/{number}")
+
+
+def take(number):
+    if git("status", "--porcelain", "--untracked-files=no").strip():
+        sys.exit("Commit or put away your changes first.")
+    ref = pull(number)
+    known = json.loads(PRS.read_text())
+    known[str(number)] = {"state": "in", "at": ref[:10], "why": known.get(str(number), {}).get("why", "")}
+    done = subprocess.run(["git", "merge", "--no-ff", "--no-commit", ref])
+    PRS.write_text(json.dumps(dict(sorted(known.items(), key=lambda item: int(item[0]))), indent=2, ensure_ascii=False) + "\n")
+    git("add", str(PRS))
+    print("Merged, not committed yet." if done.returncode == 0 else "Conflicts: resolve them, then commit.", "Then build, and slice the comparison projects before the next one.")
+
+
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 commands = parser.add_subparsers(dest="command", required=True)
 commands.add_parser("compare").add_argument("--installed", default="origin/main")
 commands.add_parser("merge")
 commands.add_parser("verify").add_argument("--before")
+commands.add_parser("prs")
+commands.add_parser("diff").add_argument("number", type=int)
+commands.add_parser("take").add_argument("number", type=int)
 args = parser.parse_args()
 if args.command == "compare":
     compare(args.installed)
 elif args.command == "merge":
     merge()
-else:
+elif args.command == "verify":
     verify(args.before)
+elif args.command == "prs":
+    prs()
+else:
+    (diff if args.command == "diff" else take)(args.number)

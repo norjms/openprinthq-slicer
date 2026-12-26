@@ -23,6 +23,7 @@
 	"enable_long_retraction_when_cut": "2",
 	"enable_pre_heating": "0",
 	"fan_direction": "left",
+	"sync_auxiliary_fan_to_second_fan": "1",
 	"extruder_max_nozzle_count": [
 		"7"
 	],
@@ -186,7 +187,6 @@
 	"extruder_variant_list": [
 		"Direct Drive Standard,Direct Drive High Flow"
 	],
-	"sync_auxiliary_fan_to_second_fan": "1",
 	"machine_max_acceleration_travel": [
 		"9000",
 		"9000",
