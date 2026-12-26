@@ -1,0 +1,31 @@
+{
+	"type": "process",
+	"name": "0.20mm Push Plastic PETG @BBL P3C",
+	"inherits": "0.20mm Standard @BBL P3C",
+	"from": "system",
+	"setting_id": "PPP01_P3C",
+	"instantiation": "true",
+	"outer_wall_speed": [
+		"70",
+		"500"
+	],
+	"sparse_infill_speed": [
+		"270",
+		"600"
+	],
+	"overhang_2_4_speed": [
+		"0",
+		"50"
+	],
+	"overhang_3_4_speed": [
+		"0",
+		"30"
+	],
+	"overhang_4_4_speed": [
+		"0",
+		"10"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.4 nozzle"
+	]
+}

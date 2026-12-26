@@ -1,0 +1,117 @@
+{
+  "14760": {
+    "state": "out",
+    "at": "132bd999cf",
+    "why": "A draft without work since the spring; the app gets the U1's filaments from the hub, which this does not touch."
+  },
+  "16094": {
+    "state": "in",
+    "at": "fac09b1f3d",
+    "why": "The end of a print by object lifts to the exact height. Our tool change had the rest already, and keeps its preheating."
+  },
+  "16456": {
+    "state": "out",
+    "at": "663d9a9b0a",
+    "why": "Conflicts, and it is about choosing the U1's tools in OrcaSlicer's own print window, which Send to hub takes the place of."
+  },
+  "17272": {
+    "state": "out",
+    "at": "6cb072f4fa",
+    "why": "Mixed layer heights: three designs compete and OrcaSlicer has not chosen. Conflicts with our H3C work."
+  },
+  "17273": {
+    "state": "out",
+    "at": "f92b4bccc6",
+    "why": "Builds on #17272."
+  },
+  "17493": {
+    "state": "out",
+    "at": "55ccb718a7",
+    "why": "Sends the U1's print options over OrcaSlicer's own connection. The app prints through the hub."
+  },
+  "17568": {
+    "state": "out",
+    "at": "8743f0eec1",
+    "why": "Matches spool tags read over OrcaSlicer's own connection to the U1. The hub does that here."
+  },
+  "17786": {
+    "state": "out",
+    "at": "3718918b88",
+    "why": "For OrcaSlicer's Device tab, which the app does not have."
+  },
+  "17841": {
+    "state": "out",
+    "at": "f50f6db555",
+    "why": "The U1's nozzle material. It changes nothing in a sliced file."
+  },
+  "18012": {
+    "state": "in",
+    "at": "574f791d96",
+    "why": "The P3C's printer, processes and 134 filaments. Ours on top: Bambu's filament ids, the second auxiliary fan, the speed for walls that overhang by 100%, and Push Plastic."
+  },
+  "18055": {
+    "state": "in",
+    "at": "db45b4a23c",
+    "why": "The H3C, our own pull request. This copy also has the three settings it still waits for, and Push Plastic."
+  },
+  "18116": {
+    "state": "out",
+    "at": "90e68d41e2",
+    "why": "Calibration started from OrcaSlicer's Calibration tab, which the app does not have."
+  },
+  "18212": {
+    "state": "out",
+    "at": "dea78c11eb",
+    "why": "Bambu Studio's whole P3C port in one draft, far behind the nightly. What prints need of it came in with #18239, #18405, #18416 and #18575. The rest is planned as smaller pull requests."
+  },
+  "18240": {
+    "state": "out",
+    "at": "efc8521373",
+    "why": "Part 2 of #18212, the 2.85 mm TPU hotend. A draft, 67 files in conflict."
+  },
+  "18241": {
+    "state": "out",
+    "at": "c035193212",
+    "why": "Part 3 of #18212, a second copy of the rack's slicing code. A draft, 89 files in conflict."
+  },
+  "18242": {
+    "state": "out",
+    "at": "1320927d3b",
+    "why": "Part 4 of #18212, the windows for #18241. 98 files in conflict."
+  },
+  "18243": {
+    "state": "out",
+    "at": "01aba8a0b3",
+    "why": "Part 5 of #18212, supports for #18241. A draft, 108 files in conflict."
+  },
+  "18406": {
+    "state": "out",
+    "at": "b0bd9a2ede",
+    "why": "Mixed nozzle sizes on one plate, our own older version. This copy of the H3C work replaces it until OrcaSlicer chooses a design."
+  },
+  "18407": {
+    "state": "out",
+    "at": "e8b475e4ed",
+    "why": "The windows for #18406."
+  },
+  "18478": {
+    "state": "out",
+    "at": "6ed21adfce",
+    "why": "Changes the MK4S's start G-code and its acceleration limit and asks for newer firmware. Its author has not printed it and asks for a test on hardware."
+  },
+  "18556": {
+    "state": "in",
+    "at": "383f1510bf",
+    "why": "A speed for walls that overhang by 100%, which the H3C's and P3C's profiles set to 10 mm/s. At 0, the default, G-code stays the same."
+  },
+  "18588": {
+    "state": "out",
+    "at": "ab64e0d855",
+    "why": "A zone for each rack hotend in OrcaSlicer's own print window. Conflicts with the nightly itself, and Send to hub has its own choice of spools."
+  },
+  "18632": {
+    "state": "out",
+    "at": "a8b630ad8f",
+    "why": "Tells the AMS units of the H3C and P3C apart over OrcaSlicer's own connection. The hub's lists keep them apart already."
+  }
+}

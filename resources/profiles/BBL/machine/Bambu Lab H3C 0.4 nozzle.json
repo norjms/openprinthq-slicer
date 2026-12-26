@@ -11,6 +11,7 @@
 	"printer_model": "Bambu Lab H3C",
 	"farthest_point_timelapse": "1",
 	"printer_variant": "0.4",
+	"sync_auxiliary_fan_to_second_fan": "1",
 	"ams_nozzle_idx": [
 		"0"
 	],
