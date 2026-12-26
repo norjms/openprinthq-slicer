@@ -157,6 +157,7 @@ private:
     void mouseDown(wxMouseEvent& event);
     void mouseReleased(wxMouseEvent &event);
     void mouseCaptureLost(wxMouseCaptureLostEvent &event);
+    void hoverRow(int hover);
     void mouseMove(wxMouseEvent &event);
     void mouseWheelMoved(wxMouseEvent &event);
 

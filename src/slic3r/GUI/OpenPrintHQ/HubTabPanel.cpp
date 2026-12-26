@@ -13,6 +13,8 @@
 
 #include "HubClient.hpp"
 #include "HubDialogs.hpp"
+#include "HubPrinters.hpp"
+#include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/Utils.hpp"
 #include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
@@ -122,9 +124,30 @@ bool HubTabPanel::Show(bool show)
             m_loaded = false;
             m_tries  = 0;
         }
+        follow_printer();
         load();
     }
     return changed;
+}
+
+// The page somebody went to here stays while the printer in Prepare does. A printer that isn't one of the hub's changes nothing.
+void HubTabPanel::follow_printer()
+{
+    if (!HubClient::get().signed_in() || wxGetApp().preset_bundle == nullptr)
+        return;
+    const Preset&     preset = wxGetApp().preset_bundle->printers.get_selected_preset();
+    const std::string id     = HubPrinters::id_of_preset(preset);
+    // The same preset can turn out to be a hub printer later, when the hub's list has come: that is not another printer.
+    const bool another = id != m_printer && preset.name != m_printer_preset;
+    m_printer_preset   = preset.name;
+    if (!another || id.empty() || id.find_first_not_of("0123456789") != std::string::npos)
+        return;
+    m_printer = id;
+    if (m_path.empty()) {
+        m_path   = "/apps/farm/app/printers/" + id;
+        m_loaded = false;
+        m_tries  = 0;
+    }
 }
 
 void HubTabPanel::load()
