@@ -71,7 +71,8 @@ was resolved, or a change the nightly made needless. Then build and run the test
 In the running Linux app, with stand-in printers and a stand-in hub, before the installers are made:
 
 - connecting to a hub, the Hub tab, and that it opens on the printer picked in Prepare;
-- Send to hub: the loaded spool for each filament, and the check of the nozzles;
+- Send to hub, with a stand-in for each printer in use: the spool, toolhead and hotend for each filament, compared with OrcaSlicer's
+  own window; the print's settings, which stay for each printer model; the check of the nozzles; what reaches the hub;
 - the nozzles and the loaded filament read from the hub, on a printer with a nozzle rack too;
 - plate defaults, the makers' plates and their bed temperatures;
 - the filament list: brands in order, Generic first, ticking and unticking, Prusament on every printer;
