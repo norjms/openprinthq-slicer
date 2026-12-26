@@ -1,5 +1,6 @@
 #include "HubDialogs.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 #include <boost/filesystem.hpp>
@@ -17,12 +18,15 @@
 #include "libslic3r_version.h"
 #include "slic3r/GUI/AboutDialog.hpp"
 #include "slic3r/GUI/BuildCommit.hpp"
+#include "slic3r/GUI/DeviceCore/DevConfigUtil.h"
+#include "slic3r/GUI/DeviceManager.hpp"
 #include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/GUI/I18N.hpp"
 #include "slic3r/GUI/MainFrame.hpp"
 #include "slic3r/GUI/PartPlate.hpp"
 #include "slic3r/GUI/Plater.hpp"
+#include "slic3r/Utils/NetworkAgent.hpp"
 
 namespace Slic3r { namespace GUI {
 
@@ -73,6 +77,34 @@ std::string file_name(std::string name)
     while (!name.empty() && (name.back() == ' ' || name.back() == '.'))
         name.pop_back();
     return name.empty() ? std::string("Project") : name;
+}
+
+constexpr const char* PRINT_SETTINGS[] = {"timelapse", "bed_leveling", "flow_cali", "nozzle_offset_cali"};
+
+// What OrcaSlicer's own Send print job window asks for a kind of printer, and the choices it gives: the rules of
+// SelectMachineDialog::update_option_opts over the same list of printers. Nothing for a printer that list doesn't have.
+json print_settings(const std::string& type, const std::vector<std::string>& filament_ids)
+{
+    const json can = type.empty() ? json() : DevPrinterConfigUtil::get_value_from_config<json>(type, "print");
+    if (!can.is_object() || can.empty())
+        return json::object();
+    const auto yes   = [&can](const char* key) { const auto it = can.find(key); return it != can.end() && it->is_boolean() && it->get<bool>(); };
+    const json three = {"auto", "on", "off"}, two = {"on", "off"};
+    json       offers{{"timelapse", two}};
+    if (const auto level = can.find("support_bed_leveling"); level != can.end() && level->is_number_integer() && level->get<int>() > 0)
+        offers["bed_leveling"] = level->get<int>() == 2 ? three : two;
+    if (yes("support_flow_calibration") && !MachineObject::is_series_p(DevPrinterConfigUtil::get_printer_series_str(type))) {
+        // Auto needs every filament to allow it, which TPU and the like don't.
+        const auto   not_these = DevPrinterConfigUtil::get_unsupport_auto_cali_filaments(type);
+        auto* const  agent     = wxGetApp().getAgent();
+        const bool   all       = std::none_of(filament_ids.begin(), filament_ids.end(), [&](const std::string& id) {
+            return std::find(not_these.begin(), not_these.end(), agent ? agent->from_orca_filament_id(id) : id) != not_these.end();
+        });
+        offers["flow_cali"] = yes("support_auto_flow_calibration") && all ? three : two;
+    }
+    if (yes("support_nozzle_offset_calibration"))
+        offers["nozzle_offset_cali"] = three;
+    return offers;
 }
 
 } // namespace
@@ -288,10 +320,25 @@ json HubSendDialog::start()
             same.push_back(printer.value("name", ""));
     const json*       selected = HubPrinters::get().selected();
     const std::string project  = into_u8(plater.get_project_name());
+    // The settings are kept for each kind of printer, under the names OrcaSlicer keeps them.
+    const std::string type = bundle.printers.get_edited_preset().get_printer_type(&bundle);
+    m_kind                 = type.empty() ? model : type;
+    std::vector<std::string> ids;
+    if (const auto* all = config.option<ConfigOptionStrings>("filament_ids"); all != nullptr)
+        for (const json& plate : plates)
+            for (const json& used : plate.value("filaments", json::array()))
+                if (const int slot = used.value("slot", 0); slot > 0 && size_t(slot) <= all->size())
+                    ids.push_back(all->get_at(size_t(slot - 1)));
+    json saved = json::object();
+    for (const char* key : PRINT_SETTINGS)
+        if (const std::string value = wxGetApp().app_config->get(m_kind, key); !value.empty())
+            saved[key] = value;
+    if (!type.empty() && DevPrinterConfigUtil::get_value_from_config<std::string>(type, "printer_arch") == "i3")
+        saved["timelapse"] = "off"; // as OrcaSlicer starts it on these every time
     json              kind{{"model", model}, {"nozzle", size != nullptr && !size->values.empty() ? size->values.front() : 0.4}};
     return json{{"plates", plates}, {"asked", m_plate}, {"project_only", m_project_only}, {"project", project}, {"sliced_for", kind},
                 {"same", same}, {"selected", selected != nullptr ? selected->value("name", "") : std::string()},
-                {"file", HubFiles::note(plater.get_project_filename(".3mf"))}};
+                {"file", HubFiles::note(plater.get_project_filename(".3mf"))}, {"offers", print_settings(type, ids)}, {"saved", saved}};
 }
 
 void HubSendDialog::upload(const json& payload)
@@ -334,7 +381,13 @@ bool HubSendDialog::on_command(const std::string& command, const json& payload)
     if (command == "upload")
         // Making the file draws the plate's pictures, which must not run in the web view's callback.
         CallAfter([this, payload] { upload(payload); });
-    else if (command == "sent") {
+    else if (command == "remember") {
+        const std::string key = word(payload, "key"), value = word(payload, "value");
+        const auto        is  = [](const std::string& text, auto& list) { return std::find(std::begin(list), std::end(list), text) != std::end(list); };
+        constexpr const char* values[] = {"auto", "on", "off"};
+        if (!m_kind.empty() && is(key, PRINT_SETTINGS) && is(value, values))
+            wxGetApp().app_config->set(m_kind, key, value);
+    } else if (command == "sent") {
         m_sent = from_u8(word(payload, "text"));
         close(wxID_OK);
     } else

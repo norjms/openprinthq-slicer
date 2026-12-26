@@ -82,6 +82,7 @@ private:
 
     int                                  m_plate;
     bool                                 m_project_only;
+    std::string                          m_kind; // the printer model the settings are kept for
     wxString                             m_sent;
     std::map<int, boost::filesystem::path> m_files; // each plate's sliced file, made once
 };

@@ -1,0 +1,27 @@
+/* The filament tiles, their window and the settings, in the shapes of OrcaSlicer's Send print job window. */
+.head { display: flex; align-items: center; gap: 12px; } .head::after { content: ""; flex: 1; height: 1px; background: var(--line-2); order: 1; } .head > h2 { font-size: 15px; } .head > .refill, .head > .extra { order: 2; }
+.refill { color: var(--accent); font-size: 12.5px; font-weight: 600; cursor: help; } .refill::before { content: "\21BB"; margin-right: 5px; } .refill.off { color: var(--muted); }
+.fils-row { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px 16px; background: var(--field); border-radius: 14px; }
+button.fil { display: grid; grid-auto-rows: auto; align-content: start; width: 74px; padding: 0; gap: 0; border-radius: 9px; border: 1.5px solid var(--line-2); background: rgba(38, 52, 63, .85); overflow: hidden; line-height: 1.2; }
+button.fil:hover:not(:disabled) { background: rgba(52, 72, 88, .95); border-color: var(--accent); } button.fil.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+button.fil.open { border-color: var(--failure); } button.fil:disabled { opacity: 1; }
+.fil-type { padding: 5px 4px; font-size: 12px; font-weight: 700; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+.fil-row { display: grid; grid-template-columns: 22px 1fr 8px; align-items: center; gap: 4px; height: 36px; padding: 0 7px 0 6px; font-size: 13px; } .fil-row b { text-align: center; white-space: nowrap; }
+.fil-row b.long { font-size: 11px; } .fil-hot { border-top: 1.5px dashed var(--line-2); } .art { display: inline-grid; place-items: center; line-height: 0; }
+.pop { position: fixed; z-index: 20; max-width: calc(100vw - 20px); max-height: calc(100vh - 20px); overflow: auto; background: #22303b; border: 1.5px solid var(--accent); border-radius: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); }
+.pop-title { padding: 11px 16px; background: rgba(143, 211, 255, .1); font-weight: 600; position: sticky; top: 0; backdrop-filter: blur(14px); z-index: 1; }
+.pop-in { display: flex; gap: 30px; padding: 12px 16px 14px; align-items: flex-start; } .part { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 2px 0 8px; } .part::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+.units { display: flex; flex-wrap: wrap; gap: 6px; max-width: 520px; margin-bottom: 12px; } .pop-in:has(.hots) .units { max-width: 246px; }
+.unit { border: 1.5px solid #aaa; border-radius: 5px; background: #1b262f; overflow: hidden; display: flex; flex-direction: column; } .unit-slots { display: flex; gap: 6px; padding: 5px 10px 5px; flex: 1; justify-content: center; align-items: flex-end; }
+.unit-name { background: #aaa; color: #1d2a34; font-size: 11.5px; font-weight: 700; padding: 1px 10px 2px; white-space: nowrap; }
+button.slot { position: relative; display: grid; gap: 4px; width: 48px; padding: 0; border: 0; border-radius: 3px; background: none; justify-items: center; line-height: 1.25; } button.slot:hover:not(:disabled) { background: none; }
+.remain { width: 40px; height: 6px; padding: 1px; border-radius: 3px; background: #e4e4e4; display: block; } .remain i { display: block; height: 100%; border-radius: 2px; }
+.slot .body { width: 48px; height: 50px; display: grid; align-content: center; justify-items: center; gap: 2px; border: solid #e7ebee; border-width: 0 4px; font-size: 12px; overflow: hidden; } .slot .body b { font-size: 12px; } .slot .body span { font-size: 11px; font-weight: 500; max-width: 40px; overflow: hidden; text-overflow: ellipsis; }
+.slot.no { cursor: not-allowed; } .slot:not(.no):hover .body { outline: 2px solid var(--accent); } .slot[aria-pressed=true] .body { outline: 2px solid var(--accent); }
+.tick { position: absolute; right: 0; bottom: 34px; background: rgba(20, 30, 38, .75); border-radius: 0 0 0 9px; padding: 3px 3px 5px 6px; }
+.hots { display: grid; grid-template-columns: repeat(3, 84px); gap: 9px; margin-bottom: 12px; }
+button.hot { position: relative; display: grid; justify-items: center; gap: 1px; padding: 9px 4px 7px; min-height: 104px; align-content: start; border-radius: 9px; border: 1px solid var(--line-2); background: rgba(20, 30, 38, .35); font: 500 12px/1.3 Manrope, sans-serif; }
+.hot .art { margin-bottom: 4px; } .hot-id { position: absolute; left: 8px; top: 6px; color: var(--muted); font-weight: 700; } .hot.no { cursor: not-allowed; color: var(--muted); } .hot.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.pop-note { max-width: 500px; font-size: 12.5px; display: grid; gap: 3px; } .pop-in:has(.hots) .pop-note { max-width: 246px; }
+.sets { display: grid; gap: 4px; } .set { display: flex; align-items: center; gap: 10px; min-height: 34px; } .set .ask { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(143, 211, 255, .2); color: var(--accent); font-size: 12px; font-weight: 700; cursor: help; }
+.set .flush { padding-left: 28px; } .pick { display: inline-flex; background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 2px; } .pick button { border: 0; background: none; border-radius: 999px; padding: 7px 0; width: 66px; font-size: 13px; color: var(--text-2); } .pick button.on { background: var(--selected); color: #fff; }
