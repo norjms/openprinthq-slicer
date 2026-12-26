@@ -49,6 +49,10 @@ In the running Linux app, with stand-in printers and a stand-in hub, before a Ma
 - plate defaults, the makers' plates and their bed temperatures;
 - the filament list: brands in order, Generic first, ticking and unticking, Prusament on every printer;
 - the support interface question and what its Yes sets;
+- a filament profile of ours at every nozzle size of its printer: it is on the list, and it slices;
 - whatever step 1 turned up.
+
+Slice the same projects with the installed version and with the new build, one for each printer in use and one each for
+several colors and support, and compare the G-code. A difference needs a reason from step 1.
 
 Only then the installers. The nightly's commit goes into the notes of the build.
