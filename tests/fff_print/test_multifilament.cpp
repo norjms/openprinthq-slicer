@@ -2180,6 +2180,29 @@ TEST_CASE("Each filament cools with the fan speeds of its extruder variant", "[M
     }
 }
 
+// PLA and PETG can't share a nozzle. On a printer whose AMS feeds a hotend of its own from each slot, like the H3C and the
+// P3C, they never do.
+TEST_CASE("Filaments with hotends of their own may need different temperatures", "[MultiFilament]")
+{
+    const auto [lane_feeds, hotends, error] = GENERATE(table<std::string, int, bool>({ { "", 1, true }, { "", 7, true }, { "1:1,1:2,1:3", 3, false } }));
+    DYNAMIC_SECTION("lane_feeds '" << lane_feeds << "', " << hotends << " hotends") {
+        const DynamicPrintConfig config = multifilament_config(2, {
+            { "filament_type",                 "PETG;PLA" },
+            { "nozzle_temperature",            "270,220" },
+            { "nozzle_temperature_range_low",  "250,190" },
+            { "nozzle_temperature_range_high", "280,240" },
+            { "lane_feeds",                    lane_feeds },
+            { "extruder_max_nozzle_count",     hotends },
+        });
+        Print print;
+        Model model;
+        init_print({ cube(20), cube(20) }, print, model, config);
+        model.objects.back()->config.set("extruder", 2);
+        print.apply(model, config);
+        CHECK((print.validate().type == STRING_EXCEPT_FILAMENTS_DIFFERENT_TEMP) == error);
+    }
+}
+
 // An object moved onto a second filament makes the plate need a prime tower, and moving it back
 // makes the tower unnecessary again. One apply has to settle each move, so that applying the same
 // model once more leaves the print untouched.

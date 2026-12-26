@@ -2617,7 +2617,11 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
                  "enable_mixed_color_sublayer");
     }
 
-    if (nozzles < 2 && extruders.size() > 1) {
+    // On the H3C and P3C each AMS slot feeds a hotend of its own (lane_feeds names one per slot), so filaments that need
+    // different temperatures never share one.
+    const bool own_hotends = nozzles == 1 && m_config.lane_feeds.value.find(':') != std::string::npos &&
+                             int(extruders.size()) <= m_config.extruder_max_nozzle_count.get_at(0);
+    if (nozzles < 2 && extruders.size() > 1 && !own_hotends) {
         auto ret = check_multi_filament_valid(*this);
         if (!ret.string.empty())
         {
