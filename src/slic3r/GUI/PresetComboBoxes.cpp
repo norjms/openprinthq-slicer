@@ -22,6 +22,7 @@
 #include <unordered_set>
 #include "libslic3r/Utils.hpp"
 #include "slic3r/GUI/CalibrationWizardPage.hpp"
+#include <tuple>
 #include <vector>
 #include <string>
 #include <sstream>
@@ -1485,11 +1486,12 @@ void PlaterPresetComboBox::update()
         selected_in_ams = add_ams_filaments(into_u8(selected_alias), true);
     }
 
-    std::vector<wxString> filament_orders = {"Bambu PLA Basic", "Bambu PLA Matte", "Bambu PETG HF",    "Bambu ABS",      "Bambu PLA Silk", "Bambu PLA-CF",
-                                                "Bambu PLA Galaxy", "Bambu PLA Metal", "Bambu PLA Marble", "Bambu PETG-CF", "Bambu PETG Translucent", "Bambu ABS-GF"};
-    std::vector<std::string> first_vendors     = {"", "Bambu", "Generic"}; // Empty vendor for non-system presets
-    std::vector<std::string> first_types     = {"PLA", "PETG", "ABS", "TPU"};
-    auto  add_presets       = [this, &preset_descriptions, &filament_orders, &preset_filament_vendors, &first_vendors, &preset_filament_types, &preset_aliases, &preset_bundle_ids, &preset_bundle_names, &first_types, &selected_in_ams]
+    // OpenPrintHQ: the filament list is in alphabetical order, its vendors too, with Generic on top.
+    auto filament_place = [&preset_filament_vendors, &preset_aliases](const wxString& name) {
+        const std::string vendor = boost::to_lower_copy(preset_filament_vendors[name]);
+        return std::make_tuple(vendor == "generic" ? 0 : vendor.empty() ? 2 : 1, vendor, boost::to_lower_copy(preset_aliases[name]), into_u8(name));
+    };
+    auto  add_presets       = [this, &preset_descriptions, &filament_place, &preset_filament_vendors, &preset_filament_types, &preset_aliases, &preset_bundle_ids, &preset_bundle_names, &selected_in_ams]
             (std::map<wxString, wxBitmap *> const &presets, wxString const &selected, std::string const &group, wxString const &groupName) {
         if (!presets.empty()) {
             set_label_marker(Append(_L(group), wxNullBitmap, DD_ITEM_STYLE_SPLIT_ITEM));
@@ -1502,34 +1504,14 @@ void PlaterPresetComboBox::update()
                 //    else SetString(GetCount() - 1, "");
                 //}
                 if (m_type == Preset::TYPE_FILAMENT && (group == "System presets" || group == "Unsupported presets"))
-                    std::sort(list.begin(), list.end(), [&filament_orders, &preset_filament_vendors, &first_vendors, &preset_filament_types, &first_types](auto *l, auto *r) {
-                        { // Compare order
-                            auto iter1 = std::find(filament_orders.begin(), filament_orders.end(), l->first);
-                            auto iter2 = std::find(filament_orders.begin(), filament_orders.end(), r->first);
-                            if (iter1 != iter2)
-                                return iter1 < iter2;
-                        }
-                        { // Compare vendor
-                            auto iter1 = std::find(first_vendors.begin(), first_vendors.end(), preset_filament_vendors[l->first]);
-                            auto iter2 = std::find(first_vendors.begin(), first_vendors.end(), preset_filament_vendors[r->first]);
-                            if (iter1 != iter2)
-                                return iter1 < iter2;
-                        }
-                        { // Compare type
-                            auto iter1 = std::find(first_types.begin(), first_types.end(), preset_filament_types[l->first]);
-                            auto iter2 = std::find(first_types.begin(), first_types.end(), preset_filament_types[r->first]);
-                            if (iter1 != iter2)
-                                return iter1 < iter2;
-                        }
-                        return l->first < r->first;
-                    });
+                    std::sort(list.begin(), list.end(), [&filament_place](auto* l, auto* r) { return filament_place(l->first) < filament_place(r->first); });
                 // ORCA add sorting support for vendor / type for user presets. also non grouped items
                 if (groupName == "by_bundle" || groupName == "by_vendor" || groupName == "by_type" || groupName == ""){
                     auto by = groupName == "by_bundle" ? preset_bundle_names
                             : groupName == "by_vendor" ? preset_filament_vendors
                             : groupName == "by_type"   ? preset_filament_types
                             : preset_aliases;
-                    std::sort(list.begin(), list.end(), [&by](auto *l, auto *r) {
+                    std::sort(list.begin(), list.end(), [&by, &groupName](auto *l, auto *r) {
                         auto get_key = [&](auto* item) -> std::pair<bool, std::string> {
                             std::string str = by.count(item->first) ? by.at(item->first) : "";
                             std::transform(str.begin(), str.end(), str.begin(), [](unsigned char c) { return std::tolower(c);});
@@ -1537,7 +1519,10 @@ void PlaterPresetComboBox::update()
                         };
                         auto [l_valid, l_lower] = get_key(l);
                         auto [r_valid, r_lower] = get_key(r);
-                        return (l_valid != r_valid) ? l_valid > r_valid
+                        // OpenPrintHQ: the vendor Generic is on top.
+                        const bool l_generic = groupName == "by_vendor" && l_lower == "generic", r_generic = groupName == "by_vendor" && r_lower == "generic";
+                        return (l_generic != r_generic) ? l_generic
+                             : (l_valid != r_valid) ? l_valid > r_valid
                              : (l_lower != r_lower) ? l_lower < r_lower
                              : l->first < r->first;
                     });

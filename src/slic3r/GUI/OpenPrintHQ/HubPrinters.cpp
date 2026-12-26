@@ -214,6 +214,63 @@ void HubPrinters::refresh(std::function<void()> then)
     });
 }
 
+std::string HubPrinters::preset_of(const std::string& id, const std::string& name, const std::string& model) const
+{
+    const GUI_App& app = wxGetApp();
+    if (!app.app_config->has_section(SECTION))
+        return {};
+    for (const auto& [preset, printer] : app.app_config->get_section(SECTION)) {
+        const Preset* there = printer != id || preset == name ? nullptr : app.preset_bundle->printers.find_preset(preset, false);
+        if (there != nullptr && !there->is_system && there->config.opt_string("printer_model") == model)
+            return preset;
+    }
+    return {};
+}
+
+bool HubPrinters::rename_presets(const std::vector<std::pair<std::string, std::string>>& renamed, std::string& selected)
+{
+    GUI_App&          app      = wxGetApp();
+    PresetCollection& printers = app.preset_bundle->printers;
+    bool              done     = false;
+    for (const auto& [before, name] : renamed) {
+        const Preset* old = printers.find_preset(before, false);
+        if (old == nullptr)
+            continue;
+        const Preset copy = *old;
+        if (const Preset* there = printers.find_preset(name, false); there == nullptr) {
+            Preset moved = copy;
+            printers.save_current_preset(name, false, false, &moved);
+            if (printers.find_preset(name, false) == nullptr)
+                continue;
+        } else {
+            // Both are here, as after an app from before this one saw the new name. The old one goes unless it was changed.
+            t_config_option_keys differ = there->config.diff(copy.config);
+            differ.erase(std::remove(differ.begin(), differ.end(), "printer_settings_id"), differ.end());
+            if (!differ.empty())
+                continue;
+        }
+        std::map<std::string, std::string> ours = app.app_config->get_section(SECTION);
+        ours[name] = ours[before];
+        ours.erase(before);
+        app.app_config->set_section(SECTION, ours);
+        for (const char* key : {"filament", "filament_colors", "process", "curr_bed_type"}) // what was last used with it
+            if (app.app_config->has_printer_setting(before, key))
+                app.app_config->set_printer_setting(name, key, app.app_config->get_printer_setting(before, key));
+        app.app_config->clear_printer_settings(before);
+        // The old one can only be deleted while another is selected.
+        printers.select_preset_by_name(name, true);
+        app.delete_preset_from_cloud(copy);
+        printers.delete_preset(before);
+        if (selected == before)
+            selected = name;
+        BOOST_LOG_TRIVIAL(info) << "HubPrinters: the hub calls " << before << " " << name << " now";
+        done = true;
+    }
+    if (done)
+        printers.select_preset_by_name(selected, true);
+    return done;
+}
+
 void HubPrinters::make_presets()
 {
     GUI_App& app = wxGetApp();
@@ -221,7 +278,8 @@ void HubPrinters::make_presets()
         return;
     PresetCollection& printers = app.preset_bundle->printers;
 
-    std::vector<std::pair<std::string, const json*>> wanted; // preset name, printer
+    std::vector<std::pair<std::string, const json*>> wanted;  // preset name, printer
+    std::vector<std::pair<std::string, std::string>> renamed; // the preset's name so far, the hub's name for that printer now
     Ops::InstallPrintersArgs                         install;
     install.changes = Ops::PresetChanges::Discard;
     for (const json& printer : m_list) {
@@ -229,6 +287,13 @@ void HubPrinters::make_presets()
         if (model.empty() || name.empty() || id.empty())
             continue;
         const Preset* there = printers.find_preset(name, false);
+        // The hub calls this printer something else now: its preset goes on under the new name. The model has to agree,
+        // since another hub counts its printers from one too.
+        const std::string before = preset_of(id, name, model);
+        if (!before.empty() && (there == nullptr || (!there->is_system && is_hub_preset(name)))) {
+            renamed.emplace_back(before, name);
+            continue;
+        }
         if (there != nullptr) {
             // One the person made themselves under this name stays theirs.
             if (!there->is_system && is_hub_preset(name) && app.app_config->get(SECTION, name) != id)
@@ -247,12 +312,22 @@ void HubPrinters::make_presets()
         }
     }
     // Reloading the presets would drop changes the person has not saved: the next refresh after that makes them.
-    if (wanted.empty() || app.has_current_preset_changes() || app.plater()->is_background_process_slicing())
+    if ((wanted.empty() && renamed.empty()) || app.has_current_preset_changes() || app.plater()->is_background_process_slicing())
         return;
 
     m_making                   = true;
-    const std::string selected = printers.get_selected_preset_name();
+    std::string       selected = printers.get_selected_preset_name();
     const bool        first    = !in_charge();
+    if (rename_presets(renamed, selected) && wanted.empty()) {
+        app.app_config->save();
+        if (const auto done = Ops::select_preset({Ops::PresetKind::Printer, selected, Ops::PresetChanges::Discard}); !done)
+            BOOST_LOG_TRIVIAL(warning) << "HubPrinters: " << done.refusal().english();
+        app.plater()->sidebar().update_all_preset_comboboxes();
+    }
+    if (wanted.empty()) {
+        m_making = false;
+        return;
+    }
     if (const auto installed = Ops::install_printers(install); !installed) {
         BOOST_LOG_TRIVIAL(warning) << "HubPrinters: " << installed.refusal().english();
         m_making = false;
