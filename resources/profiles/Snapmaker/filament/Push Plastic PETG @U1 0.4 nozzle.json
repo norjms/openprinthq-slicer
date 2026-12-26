@@ -6,6 +6,14 @@
 	"setting_id": "D0qvyOebr8J67lFJ",
 	"filament_id": "OFAC57mK",
 	"instantiation": "true",
+	"fan_max_speed": [
+		"10",
+		"40"
+	],
+	"fan_min_speed": [
+		"0",
+		"0"
+	],
 	"filament_vendor": [
 		"Push Plastic"
 	],
@@ -17,11 +25,11 @@
 		"12"
 	],
 	"nozzle_temperature": [
-		"270",
+		"260",
 		"278"
 	],
 	"nozzle_temperature_initial_layer": [
-		"270",
+		"260",
 		"275"
 	],
 	"nozzle_temperature_range_high": [

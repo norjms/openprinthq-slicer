@@ -3,14 +3,14 @@
 
     release.py KEY.pem NOTES.md FOLDER --mac-build 202612251200
 
-FOLDER holds the release's downloads (.dmg, .exe) and nothing else. Next to each this writes NAME.sig, the Ed25519
+FOLDER holds the release's downloads (.dmg, .exe, .AppImage) and nothing else. Next to each this writes NAME.sig, the Ed25519
 signature over the file's exact bytes, and for the folder:
 
     appcast.xml   what the Mac app (Sparkle) reads, from https://github.com/REPO/releases/latest/download/appcast.xml
     SHA256SUMS
 
-Attach everything to the GitHub release vVERSION; NOTES.md is its text. The Windows app reads GitHub's own list of
-releases and takes the installer and its .sig from there. The key's public half is ORCA_SPARKLE_PUBLIC_KEY in version.inc,
+Attach everything to the GitHub release vVERSION; NOTES.md is its text. The Windows and Linux apps read GitHub's own list
+of releases. Windows takes the installer and its .sig from there; Linux opens the download, as an AppImage is one file. The key's public half is ORCA_SPARKLE_PUBLIC_KEY in version.inc,
 and a key that does not match it is refused. --mac-build is the CFBundleVersion of the Mac app: a later build needs a
 higher one, or Sparkle does not offer it.
 """
@@ -70,7 +70,7 @@ def main():
     public = base64.b64encode(openssl("pkey", "-in", str(a.key), "-pubout", "-outform", "DER")[-32:]).decode()
     if public != setting("ORCA_SPARKLE_PUBLIC_KEY"):
         sys.exit("this key is not the one in version.inc")
-    files = sorted(p for p in a.folder.iterdir() if p.suffix in (".dmg", ".exe"))
+    files = sorted(p for p in a.folder.iterdir() if p.suffix in (".dmg", ".exe", ".AppImage"))
     wrong = [p.name for p in files if f"_V{version}" not in p.name]
     if not files or wrong:
         sys.exit(f"every download needs _V{version} in its name: {wrong or 'none here'}")

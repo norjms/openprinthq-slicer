@@ -6,6 +6,16 @@
 	"setting_id": "PPS01_H2D",
 	"filament_id": "OFAC57mK",
 	"instantiation": "true",
+	"fan_max_speed": [
+		"10",
+		"90",
+		"90"
+	],
+	"fan_min_speed": [
+		"0",
+		"40",
+		"40"
+	],
 	"filament_vendor": [
 		"Push Plastic"
 	],
@@ -18,12 +28,12 @@
 		"12"
 	],
 	"nozzle_temperature": [
-		"270",
+		"260",
 		"255",
 		"255"
 	],
 	"nozzle_temperature_initial_layer": [
-		"270",
+		"260",
 		"255",
 		"255"
 	],

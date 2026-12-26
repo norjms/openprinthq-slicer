@@ -92,9 +92,12 @@ namespace MacUpdater {
 void start()
 {
     SPUStandardUpdaterController* updater_controller = controller();
-    // Sparkle's own schedule is once a day, counted from the last check: a first start would wait that long.
-    if (updater_controller != nil && updater_controller.updater.lastUpdateCheckDate == nil)
+    // OpenPrintHQ: at every start, as on Windows and Linux. Sparkle's own schedule is once a day, counted from the last
+    // check, and goes on while the app stays open.
+    if (updater_controller != nil) {
+        BOOST_LOG_TRIVIAL(info) << "Checking for an update at the start";
         [updater_controller.updater checkForUpdatesInBackground];
+    }
 }
 
 void check_now()

@@ -9,6 +9,7 @@
 #include "HubFiles.hpp"
 #include "HubPrinters.hpp"
 #include "HubTabPanel.hpp"
+#include "LinuxMenu.hpp"
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/OpenPrintHQ/HubCode.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -108,6 +109,7 @@ void start()
         was = now;
     });
     HubClient::get().refresh();
+    LinuxMenu::keep();
     // Installed again with a code, on a computer where the app has run before.
     if (wxGetApp().app_config->get("firstguide", "finish") == "true")
         if (const std::string text = installer_text(true); !text.empty())

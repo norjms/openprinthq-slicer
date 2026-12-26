@@ -620,6 +620,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/OpenPrintHQ/HubClient.hpp
     GUI/OpenPrintHQ/HubDialogs.cpp
     GUI/OpenPrintHQ/HubDialogs.hpp
+    GUI/OpenPrintHQ/LinuxMenu.cpp
+    GUI/OpenPrintHQ/LinuxMenu.hpp
     GUI/OpenPrintHQ/MyPlates.cpp
     GUI/OpenPrintHQ/MyPlates.hpp
     GUI/OpenPrintHQ/MyPlatesDialog.hpp
