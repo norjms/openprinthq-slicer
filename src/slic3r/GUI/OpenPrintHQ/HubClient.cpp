@@ -184,6 +184,7 @@ json HubClient::state() const
     }
     if (m_desktop.is_object())
         out["name"] = m_desktop.value("name", "");
+    out["spools"] = m_desktop.is_object() && m_desktop.value("spools", false);
     return out;
 }
 

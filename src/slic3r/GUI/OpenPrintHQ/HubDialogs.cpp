@@ -264,6 +264,10 @@ json HubSendDialog::start()
                 filaments.push_back({{"slot", used.id + 1}, {"grams", std::round(used.used_g * 10.) / 10.},
                                      {"type", types != nullptr && slot < types->size() ? types->get_at(slot) : std::string()},
                                      {"color", colors != nullptr && slot < colors->size() ? colors->get_at(slot) : std::string()}});
+                // Which nozzle prints it, as the printer counts them (0 right, 1 left); only a printer with two has a choice.
+                if (size != nullptr && size->values.size() > 1)
+                    if (const int nozzle = plate->get_physical_extruder_by_filament_id(config, used.id + 1); nozzle >= 0)
+                        filaments.back()["nozzle"] = nozzle;
             }
             item["grams"]     = std::round(grams * 10.) / 10.;
             item["filaments"] = std::move(filaments);
