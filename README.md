@@ -38,7 +38,8 @@ Neither download carries Apple's or Microsoft's approval yet, so the first start
   each comes from; `src/libslic3r/BuildPlates.*` puts them in the sliced file.
 - `scripts/openprinthq/`: the colors, for use again after taking in a new OrcaSlicer, and `release.py`, which signs a release.
 
-Build it as OrcaSlicer is built (`README-OrcaSlicer.md`).
+Build it as OrcaSlicer is built (`README-OrcaSlicer.md`). Each build starts from OrcaSlicer's current nightly:
+`docs/openprinthq/BUILD.md`.
 
 ## License
 
