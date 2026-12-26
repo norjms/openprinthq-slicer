@@ -9,6 +9,8 @@ What differs from OrcaSlicer:
 - The printer list is your hub's printers, by the names you gave them. The filament list fills from what they have loaded.
 - Picking a printer sets the plate up for the nozzles it has, a nozzle rack's too. **Send to hub** checks their sizes and flow
   types before anything is sent.
+- **Send to hub** maps filaments to spools and asks for the print's settings the way OrcaSlicer's own window does, from what the
+  hub's printers report: AMS units, external spools, a hotend rack, or the toolheads of a printer like the Snapmaker U1.
 - Filaments added on the hub's Filament page are system filaments here, for every printer the hub has.
 - **Send to hub** takes the place of Print. Nothing in the app talks to a printer.
 - The Hub tab takes the place of the Device tab, and there are no other clouds to sign in to.
