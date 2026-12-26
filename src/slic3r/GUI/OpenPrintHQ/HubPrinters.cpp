@@ -243,7 +243,8 @@ bool HubPrinters::rename_presets(const std::vector<std::pair<std::string, std::s
             if (printers.find_preset(name, false) == nullptr)
                 continue;
         } else {
-            // Both are here, as after an app from before this one saw the new name. The old one goes unless it was changed.
+            // Both are here, as after an app from before this one saw the new name, which may not have kept that it made the
+            // new one. The old one goes unless they differ: then either was changed, or the new name is the person's own.
             t_config_option_keys differ = there->config.diff(copy.config);
             differ.erase(std::remove(differ.begin(), differ.end(), "printer_settings_id"), differ.end());
             if (!differ.empty())
@@ -290,7 +291,7 @@ void HubPrinters::make_presets()
         // The hub calls this printer something else now: its preset goes on under the new name. The model has to agree,
         // since another hub counts its printers from one too.
         const std::string before = preset_of(id, name, model);
-        if (!before.empty() && (there == nullptr || (!there->is_system && is_hub_preset(name)))) {
+        if (!before.empty() && (there == nullptr || !there->is_system)) {
             renamed.emplace_back(before, name);
             continue;
         }
