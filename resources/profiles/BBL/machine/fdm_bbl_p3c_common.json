@@ -186,6 +186,7 @@
 	"extruder_variant_list": [
 		"Direct Drive Standard,Direct Drive High Flow"
 	],
+	"sync_auxiliary_fan_to_second_fan": "1",
 	"machine_max_acceleration_travel": [
 		"9000",
 		"9000",
