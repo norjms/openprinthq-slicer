@@ -69,6 +69,7 @@
 #include "Flow.hpp"
 #include "Geometry/ConvexHull.hpp"
 #include "I18N.hpp"
+#include "BuildPlates.hpp"
 #include "LifecycleEvents.hpp"
 #include "MachineTopology.hpp"
 #include "ParallelForFirstError.hpp"
@@ -386,6 +387,7 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
         // BBS
         "wipe_distance",
         "curr_bed_type",
+        "build_plate",
         "nozzle_volume",
         "nozzle_hrc",
         "required_nozzle_HRC",
@@ -3185,6 +3187,8 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
 	                    break;
 	                }
 	            }
+	            if (const BuildPlates::Plate* plate = BuildPlates::of(m_full_print_config))
+	                bed_type_name = plate->label();
 
 	            StringObjectException except;
 	            except.string = Slic3r::format(L("Plate %d: %s does not support filament %s"), this->get_plate_index() + 1, L(bed_type_name), extruder_id + 1);
@@ -3200,6 +3204,14 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
 	        }
 	    }
     }
+
+    // OpenPrintHQ: what another maker's build plate can't take, and what it needs.
+    if (warnings)
+        for (const std::string& text : BuildPlates::warnings(m_full_print_config, extruders)) {
+            StringObjectException warning;
+            warning.string = Slic3r::format(L("Plate %d: %s"), this->get_plate_index() + 1, text);
+            add_warning(std::move(warning));
+        }
 
     // check if print speed/accel/jerk is higher than the maximum speed of the printer
     if (warnings) {

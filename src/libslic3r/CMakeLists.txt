@@ -452,6 +452,8 @@ set(lisbslic3r_sources
     PublishSettings.cpp
     PublishSettings.hpp
     PrintApply.cpp
+    BuildPlates.cpp
+    BuildPlates.hpp
     PrintBase.cpp
     PrintBase.hpp
     MaterialType.cpp

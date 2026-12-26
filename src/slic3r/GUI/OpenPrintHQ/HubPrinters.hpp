@@ -14,6 +14,8 @@ namespace Slic3r {
 // The filament sync reads the hub and not the printer.
 constexpr bool HUB_SYNCS_FILAMENT = true;
 
+class Preset;
+
 namespace GUI {
 
 // The hub's printers as the slicer uses them: a printer preset for each, named as the hub names the printer, and the
@@ -42,6 +44,9 @@ public:
     // Whether the printer selector lists the hub's printers and nothing else.
     bool in_charge() const;
     bool is_hub_preset(const std::string& preset) const;
+    // The hub printer a preset is for, also one of the slicer's own presets for its model, from what the app remembers and
+    // not from the hub; empty where that doesn't tell.
+    static std::string id_of_preset(const Preset& preset);
     // The hub printer the selected printer preset stands for, or null.
     const nlohmann::json* selected() const;
 

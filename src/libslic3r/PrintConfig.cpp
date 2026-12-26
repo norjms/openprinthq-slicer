@@ -1989,6 +1989,13 @@ void PrintConfigDef::init_fff_params()
     def->enum_labels.emplace_back(L("Cool Plate (SuperTack)"));
     def->set_default_value(new ConfigOptionEnum<BedType>(btPC));
 
+    // OpenPrintHQ: a plate by another maker, by its id in resources/openprinthq/build_plates.json; curr_bed_type is what it prints as.
+    def = this->add("build_plate", coString);
+    def->label = L("Build plate");
+    def->tooltip = L("A build plate by another maker, whose own bed temperatures are used. Empty for the printer's own plate types.");
+    def->mode = comSimple;
+    def->set_default_value(new ConfigOptionString());
+
     // Orca: allow profile maker to set default bed type in machine profile
     // This option won't be shown in the UI
     def = this->add("default_bed_type", coString);
