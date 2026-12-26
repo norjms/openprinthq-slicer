@@ -619,6 +619,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/OpenPrintHQ/MyPlates.cpp
     GUI/OpenPrintHQ/MyPlates.hpp
     GUI/OpenPrintHQ/MyPlatesDialog.hpp
+    GUI/OpenPrintHQ/SupportInterface.cpp
+    GUI/OpenPrintHQ/SupportInterface.hpp
     GUI/OpenPrintHQ/HubFilaments.cpp
     GUI/OpenPrintHQ/HubFilaments.hpp
     GUI/OpenPrintHQ/HubFiles.cpp

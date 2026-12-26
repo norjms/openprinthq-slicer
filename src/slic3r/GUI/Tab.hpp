@@ -65,6 +65,7 @@ class MultiSwitchButton;
 namespace Slic3r {
 
 class ModelConfig;
+class ModelVolume;
 class ObjectBase;
 
 namespace GUI {
@@ -620,6 +621,8 @@ public:
     TabPresetComboBox *  get_combo_box() { return m_presets_choice; }
 
 	virtual void    on_value_change(const std::string& opt_key, const boost::any& value);
+	// OpenPrintHQ: the parts these settings are for: the selected ones on an object's tab, all of them otherwise.
+	virtual std::vector<const ModelVolume*> edited_volumes() const;
 
     void            update_wiping_button_visibility();
 	virtual void	activate_option(const std::string& opt_key, const wxString& category);
@@ -763,6 +766,7 @@ protected:
 	virtual void    activate_selected_page(std::function<void()> throw_if_canceled) override;
 
 	virtual void    on_value_change(const std::string& opt_key, const boost::any& value) override;
+	std::vector<const ModelVolume*> edited_volumes() const override;
 
 	virtual void    notify_changed(ObjectBase * object) = 0;
 

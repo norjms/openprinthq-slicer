@@ -1,0 +1,84 @@
+{
+	"type": "filament",
+	"name": "Prusament PC Space Grade @System",
+	"inherits": "fdm_filament_pc",
+	"from": "system",
+	"setting_id": "5Po0ONJ3JCSA0Xqa",
+	"filament_id": "OFPQKmUH",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Prusa Polymers"
+	],
+	"filament_type": [
+		"PC"
+	],
+	"nozzle_temperature": [
+		"290"
+	],
+	"nozzle_temperature_initial_layer": [
+		"290"
+	],
+	"nozzle_temperature_range_low": [
+		"280"
+	],
+	"nozzle_temperature_range_high": [
+		"300"
+	],
+	"hot_plate_temp": [
+		"120"
+	],
+	"hot_plate_temp_initial_layer": [
+		"120"
+	],
+	"textured_plate_temp": [
+		"120"
+	],
+	"textured_plate_temp_initial_layer": [
+		"120"
+	],
+	"filament_density": [
+		"1.21"
+	],
+	"filament_cost": [
+		"293"
+	],
+	"filament_flow_ratio": [
+		"1.02"
+	],
+	"filament_max_volumetric_speed": [
+		"9"
+	],
+	"fan_min_speed": [
+		"15"
+	],
+	"fan_max_speed": [
+		"20"
+	],
+	"overhang_fan_speed": [
+		"25"
+	],
+	"close_fan_the_first_x_layers": [
+		"4"
+	],
+	"reduce_fan_stop_start_freq": [
+		"0"
+	],
+	"slow_down_for_layer_cooling": [
+		"1"
+	],
+	"slow_down_layer_time": [
+		"20"
+	],
+	"fan_cooling_layer_time": [
+		"15"
+	],
+	"slow_down_min_speed": [
+		"15"
+	],
+	"temperature_vitrification": [
+		"140"
+	],
+	"required_nozzle_HRC": [
+		"40"
+	]
+}

@@ -1,6 +1,6 @@
 {
 	"name": "OrcaFilamentLibrary",
-	"version": "02.04.00.36",
+	"version": "02.04.00.37",
 	"force_update": "0",
 	"description": "Orca Filament Library",
 	"filament_list": [
@@ -245,6 +245,10 @@
 			"sub_path": "filament/Polymaker/PolyLite ASA @base.json"
 		},
 		{
+			"name": "Prusament ASA @System",
+			"sub_path": "filament/Prusament/Prusament ASA @System.json"
+		},
+		{
 			"name": "Generic BVOH @System",
 			"sub_path": "filament/Generic BVOH @System.json"
 		},
@@ -381,6 +385,14 @@
 			"sub_path": "filament/INSLOGIC/INSLOGIC PA6-CF @base.json"
 		},
 		{
+			"name": "Prusament PA11 @System",
+			"sub_path": "filament/Prusament/Prusament PA11 @System.json"
+		},
+		{
+			"name": "Prusament PA11 Carbon Fiber @System",
+			"sub_path": "filament/Prusament/Prusament PA11 Carbon Fiber @System.json"
+		},
+		{
 			"name": "Bambu PC @base",
 			"sub_path": "filament/Bambu/Bambu PC @base.json"
 		},
@@ -399,6 +411,18 @@
 		{
 			"name": "Generic PC @System",
 			"sub_path": "filament/Generic PC @System.json"
+		},
+		{
+			"name": "Prusament PC Blend @System",
+			"sub_path": "filament/Prusament/Prusament PC Blend @System.json"
+		},
+		{
+			"name": "Prusament PC Blend Carbon Fiber @System",
+			"sub_path": "filament/Prusament/Prusament PC Blend Carbon Fiber @System.json"
+		},
+		{
+			"name": "Prusament PC Space Grade @System",
+			"sub_path": "filament/Prusament/Prusament PC Space Grade @System.json"
 		},
 		{
 			"name": "3D-Fuel Pro PCTG @base",
@@ -679,6 +703,30 @@
 		{
 			"name": "PrintaLot PETG-CF @base",
 			"sub_path": "filament/Printalot/PrintaLot PETG-CF @base.json"
+		},
+		{
+			"name": "Prusament PETG @System",
+			"sub_path": "filament/Prusament/Prusament PETG @System.json"
+		},
+		{
+			"name": "Prusament PETG Carbon Fiber @System",
+			"sub_path": "filament/Prusament/Prusament PETG Carbon Fiber @System.json"
+		},
+		{
+			"name": "Prusament PETG ESD @System",
+			"sub_path": "filament/Prusament/Prusament PETG ESD @System.json"
+		},
+		{
+			"name": "Prusament PETG Magnetite @System",
+			"sub_path": "filament/Prusament/Prusament PETG Magnetite @System.json"
+		},
+		{
+			"name": "Prusament PETG Ultraglow @System",
+			"sub_path": "filament/Prusament/Prusament PETG Ultraglow @System.json"
+		},
+		{
+			"name": "Prusament PETG V0 @System",
+			"sub_path": "filament/Prusament/Prusament PETG V0 @System.json"
 		},
 		{
 			"name": "Recycling Fabrik rPETG @base",
@@ -1261,6 +1309,34 @@
 			"sub_path": "filament/Printalot/PrintaLot PLA Flex @base.json"
 		},
 		{
+			"name": "Prusament PLA @System",
+			"sub_path": "filament/Prusament/Prusament PLA @System.json"
+		},
+		{
+			"name": "Prusament PLA Blend @System",
+			"sub_path": "filament/Prusament/Prusament PLA Blend @System.json"
+		},
+		{
+			"name": "Prusament PLA High Speed @System",
+			"sub_path": "filament/Prusament/Prusament PLA High Speed @System.json"
+		},
+		{
+			"name": "Prusament PLA Lightweight @System",
+			"sub_path": "filament/Prusament/Prusament PLA Lightweight @System.json"
+		},
+		{
+			"name": "Prusament PVB @System",
+			"sub_path": "filament/Prusament/Prusament PVB @System.json"
+		},
+		{
+			"name": "Prusament Woodfill @System",
+			"sub_path": "filament/Prusament/Prusament Woodfill @System.json"
+		},
+		{
+			"name": "Prusament rPLA @System",
+			"sub_path": "filament/Prusament/Prusament rPLA @System.json"
+		},
+		{
 			"name": "Recycling Fabrik rPLA @base",
 			"sub_path": "filament/Recycling Fabrik/Recycling Fabrik rPLA @base.json"
 		},
@@ -1367,6 +1443,14 @@
 		{
 			"name": "PrintaLot PP @base",
 			"sub_path": "filament/Printalot/PrintaLot PP @base.json"
+		},
+		{
+			"name": "Prusament PP Carbon Fiber @System",
+			"sub_path": "filament/Prusament/Prusament PP Carbon Fiber @System.json"
+		},
+		{
+			"name": "Prusament PP Glass Fiber @System",
+			"sub_path": "filament/Prusament/Prusament PP Glass Fiber @System.json"
 		},
 		{
 			"name": "Bambu PPA-CF @base",
@@ -1503,6 +1587,10 @@
 		{
 			"name": "PrintaLot Sensaflex @base",
 			"sub_path": "filament/Printalot/PrintaLot Sensaflex @base.json"
+		},
+		{
+			"name": "Prusament TPU 95A @System",
+			"sub_path": "filament/Prusament/Prusament TPU 95A @System.json"
 		},
 		{
 			"name": "School House Spools TPU 95A @base",

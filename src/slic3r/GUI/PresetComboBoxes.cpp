@@ -55,6 +55,7 @@
 #endif
 
 #include "libslic3r/PrintConfig.hpp"
+#include "libslic3r/OpenPrintHQ/FilamentBrands.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/Color.hpp"
 
@@ -1391,7 +1392,7 @@ void PlaterPresetComboBox::update()
                     continue;
                 else if (preset.is_compatible && preset_filament_vendors.count(name) > 0)
                     uncompatible_presets.erase(name);
-                preset_filament_vendors[name] = preset.config.option<ConfigOptionStrings>("filament_vendor")->values.at(0);
+                preset_filament_vendors[name] = OpenPrintHQ::filament_brand(preset.config.option<ConfigOptionStrings>("filament_vendor")->values.at(0));
                 if (preset_filament_vendors[name] == "Bambu Lab")
                     preset_filament_vendors[name] = "Bambu";
                 preset_filament_types[name] = preset.config.option<ConfigOptionStrings>("filament_type")->values.at(0);

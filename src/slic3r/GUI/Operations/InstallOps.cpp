@@ -14,6 +14,7 @@
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Config.hpp"
 #include "libslic3r/Preset.hpp"
+#include "libslic3r/OpenPrintHQ/FilamentBrands.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/PresetCacheFormat.hpp"
 #include "libslic3r/PrintConfig.hpp"
@@ -400,7 +401,7 @@ json profile_data_from(const PresetBundle& bundle)
         json ff;
         ff["name"]               = p.name;
         ff["sub_path"]           = p.file;
-        ff["vendor"]             = vendor;
+        ff["vendor"]             = OpenPrintHQ::filament_brand(vendor);
         ff["type"]               = type;
         ff["models"]             = model_list;
         ff["selected"]           = 0;
@@ -834,7 +835,7 @@ std::vector<FilamentRow> loaded_filaments()
     for (const Preset& preset : bundle.filaments) {
         if (!preset.is_system || preset.vendor == nullptr || preset.vendor->id == PRESET_TEMPLATE_DIR)
             continue;
-        FilamentRow row{preset.name, preset.alias.empty() ? preset.name : preset.alias, first(preset, "filament_vendor"),
+        FilamentRow row{preset.name, preset.alias.empty() ? preset.name : preset.alias, OpenPrintHQ::filament_brand(first(preset, "filament_vendor")),
                         first(preset, "filament_type")};
         const auto* printers = preset.config.option<ConfigOptionStrings>("compatible_printers");
         row.fits = printers == nullptr || printers->values.empty() ||

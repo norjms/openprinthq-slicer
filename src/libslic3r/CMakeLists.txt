@@ -600,6 +600,7 @@ set(lisbslic3r_sources
     TriangulateWall.hpp
     UpdateChannel.cpp
     UpdateChannel.hpp
+    OpenPrintHQ/FilamentBrands.hpp
     OpenPrintHQ/HubCode.cpp
     OpenPrintHQ/HubCode.hpp
     OpenPrintHQ/HubVendor.cpp

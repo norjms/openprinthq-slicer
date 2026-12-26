@@ -1,0 +1,84 @@
+{
+	"type": "filament",
+	"name": "Prusament PLA High Speed @System",
+	"inherits": "fdm_filament_pla",
+	"from": "system",
+	"setting_id": "HBaLpUd924iImPh9",
+	"filament_id": "OF7PiN4v",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Prusa Polymers"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"nozzle_temperature": [
+		"220"
+	],
+	"nozzle_temperature_initial_layer": [
+		"215"
+	],
+	"nozzle_temperature_range_low": [
+		"190"
+	],
+	"nozzle_temperature_range_high": [
+		"230"
+	],
+	"hot_plate_temp": [
+		"60"
+	],
+	"hot_plate_temp_initial_layer": [
+		"60"
+	],
+	"textured_plate_temp": [
+		"60"
+	],
+	"textured_plate_temp_initial_layer": [
+		"60"
+	],
+	"filament_density": [
+		"1.24"
+	],
+	"filament_cost": [
+		"27.99"
+	],
+	"filament_flow_ratio": [
+		"1"
+	],
+	"filament_max_volumetric_speed": [
+		"17"
+	],
+	"fan_min_speed": [
+		"85"
+	],
+	"fan_max_speed": [
+		"100"
+	],
+	"overhang_fan_speed": [
+		"100"
+	],
+	"close_fan_the_first_x_layers": [
+		"1"
+	],
+	"full_fan_speed_layer": [
+		"3"
+	],
+	"reduce_fan_stop_start_freq": [
+		"1"
+	],
+	"slow_down_for_layer_cooling": [
+		"1"
+	],
+	"slow_down_layer_time": [
+		"4"
+	],
+	"fan_cooling_layer_time": [
+		"40"
+	],
+	"slow_down_min_speed": [
+		"40"
+	],
+	"temperature_vitrification": [
+		"60"
+	]
+}
