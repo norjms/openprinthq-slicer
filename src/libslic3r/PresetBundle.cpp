@@ -4090,6 +4090,22 @@ void PresetBundle::load_installed_filaments(AppConfig &config)
         }
     //}
 
+    // OpenPrintHQ: Prusament was there for Prusa's printers only. Who has it on the list gets it for the other printers too, once.
+    if (config.get("openprinthq_filaments", "prusament").empty() && config.has_section(AppConfig::SECTION_FILAMENTS)) {
+        const auto has_it = [](const auto& filament) { return boost::starts_with(filament.first, "Prusament "); };
+        const std::map<std::string, std::string> installed = config.get_section(AppConfig::SECTION_FILAMENTS);
+        if (std::any_of(installed.begin(), installed.end(), has_it)) {
+            bool found = false;
+            for (const Preset& filament : filaments)
+                if (filament.is_system && boost::starts_with(filament.name, "Prusament ") && boost::ends_with(filament.name, "@System")) {
+                    config.set(AppConfig::SECTION_FILAMENTS, filament.name, "true");
+                    found = true;
+                }
+            if (found)
+                config.set("openprinthq_filaments", "prusament", "1");
+        }
+    }
+
     for (auto &preset : filaments)
         preset.set_visible_from_appconfig(config);
     BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(": exit.");

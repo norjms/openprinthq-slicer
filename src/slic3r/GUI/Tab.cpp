@@ -97,6 +97,7 @@
 #include "slic3r/plugin/PluginConfig.hpp"
 #include "slic3r/plugin/PluginManager.hpp"
 #include "slic3r/plugin/host/PluginPrinterAssets.hpp"
+#include "OpenPrintHQ/SupportInterface.hpp"
 #include "Plater.hpp"
 #include "PartPlate.hpp"
 #include "ParamsDialog.hpp"
@@ -2847,41 +2848,21 @@ void Tab::on_value_change(const std::string& opt_key, const boost::any& value)
     }
 
     // BBS popup a message to ask the user to set optimum parameters for support interface if support materials are used
+    // OpenPrintHQ: which settings those are is in OpenPrintHQ/SupportInterface. It asks only while one of them is different.
     if (opt_key == "support_interface_filament") {
-        int filament_id           = m_config->opt_int("support_filament") - 1;
-        int interface_filament_id = m_config->opt_int("support_interface_filament") - 1; // the displayed id is based from 1, while internal id is based from 0
-        if ((is_support_filament(interface_filament_id, false) &&
-             !(m_config->opt_float("support_top_z_distance") == 0 && m_config->opt_float("support_interface_spacing") == 0 &&
-               m_config->opt_enum<SupportMaterialInterfacePattern>("support_interface_pattern") == SupportMaterialInterfacePattern::smipRectilinearInterlaced)) ||
-            (is_soluble_filament(interface_filament_id) && !is_soluble_filament(filament_id))) {
-            wxString msg_text;
-            if (!is_soluble_filament(interface_filament_id)) {
-                msg_text = _L("When using support material for the support interface, we recommend the following settings:\n"
-                              "0 top Z distance, 0 interface spacing, interlaced rectilinear pattern and disable independent support layer height.");
-                msg_text += "\n\n" + _L("Change these settings automatically\?\nYes - Change these settings automatically.\nNo  - Do not change these settings for me.");
-            } else {
-                msg_text = _L("When using soluble material for the support interface, we recommend the following settings:\n"
-                              "0 top Z distance, 0 interface spacing, interlaced rectilinear pattern, disable independent support layer height "
-                              "and use soluble materials for both support interface and support base.");
-                msg_text += "\n\n" + _L("Change these settings automatically\?\nYes - Change these settings automatically.\nNo  - Do not change these settings for me.");
+        const int interface_slot = m_config->opt_int("support_interface_filament"); // counts from 1
+        if (interface_slot > 0 && (is_support_filament(interface_slot - 1, false) || is_soluble_filament(interface_slot - 1))) {
+            const int                base   = SupportInterface::part_filament(edited_volumes(), *m_config, interface_slot);
+            const DynamicPrintConfig wanted = SupportInterface::settings(base, interface_slot);
+            if (!SupportInterface::already_set(*m_config, wanted)) {
+                MessageDialog dialog(wxGetApp().plater(), SupportInterface::question(base, interface_slot), _L("Suggestion"), wxICON_WARNING | wxYES | wxNO);
+                if (dialog.ShowModal() == wxID_YES) {
+                    DynamicPrintConfig new_conf = *m_config;
+                    new_conf.apply(wanted);
+                    m_config_manipulation.apply(m_config, &new_conf);
+                }
+                wxGetApp().plater()->update();
             }
-            MessageDialog      dialog(wxGetApp().plater(), msg_text, _L("Suggestion"), wxICON_WARNING | wxYES | wxNO);
-            DynamicPrintConfig new_conf = *m_config;
-            if (dialog.ShowModal() == wxID_YES) {
-                auto &filament_presets = Slic3r::GUI::wxGetApp().preset_bundle->filament_presets;
-                auto &filaments        = Slic3r::GUI::wxGetApp().preset_bundle->filaments;
-                Slic3r::Preset *filament         = filaments.find_preset(filament_presets[interface_filament_id]);
-                std::string     filament_type    = filament->config.option<ConfigOptionStrings>("filament_type")->values[0];
-
-                new_conf.set_key_value("support_top_z_distance", new ConfigOptionFloat(0));
-                new_conf.set_key_value("support_interface_spacing", new ConfigOptionFloat(0));
-                new_conf.set_key_value("support_interface_pattern", new ConfigOptionEnum<SupportMaterialInterfacePattern>(SupportMaterialInterfacePattern::smipRectilinearInterlaced));
-                new_conf.set_key_value("independent_support_layer_height", new ConfigOptionBool(false));
-                if ((filament_type == "PLA" && has_filaments({"TPU", "TPU-AMS"})) || (is_soluble_filament(interface_filament_id) && !is_soluble_filament(filament_id)))
-                    new_conf.set_key_value("support_filament", new ConfigOptionInt(interface_filament_id + 1));
-                m_config_manipulation.apply(m_config, &new_conf);
-            }
-            wxGetApp().plater()->update();
         }
     }
 
@@ -4502,6 +4483,25 @@ void TabPrintPlate::update_mixed_filament_seq_state()
     toggle_option("other_layers_sequence_choice", !has_mixed, -1, mixed_filament_order_reason);
 }
 
+std::vector<const ModelVolume*> Tab::edited_volumes() const
+{
+    std::vector<const ModelVolume*> volumes;
+    for (const ModelObject* object : wxGetApp().model().objects)
+        volumes.insert(volumes.end(), object->volumes.begin(), object->volumes.end());
+    return volumes;
+}
+
+std::vector<const ModelVolume*> TabPrintModel::edited_volumes() const
+{
+    std::vector<const ModelVolume*> volumes;
+    for (const auto& [object, config] : m_object_configs)
+        if (const auto* whole = dynamic_cast<const ModelObject*>(object); whole != nullptr)
+            volumes.insert(volumes.end(), whole->volumes.begin(), whole->volumes.end());
+        else if (const auto* part = dynamic_cast<const ModelVolume*>(object); part != nullptr)
+            volumes.push_back(part);
+    return volumes.empty() ? TabPrint::edited_volumes() : volumes;
+}
+
 void TabPrintModel::on_value_change(const std::string& opt_id, const boost::any& value)
 {
     // TODO: support opt_index, translate by OptionsGroup's m_opt_map
@@ -4599,7 +4599,9 @@ void TabPrintModel::reload_config()
     for (auto & k : keys) {
         if (has_key(k)) {
             auto inull = std::find(m_null_keys.begin(), m_null_keys.end(), k);
-            bool set   = *m_config->option(k) != *m_prints.get_selected_preset().config.option(k) || inull != m_null_keys.end();
+            // OpenPrintHQ: an object that has its own value gets the new one too when that is the same as the preset's.
+            bool set   = *m_config->option(k) != *m_prints.get_selected_preset().config.option(k) || inull != m_null_keys.end() ||
+                         std::any_of(m_object_configs.begin(), m_object_configs.end(), [&k](const auto& c) { return c.second->has(k); });
             if (set) {
                 for (auto config : m_object_configs)
                     config.second->apply_only(*m_config, {k});

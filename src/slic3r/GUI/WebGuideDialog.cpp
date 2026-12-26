@@ -32,6 +32,7 @@
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Config.hpp"
 #include "libslic3r/Preset.hpp"
+#include "libslic3r/OpenPrintHQ/FilamentBrands.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/GUI/Operations/InstallOps.hpp"
@@ -1484,7 +1485,7 @@ int GuideFrame::LoadProfileFamily(std::string strVendor, std::string strFilePath
                         continue;
                     }
 
-                    OneFF["vendor"] = sV;
+                    OneFF["vendor"] = OpenPrintHQ::filament_brand(sV);
                     OneFF["type"]   = sT;
 
                     OneFF["models"]   = "";

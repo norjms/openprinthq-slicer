@@ -4,6 +4,7 @@
 #include "MoonrakerPrinterAgent.hpp"
 #include "IPrinterAgent.hpp"
 #include "NetworkAgentFactory.hpp"
+#include "libslic3r/OpenPrintHQ/FilamentBrands.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/LocalesUtils.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
@@ -154,7 +155,7 @@ std::string closest_preset_by_colour(const PresetCollection& filaments, const st
         // reports what is loaded, and sync_ams_list() loads it all the same. Without that a
         // Generic PETG spool fell through to the first visible PETG preset of any brand.
         if ((p.is_visible || p.is_system) && p.is_compatible && filaments.get_preset_base(p) == &p && !p.filament_id.empty() &&
-            vendor_matches(vendor_filter, p.config.opt_string("filament_vendor", 0u)) &&
+            vendor_matches(vendor_filter, OpenPrintHQ::filament_brand(p.config.opt_string("filament_vendor", 0u))) &&
             p.config.opt_string("filament_type", 0u) == filament_type) {
             // A profile that specifies no colour, or one that cannot be parsed, is unranked: it
             // is kept as a last resort rather than scored as black, which would otherwise let a

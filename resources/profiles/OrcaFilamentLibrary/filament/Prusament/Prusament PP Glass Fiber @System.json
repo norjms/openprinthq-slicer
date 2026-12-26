@@ -1,0 +1,78 @@
+{
+	"type": "filament",
+	"name": "Prusament PP Glass Fiber @System",
+	"inherits": "fdm_filament_pp",
+	"from": "system",
+	"setting_id": "UwTpSMwmqJPWUuzw",
+	"filament_id": "OFcdpLx3",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Prusa Polymers"
+	],
+	"filament_type": [
+		"PP-GF"
+	],
+	"nozzle_temperature": [
+		"245"
+	],
+	"nozzle_temperature_initial_layer": [
+		"245"
+	],
+	"nozzle_temperature_range_low": [
+		"235"
+	],
+	"nozzle_temperature_range_high": [
+		"255"
+	],
+	"hot_plate_temp": [
+		"95"
+	],
+	"hot_plate_temp_initial_layer": [
+		"100"
+	],
+	"textured_plate_temp": [
+		"95"
+	],
+	"textured_plate_temp_initial_layer": [
+		"100"
+	],
+	"filament_density": [
+		"1.05"
+	],
+	"filament_cost": [
+		"121.2"
+	],
+	"filament_flow_ratio": [
+		"1.03"
+	],
+	"filament_max_volumetric_speed": [
+		"5"
+	],
+	"fan_min_speed": [
+		"10"
+	],
+	"fan_max_speed": [
+		"15"
+	],
+	"overhang_fan_speed": [
+		"70"
+	],
+	"close_fan_the_first_x_layers": [
+		"5"
+	],
+	"slow_down_for_layer_cooling": [
+		"1"
+	],
+	"slow_down_layer_time": [
+		"15"
+	],
+	"fan_cooling_layer_time": [
+		"25"
+	],
+	"slow_down_min_speed": [
+		"15"
+	],
+	"required_nozzle_HRC": [
+		"40"
+	]
+}
