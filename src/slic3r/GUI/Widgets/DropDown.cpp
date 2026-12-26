@@ -813,6 +813,37 @@ void DropDown::mouseCaptureLost(wxMouseCaptureLostEvent &event)
     mouseReleased(evt);
 }
 
+// Marks the row under the pointer, and shows its group's list, or hides the one of the row before.
+void DropDown::hoverRow(int hover)
+{
+    hover_item = hover;
+    int index  = hoverIndex();
+    if (index < -1) {
+        auto & drop = *subDropDown;
+        drop.group  = items[-index - 2].group_key;
+        drop.need_sync = true;
+        drop.messureSize();
+#ifdef __WXGTK__
+        // wxGTK wraps popup contents in a native GtkWindow. Make the submenu
+        // transient for the currently mapped parent popup window before
+        // positioning/showing it, so wlroots/Hyprland sees the topmost parent.
+        if (m_widget && drop.m_widget)
+            gtk_window_set_transient_for(GTK_WINDOW(drop.m_widget), GTK_WINDOW(m_widget));
+#endif
+        drop.autoPosition();
+        drop.paintNow();
+        if (!drop.IsShown())
+            drop.Popup(&drop);
+    } else if (index >= 0) {
+        if (subDropDown) {
+            subDropDown->group.clear();
+            if (subDropDown->IsShown())
+                subDropDown->Dismiss();
+        }
+        SetToolTip(items[index].tip);
+    }
+}
+
 void DropDown::mouseMove(wxMouseEvent &event)
 {
     wxPoint pt  = event.GetPosition();
@@ -847,32 +878,7 @@ void DropDown::mouseMove(wxMouseEvent &event)
         int hover = (pt.y - offset.y) / rowSize.y;
         if (hover >= (int) count) hover = -1;
         if (hover == hover_item) return;
-        hover_item = hover;
-        int index  = hoverIndex();
-        if (index < -1) {
-            auto & drop = *subDropDown;
-            drop.group  = items[-index - 2].group_key;
-            drop.need_sync = true;
-            drop.messureSize();
-#ifdef __WXGTK__
-            // wxGTK wraps popup contents in a native GtkWindow. Make the submenu
-            // transient for the currently mapped parent popup window before
-            // positioning/showing it, so wlroots/Hyprland sees the topmost parent.
-            if (m_widget && drop.m_widget)
-                gtk_window_set_transient_for(GTK_WINDOW(drop.m_widget), GTK_WINDOW(m_widget));
-#endif
-            drop.autoPosition();
-            drop.paintNow();
-            if (!drop.IsShown())
-                drop.Popup(&drop);
-        } else if (index >= 0) {
-            if (subDropDown) {
-                subDropDown->group.clear();
-                if (subDropDown->IsShown())
-                    subDropDown->Dismiss();
-            }
-            SetToolTip(items[index].tip);
-        }
+        hoverRow(hover);
     }
     paintNow();
 }
@@ -893,11 +899,8 @@ void DropDown::mouseWheelMoved(wxMouseEvent &event)
     }
     int hover = (event.GetPosition().y - offset.y) / rowSize.y;
     if (hover >= (int) count) hover = -1;
-    if (hover != hover_item) {
-        hover_item = hover;
-        if (auto index = hoverIndex(); index >= 0)
-            SetToolTip(items[index].tip);
-    }
+    if (hover != hover_item)
+        hoverRow(hover); // the group's list follows the wheel as it follows the pointer
     paintNow();
 }
 
