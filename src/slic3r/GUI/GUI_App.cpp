@@ -6724,8 +6724,8 @@ void maybe_attach_updater_signature(Http& http, const std::string& canonical_que
 void GUI_App::check_new_version_sf(int by_user)
 {
 #ifdef __APPLE__
-    // Sparkle runs the check and the install on macOS. The automatic call only schedules
-    // its checks; Help > Check for Updates and a channel change check now.
+    // Sparkle runs the check and the install on macOS. The call at the start checks quietly and
+    // schedules the daily ones; Help > Check for Updates and a channel change answer in a window.
     if (by_user == 0)
         MacUpdater::start();
     else
