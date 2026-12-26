@@ -3,6 +3,8 @@
 
 #include <functional>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 #include <wx/string.h>
@@ -48,6 +50,10 @@ public:
 
 private:
     void make_presets();
+    // The preset made for this hub printer under another name than `name`, or empty.
+    std::string preset_of(const std::string& id, const std::string& name, const std::string& model) const;
+    // Moves presets to the names the hub gives their printers now. `selected` follows. Whether one moved.
+    bool rename_presets(const std::vector<std::pair<std::string, std::string>>& renamed, std::string& selected);
     void apply_loaded(const nlohmann::json& loaded, const std::string& printer);
 
     nlohmann::json m_list = nlohmann::json::array();
