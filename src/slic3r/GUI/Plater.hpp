@@ -271,6 +271,27 @@ public:
                                   bool                                          every_slot_changed,
                                   const std::function<void(const wxString&)>& unknowns_found);
     bool sync_extruder_list();
+    // A nozzle a printer holds, as the hub tells it. `side` counts as the printer does: 0 right or the only one, 1 left.
+    struct InstalledNozzle
+    {
+        int              side{0};
+        double           diameter{0.};
+        NozzleVolumeType flow{nvtStandard};
+        int              place{-1}; // its position in the nozzle rack, or -1 for the one on the toolhead
+    };
+    struct NozzleFit
+    {
+        bool                          fits{false};    // the plate is set up for nozzles the printer has
+        bool                          changed{false}; // a size or a flow type was changed for that
+        std::vector<double>           sizes;          // each extruder's size now, the left one first
+        std::vector<NozzleVolumeType> flows;          // and its flow type
+        std::vector<bool>             usable;         // whether the printer has a nozzle of that size for the extruder
+        std::vector<std::string>      other_sizes;    // the sizes the printer's rack could print with instead
+    };
+    // Sets the selected printer's nozzle sizes and flow types to the nozzles it holds, as sync_extruder_list() does for a
+    // printer on the Device page. A printer with a nozzle rack prints with one size at a time: the one set now where the
+    // printer has it, else the one it has most nozzles of. With `keep_size` the size set now stays in any case.
+    NozzleFit fit_nozzles(const std::vector<InstalledNozzle>& nozzles, bool keep_size);
     bool is_fila_switch_ready();
     void reset_fila_switch();
     // The nozzle flow types the Flow combo of extruder `extruder` (0 base) lists on its nozzle card, empty while the card

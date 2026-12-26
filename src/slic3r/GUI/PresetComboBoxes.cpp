@@ -1325,6 +1325,8 @@ void PlaterPresetComboBox::update()
     wxString tooltip;
     const std::deque<Preset>& presets = m_collection->get_presets();
     const bool hub_printers = m_type == Preset::TYPE_PRINTER && HubPrinters::get().in_charge();
+    // The slicer's own preset is selected for a hub's printer, for another nozzle size: it stands in that printer's place.
+    const std::string stands_for = hub_printers ? HubPrinters::get().own_preset_stands_for() : std::string();
 
     //BBS:  move system to the end
     /*if (!presets.front().is_visible)
@@ -1351,6 +1353,9 @@ void PlaterPresetComboBox::update()
 
         // OpenPrintHQ: the list is the hub's printers, by their names.
         if (hub_printers && !is_selected && (preset.is_system || preset.is_default) && !HubPrinters::get().picked_by_hand(preset.config.opt_string("printer_model")))
+            continue;
+
+        if (!stands_for.empty() && preset.name == stands_for)
             continue;
 
         bool single_bar = false;
@@ -1401,6 +1406,12 @@ void PlaterPresetComboBox::update()
             if (boost::ends_with(name, " template"))
                 continue;
             uncompatible_presets.emplace(name, bmp);
+        }
+        else if (is_selected && !stands_for.empty()) {
+            preset_aliases[name] = (preset.is_dirty ? Preset::suffix_modified() : std::string()) + stands_for;
+            nonsys_presets.emplace(name, bmp);
+            selected_user_preset = name;
+            tooltip              = get_tooltip(preset);
         }
         else if (preset.is_default || preset.is_system) {
             //BBS: move system to the end

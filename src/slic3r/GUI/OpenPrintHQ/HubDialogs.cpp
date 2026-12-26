@@ -268,6 +268,12 @@ json HubSendDialog::start()
                 if (size != nullptr && size->values.size() > 1)
                     if (const int nozzle = plate->get_physical_extruder_by_filament_id(config, used.id + 1); nozzle >= 0)
                         filaments.back()["nozzle"] = nozzle;
+                // The nozzle it was sliced for, and which of them where a rack has several alike.
+                if (used.nozzle_diameter > 0.) {
+                    filaments.back()["size"]  = std::round(used.nozzle_diameter * 100.) / 100.;
+                    filaments.back()["flow"]  = used.nozzle_volume_type;
+                    filaments.back()["group"] = used.group_id;
+                }
             }
             item["grams"]     = std::round(grams * 10.) / 10.;
             item["filaments"] = std::move(filaments);
