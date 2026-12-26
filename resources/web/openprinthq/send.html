@@ -79,6 +79,15 @@ function verdict(plate, name) {
 // takes one of its own. What the printer didn't report is not judged, and the size of a plate from an older slice neither.
 const side = (n) => n ? "left" : "right", flowWords = (flow) => (flow || "Standard").replace(/^(Standard|High Flow)$/, (w) => w.toLowerCase());
 const nozzleWords = (f) => `${f.size} mm ${flowWords(f.flow)}`;
+const flowsOf = (f) => f.flow === "Hybrid" ? ["Standard", "High Flow"] : [f.flow || "Standard"];
+const isSize = (n, f) => Math.abs((n.diameter_mm || 0) - f.size) < .05 && flowsOf(f).includes(n.volume_type);
+// The H3C's and the P3C's AMS (units 32 and 33) feeds one hotend of the rack from each slot, so the spool picks the nozzle.
+// That hotend, or undefined where the printer has no such rack or doesn't tell what is in that place.
+function hotendOf(name, spool) {
+  const at = [32, 33].includes(spool.ams_id) ? ((holds[name] || {}).rack || []).find((n) => n.id === 16 + spool.tray_id) : undefined;
+  return at && at.diameter_mm ? at : undefined;
+}
+const wrongHotend = (name, spool, need) => { const at = need.size ? hotendOf(name, spool) : undefined; return !!at && !isSize(at, need); };
 function misfit(name, plates) {
   const answer = holds[name], own = ((answer || {}).nozzles || []).filter((n) => n.source !== "default");
   if (!own.length) return "";
@@ -87,13 +96,13 @@ function misfit(name, plates) {
     for (const f of plate.filaments || []) {
       const at = f.nozzle || 0, mounted = own.find((n) => n.extruder_index === at);
       if (!f.size || !mounted) continue;
-      const flows = f.flow === "Hybrid" ? ["Standard", "High Flow"] : [f.flow || "Standard"], key = `${at}/${f.size}/${f.flow}/${(f.group || []).join()}`;
+      const key = `${at}/${f.size}/${f.flow}/${(f.group || []).join()}`;
       if (done.has(key)) continue;
       done.add(key);
-      const rack = at === 0 && own.length > 1 ? answer.rack || [] : [], fits = (n) => Math.abs((n.diameter_mm || 0) - f.size) < .05, all = [mounted, ...rack].filter((n) => fits(n) && flows.includes(n.volume_type));
+      const rack = at === 0 ? answer.rack || [] : [], all = [mounted, ...rack].filter((n) => isSize(n, f));
       const free = all.find((n) => !taken.includes(n));
       if (free) { if (rack.length) taken.push(free); continue; }
-      const where = own.length < 2 ? "" : at ? " on the left" : rack.length ? " on the right or in its rack" : " on the right";
+      const where = own.length < 2 ? rack.length ? " in its rack" : "" : at ? " on the left" : rack.length ? " on the right or in its rack" : " on the right";
       return `${name} has no ${all.length ? "free " : ""}${nozzleWords(f)} nozzle${where}, which the ${f.type} was sliced for`;
     }
   }
@@ -107,10 +116,10 @@ function plan(name, plates) {
   if (!have.length) return null;
   plates.forEach((p) => (p.filaments || []).forEach((f) => { needs[f.slot] = needs[f.slot] || { ...f, grams: 0 }; needs[f.slot].grams += f.grams; }));
   const rows = Object.values(needs).map((need) => {
-    const same = have.filter((s) => sameType(s.live, (need.type || "").toUpperCase())), options = same.filter((s) => need.nozzle === undefined || !s.reach.length || s.reach.includes(need.nozzle));
+    const same = have.filter((s) => sameType(s.live, (need.type || "").toUpperCase())), options = same.filter((s) => (need.nozzle === undefined || !s.reach.length || s.reach.includes(need.nozzle)) && !wrongHotend(name, s, need));
     const at = options.find((s) => s.id === mine[need.slot]);
     if (at) taken.add(at.id);
-    return { need, options, at, picked: !!at, unreached: same.length > 0 && !options.length, wrongSide: same.some((s) => !options.includes(s) && far(s.color, color(need.color)) <= FAR) };
+    return { need, options, at, picked: !!at, unreached: same.length > 0 && !options.length, hotend: same.some((s) => wrongHotend(name, s, need)), wrongSide: same.some((s) => !options.includes(s) && far(s.color, color(need.color)) <= FAR) };
   });
   const off = (row, s) => far(s.color, color(row.need.color));
   rows.filter((row) => !row.at).forEach((row) => {
@@ -140,7 +149,7 @@ function spools() {
         row.need.size ? el("div.small.muted", {}, `${row.need.nozzle === undefined ? "" : side(row.need.nozzle) + ", "}${nozzleWords(row.need)}`) : null),
       row.options.length ? el("div.chips", { role: "radiogroup", "aria-label": `Spool for ${row.need.type}` }, ...row.options.map((s) => el("button.tile" + (row.at === s ? ".on" : ""), { type: "button", role: "radio", "aria-checked": row.at === s, onclick: () => pick(name, row, s) },
         el("span.dot", { style: `background:${color(s.color)}` }), el("b.cut", {}, s.label), el("span.small.muted.cut", {}, [s.type, s.name, s.left ? `${Math.round(s.left)} g left` : ""].filter(Boolean).join(", ")))))
-        : el("span.small.warn", {}, row.unreached ? `None of its ${row.need.type} reaches the ${row.need.nozzle ? "left" : "right"} nozzle` : `No ${row.need.type} loaded`))));
+        : el("span.small.warn", {}, row.unreached ? row.hotend ? `None of its ${row.need.type} feeds a ${nozzleWords(row.need)} nozzle` : `None of its ${row.need.type} reaches the ${row.need.nozzle ? "left" : "right"} nozzle` : `No ${row.need.type} loaded`))));
   }
   show("#spools", parts.length > 0);
   $("#spools").replaceChildren(...parts);

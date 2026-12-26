@@ -112,12 +112,12 @@ std::string HubPrinters::slicer_model(const json& printer)
         {"H2D", "Bambu Lab H2D"},   {"H2DPRO", "Bambu Lab H2D Pro"}, {"H2C", "Bambu Lab H2C"}, {"H2S", "Bambu Lab H2S"},
         {"X1C", "Bambu Lab X1 Carbon"}, {"X1CARBON", "Bambu Lab X1 Carbon"}, {"X1E", "Bambu Lab X1E"}, {"X1", "Bambu Lab X1"},
         {"P1S", "Bambu Lab P1S"},   {"P1P", "Bambu Lab P1P"},        {"P2S", "Bambu Lab P2S"}, {"A1", "Bambu Lab A1"},
-        {"A1MINI", "Bambu Lab A1 mini"}, {"H3C", "Bambu Lab H3C"},   {"A2L", "Bambu Lab A2L"}, {"X2D", "Bambu Lab X2D"},
+        {"A1MINI", "Bambu Lab A1 mini"}, {"H3C", "Bambu Lab H3C"},   {"P3C", "Bambu Lab P3C"}, {"A2L", "Bambu Lab A2L"}, {"X2D", "Bambu Lab X2D"},
         // The codes the printers report for themselves.
         {"O1D", "Bambu Lab H2D"},   {"O1E", "Bambu Lab H2D Pro"},    {"O2D", "Bambu Lab H2D Pro"}, {"O1C", "Bambu Lab H2C"},
         {"O1C2", "Bambu Lab H2C"},  {"O1S", "Bambu Lab H2S"},        {"C11", "Bambu Lab P1P"}, {"C12", "Bambu Lab P1S"},
         {"C13", "Bambu Lab X1E"},   {"BLP001", "Bambu Lab X1 Carbon"}, {"BLP002", "Bambu Lab X1"}, {"N6", "Bambu Lab X2D"},
-        {"N7", "Bambu Lab P2S"},    {"N9", "Bambu Lab A2L"},         {"N10", "Bambu Lab H3C"},  {"A11", "Bambu Lab A1"}, {"A12", "Bambu Lab A1 mini"},
+        {"N7", "Bambu Lab P2S"},    {"N9", "Bambu Lab A2L"},         {"N10", "Bambu Lab H3C"},  {"N11", "Bambu Lab P3C"}, {"A11", "Bambu Lab A1"}, {"A12", "Bambu Lab A1 mini"},
         {"N1", "Bambu Lab A1 mini"}, {"N2S", "Bambu Lab A1"},        {"A04", "Bambu Lab A1 mini"}};
     const std::string model = text(printer, "model"), name = text(printer, "name");
     std::string       family = boost::to_lower_copy(text(printer, "family"));
