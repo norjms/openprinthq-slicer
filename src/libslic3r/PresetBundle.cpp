@@ -4106,6 +4106,19 @@ void PresetBundle::load_installed_filaments(AppConfig &config)
         }
     }
 
+    // OpenPrintHQ: Push Plastic had a profile for the 0.4 mm nozzle only on most printers. Who has it on the list gets it for
+    // every nozzle size and printer, each profile once, so one that is taken off the list later stays off.
+    if (config.has_section(AppConfig::SECTION_FILAMENTS)) {
+        static const std::string brand = "Push Plastic ";
+        const std::map<std::string, std::string> installed = config.get_section(AppConfig::SECTION_FILAMENTS);
+        if (std::any_of(installed.begin(), installed.end(), [](const auto& filament) { return boost::starts_with(filament.first, brand); }))
+            for (const Preset& filament : filaments)
+                if (filament.is_system && boost::starts_with(filament.name, brand) && config.get("openprinthq_filaments", filament.name).empty()) {
+                    config.set(AppConfig::SECTION_FILAMENTS, filament.name, "true");
+                    config.set("openprinthq_filaments", filament.name, "1");
+                }
+    }
+
     for (auto &preset : filaments)
         preset.set_visible_from_appconfig(config);
     BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(": exit.");
