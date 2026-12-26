@@ -1,6 +1,7 @@
 # Building the OpenPrintHQ desktop app
 
-The app is OrcaSlicer with OpenPrintHQ's changes on top. Every build starts from OrcaSlicer's current nightly.
+The app is OrcaSlicer with OpenPrintHQ's changes on top. Every build starts from OrcaSlicer's current nightly, is made for
+Mac, Windows and Linux from one commit, and is published for all three when it passed its tests.
 
 ## 1. Compare
 
@@ -67,7 +68,7 @@ was resolved, or a change the nightly made needless. Then build and run the test
 
 ## 5. Try it
 
-In the running Linux app, with stand-in printers and a stand-in hub, before a Mac or Windows build is made:
+In the running Linux app, with stand-in printers and a stand-in hub, before the installers are made:
 
 - connecting to a hub, the Hub tab, and that it opens on the printer picked in Prepare;
 - Send to hub: the loaded spool for each filament, and the check of the nozzles;
@@ -84,4 +85,36 @@ several colors and support, and compare the G-code. A difference needs a reason 
 Open projects and printer presets that the installed version saved: they come up unchanged. Then start the installed
 version on the same settings folder, for the day someone has to go back.
 
-Only then the installers. The nightly's commit goes into the notes of the build.
+## 6. Build all three
+
+Raise `OPHQ_VERSION` in `version.inc` first: the app offers an update only when the published version is higher than its
+own. Then, from the same commit:
+
+| | made with | file |
+|---|---|---|
+| Mac | `build_release_macos.sh`, then the disk image | `OpenPrintHQ_Mac_arm64_V<version>.dmg` |
+| Windows | `build_release_vs.bat` and the installer | `OpenPrintHQ_Windows_Installer_V<version>_x64.exe` |
+| Linux | `./build_linux.sh -g -sirlL` | `OpenPrintHQ_Linux_V<version>_x64.AppImage` |
+
+Linux is an AppImage: one file for every distribution instead of a package for each, and the kind the app's own update
+check knows. It uses the system's GTK and WebKitGTK 4.1 and needs glibc 2.38 (Ubuntu 24.04, Fedora 39, Debian 13 or later).
+It puts itself in the menu, and takes `openprinthq://` links, at its first start.
+
+Install and start each one, and try on each: connecting to a hub, the printers in use on the list, slicing, Send to hub
+against a stand-in, and the update notice. The app looks for updates each time it starts. Test that with a practice
+release: a higher version is offered, its own version is not.
+
+The nightly's commit, what the comparison turned up and what was not tested go into the notes of the build.
+
+## 7. Publish
+
+The normal last step of every build, for all three together, unless its owner says otherwise for a build. A platform
+that failed its tests stays out, and the notes say so.
+
+Before it goes out, look through the files, the notes and the update feed for anything private: mail addresses, keys,
+the addresses of anyone's hub or printers. A Mac disk image signed with a personal certificate shows its owner's mail
+address, so it is never the one that is published.
+
+    python3 scripts/openprinthq/release.py --help
+
+Then start the version before it and see that it offers the new one, and that the new one says it is current.

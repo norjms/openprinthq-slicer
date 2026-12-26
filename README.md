@@ -21,13 +21,16 @@ G-code and project files still name OrcaSlicer as their generator, because print
 ## Install
 
 Downloads are on the [releases page](https://github.com/norjms/openprinthq-slicer/releases): a disk image for Macs with Apple
-silicon and an installer for 64-bit Windows. The app looks there for new versions and installs one when you say so. Every
-download is signed with the project's own key, and the app refuses an update without that signature.
+silicon, an installer for 64-bit Windows and an AppImage for 64-bit Linux. The app looks there for a new version each time it
+starts. On Mac and Windows it installs one when you say so, and refuses one that isn't signed with the project's own key; on
+Linux it opens the download.
 
-Neither download carries Apple's or Microsoft's approval yet, so the first start takes one more step:
+The downloads don't carry Apple's or Microsoft's approval yet, so the first start takes one more step:
 
 - **Mac:** open the app once, then open **System Settings > Privacy & Security** and press **Open Anyway**.
 - **Windows:** when Windows says that it protected your PC, press **More info** and then **Run anyway**.
+- **Linux:** allow the file to run (`chmod +x`), then open it. It adds itself to the menu. It needs a distribution from 2024 or
+  later, such as Ubuntu 24.04, Fedora 39 or Debian 13, with WebKitGTK 4.1, and says what to install when that is missing.
 
 ## Where things are
 
