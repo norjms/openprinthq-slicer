@@ -349,7 +349,10 @@ public:
     void clear(bool clear_sliced_result = true);
 
     BedType get_bed_type(bool load_from_project = false) const;
-    void set_bed_type(BedType bed_type);
+    // `build_plate`: another maker's plate that prints as this type, by its id.
+    void set_bed_type(BedType bed_type, const std::string& build_plate = {});
+    // Its own (or, with load_from_project, the project's) other maker's plate; empty for the printer's own types.
+    std::string get_build_plate(bool load_from_project = false) const;
     void reset_bed_type();
 
     void reset_skirt_start_angle();

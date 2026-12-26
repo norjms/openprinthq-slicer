@@ -22,6 +22,8 @@
 #include "slic3r/GUI/Widgets/TextInput.hpp"
 #include <wx/colour.h>
 
+#include "OpenPrintHQ/MyPlates.hpp"
+
 namespace Slic3r { namespace GUI {
 
 wxDECLARE_EVENT(EVT_SET_BED_TYPE_CONFIRM, wxCommandEvent);
@@ -114,7 +116,7 @@ public:
     );
 
     ~PlateSettingsDialog();
-    void sync_bed_type(BedType type);
+    void sync_bed_type(const PlateChoice& choice);
     void sync_print_seq(int print_seq = 0);
     void sync_first_layer_print_seq(int selection, const std::vector<int>& seq = std::vector<int>());
     void sync_other_layers_print_seq(int selection, const std::vector<LayerPrintSequence>& seq);
@@ -130,7 +132,7 @@ public:
         return choice;
     }
 
-    BedType get_bed_type_choice();
+    PlateChoice get_bed_type_choice(); // btDefault: as the project
 
     wxString get_plate_name() const;
     void set_plate_name(const wxString& name);
@@ -178,7 +180,7 @@ protected:
 
 protected:
     ComboBox* m_bed_type_choice { nullptr };
-    std::vector<BedType> m_cur_combox_bed_types;
+    std::vector<PlateChoice> m_cur_combox_bed_types;
     ComboBox* m_print_seq_choice { nullptr };
     ComboBox* m_first_layer_print_seq_choice { nullptr };
     ComboBox* m_spiral_mode_choice { nullptr };

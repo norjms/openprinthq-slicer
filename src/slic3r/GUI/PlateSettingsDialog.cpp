@@ -411,13 +411,11 @@ PlateSettingsDialog::PlateSettingsDialog(wxWindow* parent, const wxString& title
 
     m_bed_type_choice = new ComboBox( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(FromDIP(240),-1), 0, NULL, wxCB_READONLY );
     m_bed_type_choice->AppendString(to_bed_type_name(btDefault));
-    m_cur_combox_bed_types = wxGetApp().plater()->sidebar().get_cur_combox_bed_types();
-    for (BedType bed_type : m_cur_combox_bed_types)
-        m_bed_type_choice->AppendString(to_bed_type_name(bed_type));
-
-    auto &preset_bundle = *wxGetApp().preset_bundle;
-    const auto &printer_config = preset_bundle.printers.get_edited_preset().config;
-    m_bed_type_choice->Enable(preset_bundle.is_bbl_vendor() || printer_config.opt_bool("support_multi_bed_types"));
+    // OpenPrintHQ: the plates the person owns, other makers' too.
+    const Preset& printer = wxGetApp().preset_bundle->printers.get_edited_preset();
+    m_cur_combox_bed_types = MyPlates::offered(printer);
+    for (const PlateChoice& choice : m_cur_combox_bed_types)
+        m_bed_type_choice->AppendString(MyPlates::name(choice, printer));
 
     wxStaticText* m_bed_type_txt = new wxStaticText(this, wxID_ANY, _L("Bed type"));
     m_bed_type_txt->SetFont(Label::Body_14);
@@ -559,17 +557,18 @@ PlateSettingsDialog::~PlateSettingsDialog()
 
 }
 
-void PlateSettingsDialog::sync_bed_type(BedType type)
+void PlateSettingsDialog::sync_bed_type(const PlateChoice& choice)
 {
-    if (m_bed_type_choice != nullptr) {
-        for (int i = 0; i < m_cur_combox_bed_types.size(); i++) {
-            if (m_cur_combox_bed_types[i] == type) {
-                m_bed_type_choice->SetSelection(i + 1);//+1 because same as global
-                return;
-            }
-        }
+    if (choice.type == btDefault) {
         m_bed_type_choice->SetSelection(0);
+        return;
     }
+    auto it = std::find(m_cur_combox_bed_types.begin(), m_cur_combox_bed_types.end(), choice);
+    if (it == m_cur_combox_bed_types.end()) { // set on this plate and not on the person's list
+        m_bed_type_choice->AppendString(MyPlates::name(choice, wxGetApp().preset_bundle->printers.get_edited_preset()) + " " + _L("(not on your list)"));
+        it = m_cur_combox_bed_types.insert(m_cur_combox_bed_types.end(), choice);
+    }
+    m_bed_type_choice->SetSelection(int(it - m_cur_combox_bed_types.begin()) + 1); // the first is the project's
 }
 
 void PlateSettingsDialog::sync_print_seq(int print_seq)
@@ -659,16 +658,11 @@ wxString PlateSettingsDialog::get_plate_name() const {
 
 void PlateSettingsDialog::set_plate_name(const wxString &name) { m_ti_plate_name->GetTextCtrl()->SetValue(name); }
 
-BedType PlateSettingsDialog::get_bed_type_choice()
+PlateChoice PlateSettingsDialog::get_bed_type_choice()
 {
-    if (m_bed_type_choice != nullptr) {
-        int choice = m_bed_type_choice->GetSelection();
-        if (choice > 0) {
-            return m_cur_combox_bed_types[choice - 1];//-1 because same as globlal
-        }
-    }
-    return BedType::btDefault;
-};
+    const int choice = m_bed_type_choice == nullptr ? 0 : m_bed_type_choice->GetSelection();
+    return choice > 0 && choice <= int(m_cur_combox_bed_types.size()) ? m_cur_combox_bed_types[choice - 1] : PlateChoice();
+}
 
 std::vector<int> PlateSettingsDialog::get_first_layer_print_seq()
 {

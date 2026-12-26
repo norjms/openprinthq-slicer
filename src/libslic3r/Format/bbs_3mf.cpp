@@ -383,6 +383,7 @@ static constexpr const char* LAST_TRIANGLE_ID_ATTR = "lastid";
 static constexpr const char* SUBTYPE_ATTR = "subtype";
 static constexpr const char* LOCK_ATTR = "locked";
 static constexpr const char* BED_TYPE_ATTR = "bed_type";
+static constexpr const char* BUILD_PLATE_ATTR = "build_plate"; // OpenPrintHQ: another maker's plate, set for this plate alone
 static constexpr const char* PRINT_SEQUENCE_ATTR = "print_sequence";
 static constexpr const char* FIRST_LAYER_PRINT_SEQUENCE_ATTR = "first_layer_print_sequence";
 static constexpr const char* OTHER_LAYERS_PRINT_SEQUENCE_ATTR = "other_layers_print_sequence";
@@ -4684,6 +4685,10 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                 ConfigOptionEnum<BedType>::from_string(bed_type_value, bed_type);
                 m_curr_plater->config.set_key_value("curr_bed_type", new ConfigOptionEnum<BedType>(bed_type));
             }
+            else if (key == BUILD_PLATE_ATTR)
+            {
+                m_curr_plater->config.set_key_value("build_plate", new ConfigOptionString(value));
+            }
             else if (key == PRINT_SEQUENCE_ATTR)
             {
                 PrintSequence print_sequence = PrintSequence::ByLayer;
@@ -8557,6 +8562,8 @@ bool _BBS_3MF_Exporter::_add_model_config_file_to_archive(mz_zip_archive& archiv
                 t_config_enum_names bed_type_names = ConfigOptionEnum<BedType>::get_enum_names();
                 if (bed_type_opt != nullptr && bed_type_names.size() > bed_type_opt->getInt())
                     stream << "    <" << METADATA_TAG << " " << KEY_ATTR << "=\"" << BED_TYPE_ATTR << "\" " << VALUE_ATTR << "=\"" << bed_type_names[bed_type_opt->getInt()] << "\"/>\n";
+                if (const auto* build_plate_opt = plate_data->config.option<ConfigOptionString>("build_plate"); bed_type_opt != nullptr && build_plate_opt != nullptr)
+                    stream << "    <" << METADATA_TAG << " " << KEY_ATTR << "=\"" << BUILD_PLATE_ATTR << "\" " << VALUE_ATTR << "=\"" << xml_escape(build_plate_opt->value.c_str()) << "\"/>\n";
 
                 ConfigOption* print_sequence_opt = plate_data->config.option("print_sequence");
                 t_config_enum_names print_sequence_names = ConfigOptionEnum<PrintSequence>::get_enum_names();

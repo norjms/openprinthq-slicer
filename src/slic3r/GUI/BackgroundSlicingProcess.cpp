@@ -38,6 +38,7 @@
 // Print now includes tbb, and tbb includes Windows. This breaks compilation of wxWidgets if included before wx.
 #include "libslic3r/Machine.hpp"
 #include "libslic3r/Print.hpp"
+#include "libslic3r/BuildPlates.hpp"
 #include "libslic3r/SLAPrint.hpp"
 #include "libslic3r/Utils.hpp"
 #include "PostProcessor.hpp"
@@ -754,6 +755,10 @@ Print::ApplyStatus BackgroundSlicingProcess::apply(const Model& model, const Dyn
     // TODO: add partplate config
     DynamicPrintConfig new_config = config;
     new_config.apply(*m_current_plate->config());
+    // OpenPrintHQ: another maker's build plate brings the bed temperatures its maker gives.
+    if (m_current_plate->config()->has("curr_bed_type") && !m_current_plate->config()->has("build_plate"))
+        new_config.set_key_value("build_plate", new ConfigOptionString());
+    BuildPlates::apply(new_config);
     if (m_print == m_fff_print)
         m_fff_print->set_machine(Machine::from_bambu_flag(GUI::wxGetApp().preset_bundle->is_bbl_vendor()));
     Print::ApplyStatus invalidated = m_print->apply(model, new_config);

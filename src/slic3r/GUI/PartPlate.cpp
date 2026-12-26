@@ -285,8 +285,21 @@ BedType PartPlate::get_bed_type(bool load_from_project) const
 	return btDefault;
 }
 
-void PartPlate::set_bed_type(BedType bed_type)
+std::string PartPlate::get_build_plate(bool load_from_project) const
 {
+    if (m_config.has("curr_bed_type")) {
+        const auto* own = m_config.option<ConfigOptionString>("build_plate");
+        return own == nullptr ? std::string() : own->value;
+    }
+    const auto* project = load_from_project && m_plater != nullptr && wxGetApp().preset_bundle != nullptr ?
+                              wxGetApp().preset_bundle->project_config.option<ConfigOptionString>("build_plate") : nullptr;
+    return project == nullptr ? std::string() : project->value;
+}
+
+void PartPlate::set_bed_type(BedType bed_type, const std::string& build_plate)
+{
+    if (get_build_plate(true) != (bed_type == btDefault ? wxGetApp().preset_bundle->project_config.opt_string("build_plate") : build_plate))
+        update_slice_result_valid_state(false);
     std::string bed_type_key = "curr_bed_type";
 
     // should be called in GUI context
@@ -310,14 +323,17 @@ void PartPlate::set_bed_type(BedType bed_type)
     }
 
     if (bed_type == BedType::btDefault)
-        m_config.erase(bed_type_key);
-    else
+        reset_bed_type();
+    else {
         m_config.set_key_value("curr_bed_type", new ConfigOptionEnum<BedType>(bed_type));
+        m_config.set_key_value("build_plate", new ConfigOptionString(build_plate));
+    }
 }
 
 void PartPlate::reset_bed_type()
 {
     m_config.erase("curr_bed_type");
+    m_config.erase("build_plate");
 }
 
 void PartPlate::reset_skirt_start_angle()
@@ -1900,7 +1916,8 @@ void PartPlate::render_logo(bool bottom, bool render_cali)
         if (proj_cfg.has(std::string("curr_bed_type")))
             curr_bed_type = proj_cfg.opt_enum<BedType>(std::string("curr_bed_type"));
 	}
-	int bed_type_idx = (int)curr_bed_type;
+	// OpenPrintHQ: another maker's plate doesn't get the name of the plate it prints as.
+	int bed_type_idx = get_build_plate(true).empty() ? (int)curr_bed_type : 0;
     auto is_single_extruder = wxGetApp().preset_bundle->get_printer_extruder_count() == 1;
     if (!is_single_extruder) {
         if (m_partplate_list->m_allow_bed_type_in_double_nozzle.find(bed_type_idx) == m_partplate_list->m_allow_bed_type_in_double_nozzle.end()) {

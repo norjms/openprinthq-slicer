@@ -64,6 +64,8 @@ class ComboBox;
 class Button;
 class TextInput;
 
+#include "OpenPrintHQ/MyPlates.hpp"
+
 namespace Slic3r {
 
 struct PlateData;
@@ -176,8 +178,9 @@ class Sidebar : public wxPanel
     SyncNozzleAndAmsDialog*                 m_sna_dialog{nullptr};
     FinishSyncAmsDialog*                    m_fna_dialog{nullptr};
     std::vector<BedType>                    m_cur_combox_bed_types;
-    std::string                             m_cur_image_bed_type;
-    int                                     m_last_combo_bedtype_count{0};
+    // OpenPrintHQ: what the plate picker lists, and the printer whose plate the project is on.
+    std::vector<PlateChoice>                m_plates;
+    std::string                             m_plates_printer, m_plates_model;
     bool                                    m_begin_sync_printer_status{false};
     SyncAmsInfoDialog*                      m_sync_dlg{nullptr};
 
@@ -213,7 +216,16 @@ public:
     BedType get_cur_select_bed_type();
     std::string get_cur_select_bed_image();
     void set_bed_type_accord_combox(BedType bed_type);
-    bool reset_bed_type_combox_choices(bool is_sidebar_init = false);
+    // OpenPrintHQ: the plate picker lists the plates the person owns, and the project's own where that is not one of them.
+    void refresh_plates();
+    // The plate picked by hand for the project, which is also the printer's last one.
+    void pick_plate(const PlateChoice& choice);
+    // The printer has changed: another one brings the plate it starts with, and another nozzle or preset of the same keeps the
+    // project's. With `opened`, a project was opened: it keeps its own plate, and a message says when that isn't on the list.
+    void plates_follow_printer(bool opened = false);
+    // A new project starts on the printer's plate.
+    void start_plate();
+    void open_my_plates();
     void change_top_border_for_mode_sizer(bool increase_border);
     void update_filaments_area_height();
     void update_filaments_counter(bool force_layout = false);
@@ -799,7 +811,7 @@ public:
     // filament orders (empty for Auto), the print sequence and spiral vase (0 as the global setting,
     // 1 on, which asks for confirmation, 2 off), then the dirty state and the update that follow.
     void apply_plate_settings(int plate_index, BedType bed_type, const std::vector<int>& first_layer_seq,
-                              const std::vector<LayerPrintSequence>& other_layers_seq, PrintSequence print_seq, int spiral_choice);
+                              const std::vector<LayerPrintSequence>& other_layers_seq, PrintSequence print_seq, int spiral_choice, const std::string& build_plate = {});
     void open_filament_map_setting_dialog(wxCommandEvent &evt);
     void on_change_color_mode(SimpleEvent& evt);
 	void eject_drive();
@@ -834,6 +846,8 @@ public:
     std::vector<Slic3r::ColorRGBA> get_extruders_colors();
     // BBS
     void on_bed_type_change(BedType bed_type);
+    // OpenPrintHQ: the plate the open project prints on.
+    void set_project_plate(const PlateChoice& choice);
 
     bool update_filament_colors_in_full_config();
     void config_change_notification(const DynamicPrintConfig &config, const std::string& key);

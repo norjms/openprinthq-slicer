@@ -34,6 +34,8 @@ Neither download carries Apple's or Microsoft's approval yet, so the first start
 - `src/slic3r/GUI/OpenPrintHQ/`: the hub client, windows and pages' app side. Hooks in OrcaSlicer's own files are kept small.
 - `resources/web/openprinthq/`: the windows themselves.
 - `src/libslic3r/OpenPrintHQ/`: the setup code, and the hub's filaments as a vendor of system profiles.
+- `resources/openprinthq/build_plates.json`: build plates by other makers, with the bed temperatures their makers give and the page
+  each comes from; `src/libslic3r/BuildPlates.*` puts them in the sliced file.
 - `scripts/openprinthq/`: the colors, for use again after taking in a new OrcaSlicer, and `release.py`, which signs a release.
 
 Build it as OrcaSlicer is built (`README-OrcaSlicer.md`).

@@ -337,6 +337,7 @@ static std::vector<std::string> s_project_options {
     "wipe_tower_x",
     "wipe_tower_y",
     "curr_bed_type",
+    "build_plate",
     "flush_multiplier",
     // Fast-purge mode: project-level purge control, inert at Default.
     "flush_multiplier_fast",
@@ -6857,6 +6858,9 @@ void PresetBundle::load_config_file_config(const std::string &name_or_path, bool
         // Load the project config values. In published mode only the plate/bed geometry keys
         // cross over (the receiver must not inherit the author's filament/purge data).
         this->project_config.apply_only(config, is_published ? s_project_options_published : s_project_options);
+        // OpenPrintHQ: a project that names no other maker's plate is not on the one the project before it was on.
+        if (!is_published && !config.has("build_plate"))
+            this->project_config.set_key_value("build_plate", new ConfigOptionString());
         // Older projects inherit one-element mixed defaults, regardless of their filament count.
         if (!is_published)
             resize_mixed_filament_metadata(this->project_config, num_filaments, num_filaments);

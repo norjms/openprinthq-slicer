@@ -169,6 +169,22 @@ bool HubPrinters::picked_by_hand(const std::string& model) const
 
 bool HubPrinters::is_hub_preset(const std::string& preset) const { return !wxGetApp().app_config->get(SECTION, preset).empty(); }
 
+std::string HubPrinters::id_of_preset(const Preset& preset)
+{
+    const GUI_App& app = wxGetApp();
+    if (const std::string id = app.app_config->get(SECTION, preset.name); !id.empty())
+        return id;
+    if (!app.app_config->has_section(SECTION))
+        return {};
+    const std::string     model = preset.config.opt_string("printer_model");
+    std::set<std::string> ids;
+    for (const auto& [name, id] : app.app_config->get_section(SECTION))
+        if (const Preset* there = app.preset_bundle->printers.find_preset(name, false); there != nullptr && !model.empty() && there->config.opt_string("printer_model") == model)
+            ids.insert(id);
+    const std::string picked = app.app_config->get(PICKED);
+    return ids.size() == 1 ? *ids.begin() : ids.count(picked) != 0 ? picked : std::string();
+}
+
 bool HubPrinters::in_charge() const
 {
     if (!HubClient::get().known())

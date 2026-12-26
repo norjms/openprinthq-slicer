@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>My build plates</title><link rel="stylesheet" href="ophq.css"><script src="host.js"></script>
+<style>
+main { display: grid; grid-template-columns: minmax(330px, 5fr) minmax(420px, 7fr); gap: 16px; padding: 0 24px 14px; }
+#list, #side { min-height: 0; overflow: auto; } #side { display: grid; gap: 14px; align-content: start; }
+#list h3 { margin: 16px 4px 6px; color: var(--muted); font-weight: 600; } #list h3:first-child { margin-top: 0; }
+.plate { display: flex; align-items: center; gap: 10px; border: 1px solid transparent; border-radius: 12px; padding: 2px 10px 2px 12px; }
+.plate:hover { background: rgba(143, 211, 255, .08); } .plate.on { border-color: var(--accent); background: rgba(45, 96, 132, .4); }
+.plate input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; flex: none; }
+.plate button { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 8px 2px; border-radius: 8px; font-weight: 500; display: flex; gap: 8px; align-items: center; } .plate button:hover:not(:disabled) { background: none; }
+.plate.off button { color: var(--muted); }
+.ask { margin: 2px 0 8px 8px; display: grid; gap: 8px; } .ask button { padding: 8px 12px; font-size: 13px; }
+#printers { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 8px 16px; align-items: center; margin-top: 12px; } #printers select { padding-top: 8px; padding-bottom: 8px; text-overflow: ellipsis; }
+@media (max-width: 1000px) { #printers { grid-template-columns: max-content minmax(0, 1fr); } }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; } th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 4px 10px 4px 0; } td { padding: 6px 10px 6px 0; border-top: 1px solid var(--line); vertical-align: top; } td.n { white-space: nowrap; font-weight: 600; }
+#detail .row { margin-bottom: 4px; } #detail p { margin-top: 8px; }
+</style></head><body>
+<header class="top"><div class="grow"><h1>My build plates</h1><p class="muted">Tick the plates you own. The plate picker lists those and no others.</p></div></header>
+<main><div id="list" class="card"></div>
+<div id="side"><section class="card"><h2>Default plate</h2><p class="muted small">New projects and printer switches start with it. A project you open keeps its own plate.</p><div id="printers"></div></section>
+<section class="card" id="detail"></section></div></main>
+<footer><span class="grow muted small" id="said" role="status"></span><button class="main" id="done">Done</button></footer>
+<script>
+let state = { standard: [], plates: [], printers: [], current: "" }, open = "", asking = "";
+const every = () => [...state.standard, ...state.plates];
+const named = (id) => { const plate = every().find((p) => p.id === id); return plate ? (plate.maker ? `${plate.maker} ${plate.name}` : plate.name) : id; };
+const degrees = (row) => row.low === row.high ? `${row.low} °C` : `${row.low} to ${row.high} °C`;
+const starts = (id) => state.printers.filter((printer) => printer.start === id);
+const listing = (names) => names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join("");
+
+function tick(plate, on, box) {
+  const printers = starts(plate.id);
+  if (!on && !every().some((p) => p.mine && p.id !== plate.id)) { box.checked = true; $("#said").textContent = "One plate has to stay on your list."; return; }
+  if (!on && printers.length && asking !== plate.id) { box.checked = true; asking = plate.id; draw(); $(".ask button")?.focus(); return; }
+  plate.mine = on; asking = "";
+  if (!on) printers.forEach((printer) => { printer.start = ""; });
+  host.post({ command: "own", plate: plate.id, on, printers: on ? [] : printers.map((printer) => printer.key) });
+  $("#said").textContent = on ? `${named(plate.id)} is on your list.` : `${named(plate.id)} is off your list.${plate.id === state.current ? " The open project stays on it until you pick another plate." : ""}`;
+  draw();
+}
+function line(plate) {
+  const box = el("input", { type: "checkbox", checked: plate.mine, onchange: (event) => tick(plate, event.target.checked, event.target) });
+  box.setAttribute("aria-label", `I own the ${named(plate.id)}`);
+  const row = el(`div.plate${plate.id === open ? ".on" : ""}${plate.mine ? "" : ".off"}`, {}, box,
+    el("button", { onclick: () => { open = plate.id; draw(); } }, el("span.cut", {}, plate.name),
+      plate.id === state.current && el("span.pill.good", {}, "In this project"), starts(plate.id).length > 0 && el("span.pill", {}, `Default: ${listing(starts(plate.id).map((p) => p.name))}`)));
+  if (asking !== plate.id) return [row];
+  const printers = listing(starts(plate.id).map((p) => p.name));
+  return [row, el("div.note.ask", { role: "alert" }, `It's the default for ${printers}. Without it, ${starts(plate.id).length > 1 ? "they start" : "it starts"} with the plate used last.`,
+    el("div.row", {}, el("button", { onclick: () => tick(plate, false, box) }, "Take it off"), el("button.plain", { onclick: () => { asking = ""; draw(); } }, "Keep it")))];
+}
+function group(title, plates) { return plates.length ? [el("h3", {}, title), ...plates.flatMap(line)] : []; }
+
+function printers() {
+  $("#printers").replaceChildren(...state.printers.flatMap((printer) => {
+    const id = `start-${printer.key}`, choices = every().filter((p) => (p.mine || p.id === printer.start) && printer.plates.includes(p.id) && (!printer.own || p.maker));
+    const pick = el("select", { id, onchange: (event) => { printer.start = event.target.value; host.post({ command: "start_with", printer: printer.key, plate: printer.start });
+      $("#said").textContent = printer.start ? `${printer.name} starts with the ${printer.start === printer.own ? "printer's own plate" : named(printer.start)}.` : `${printer.name} starts with the plate used last.`; draw(); } },
+      el("option", { value: "" }, "The plate used last"), printer.own && el("option", { value: printer.own }, "The printer's own plate"), ...choices.map((p) => el("option", { value: p.id }, named(p.id))));
+    pick.value = printer.start;
+    const label = el("label", {}, printer.name); label.htmlFor = id;
+    return [label, pick];
+  }));
+}
+
+function detail() {
+  const plate = every().find((p) => p.id === open), box = $("#detail");
+  if (!plate) return box.replaceChildren(el("p.muted", {}, "Pick a plate to see its temperatures."));
+  const top = el("div.row", {}, el("h2.grow", {}, named(plate.id)), plate.page && el("button", { onclick: () => host.post({ command: "page", plate: plate.id }) }, `${plate.maker}'s page`));
+  if (!plate.maker) return box.replaceChildren(top, el("p", {}, "One of the slicer's own plate types. Its bed temperatures are in each filament's settings."));
+  const says = (row) => ({ range: degrees(row), own: "The filament's own temperature", off: "No heat", yes: "Fine, no temperature given", no: "Not for this plate" })[row.bed] || "";
+  const does = (row) => row.bed === "no" ? "Warns before you slice" : row.first === row.other ? `${row.other} °C` : `${row.first} °C, then ${row.other} °C`;
+  const why = (row) => row.note || ({ range: `${plate.maker} says ${degrees(row)}`, own: `${plate.maker} says to use the filament's own`, off: `${plate.maker} says no heat; 25 °C leaves the bed off`, no: `${plate.maker} says it isn't for this plate` })[row.bed] || `${plate.maker} gives no temperature, so it keeps the filament's own`;
+  const rows = plate.filaments || [];
+  box.replaceChildren(...[top,
+    !plate.numbers && el("p.note", {}, `${plate.maker} gives no recommended temperatures for this plate. Your filaments keep their own.`),
+    plate.note && el("p", {}, plate.note),
+    plate.project.length > 0 && el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "This project"), el("th", {}, "Bed"), el("th", {}, "Why"))),
+      el("tbody", {}, ...plate.project.map((row) => el("tr", {}, el("td", {}, row.name), el(`td.n${row.bed === "no" ? ".warn" : ""}`, {}, does(row)), el("td.small.muted", {}, why(row)))))),
+    rows.length > 0 && el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, `${plate.maker} says`), el("th", {}, "Bed"), el("th", {}, ""))),
+      el("tbody", {}, ...rows.map((row) => el("tr", {}, el("td", {}, row.filament), el(`td.n${row.bed === "no" ? ".warn" : ""}`, {}, says(row)), el("td.small.muted", {}, row.note))),
+        plate.others === "no" && el("tr", {}, el("td", {}, "Anything else"), el("td.n.warn", {}, "Not for this plate"), el("td", {}, "")))),
+    plate.numbers && el("p.small.muted", {}, plate.cold ? "This plate is made for low temperatures, so the bed takes the middle of the range." : "Inside the range, a filament keeps its own temperature. Outside it, the bed takes the nearest end of the range."),
+    !plate.named && el("p.small.muted", {}, `${plate.maker} doesn't name a plate type for the slicer, so it prints as a smooth plate, with no change to the first layer's height.`)].filter(Boolean));
+}
+function draw() {
+  const list = $("#list"), at = list.scrollTop, makers = [...new Set(state.plates.map((p) => p.maker))];
+  list.replaceChildren(...group("Standard plates", state.standard), ...makers.flatMap((maker) => group(maker, state.plates.filter((p) => p.maker === maker))));
+  list.scrollTop = at; printers(); detail();
+}
+host.on("start", (message) => { state = message; open = message.current || state.standard[0].id; draw(); });
+$("#done").onclick = () => host.close();
+</script></body></html>

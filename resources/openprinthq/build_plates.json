@@ -1,0 +1,102 @@
+{
+  "about": "Build plates by other makers, with the bed temperatures the maker gives on its own pages, in Celsius. A filament has [lowest, highest]; \"own\" where the maker says to use the filament's own temperature; \"off\" for an unheated bed; \"yes\" where the maker lists it without a temperature; \"no\" where the maker says the plate isn't for it. One that isn't listed is one the maker says nothing about, or \"others\" where it does. type: the plate type to print as; large_type: the same on beds wider than 300 mm. cold: made for low temperatures, so the middle of the range is taken and not the filament's usual temperature.",
+  "plates": [
+    {
+      "id": "biqu-cryogrip-pro-glacier", "maker": "BIQU", "name": "CryoGrip Pro Glacier", "type": "High Temp Plate", "cold": true,
+      "page": "https://biqu.equipment/products/biqu-panda-buildplate-cryogrip-pro", "read": "2026-12-26",
+      "filaments": {
+        "PLA": [45, 55], "PETG": [60, 75], "ABS": "own", "TPU": "own", "PVA": "own", "PA": "own",
+        "PLA Silk": {"bed": [45, 55], "note": "BIQU says to avoid a lot of silk PLA on it, since it can leave marks on the surface."}
+      }
+    },
+    {
+      "id": "biqu-cryogrip-pro-frostbite", "maker": "BIQU", "name": "CryoGrip Pro Frostbite", "type": "High Temp Plate", "type_named": false, "cold": true,
+      "page": "https://biqu.equipment/products/biqu-panda-buildplate-cryogrip-pro", "read": "2026-12-26",
+      "note": "Don't clean it with alcohol.",
+      "filaments": {"PLA": [30, 50], "PETG": [50, 70], "ABS": [100, 100]}, "others": "no"
+    },
+    {
+      "id": "biqu-cryogrip-standard", "maker": "BIQU", "name": "CryoGrip Standard", "type": "High Temp Plate", "type_named": false, "cold": true,
+      "page": "https://biqu.equipment/products/biqu-panda-buildplate-cryogrip-pro", "read": "2026-12-26",
+      "filaments": {"PLA": [30, 50], "PETG": [50, 70]}, "others": "no"
+    },
+    {
+      "id": "biqu-cryogrip-omni", "maker": "BIQU", "name": "CryoGrip Omni", "type": "High Temp Plate", "type_named": false, "read": "2026-12-26", "filaments": {}
+    },
+    {
+      "id": "biqu-pyrogrip", "maker": "BIQU", "name": "PyroGrip", "type": "Textured PEI Plate",
+      "page": "https://biqu.equipment/products/biqu-pyrogrip-build-plate", "read": "2026-12-26",
+      "filaments": {"PLA": [60, 65], "PETG": [70, 80], "ABS": [90, 100], "ASA": [90, 100], "TPU": "yes", "PLA Silk": "yes", "PA": "yes"}
+    },
+    {
+      "id": "biqu-pyrogrip-eco", "maker": "BIQU", "name": "PyroGrip Eco", "type": "Textured PEI Plate", "read": "2026-12-26",
+      "note": "BIQU gives only what it tested with (PLA 55, PETG 70, ABS 100), not a recommendation.",
+      "filaments": {}
+    },
+    {
+      "id": "biqu-panda-designer", "maker": "BIQU", "name": "Panda Designer Series", "type": "High Temp Plate",
+      "page": "https://biqu.equipment/collections/for-bambu-lab-printers/products/biqu-panda-buildplate-designer-series", "read": "2026-12-26",
+      "filaments": {"PLA": [60, 65], "PETG": [70, 80], "TPU": "yes"}
+    },
+    {
+      "id": "biqu-panda-build-plate", "maker": "BIQU", "name": "Panda Build Plate", "type": "High Temp Plate", "type_named": false, "read": "2026-12-26", "filaments": {}
+    },
+    {
+      "id": "biqu-sss", "maker": "BIQU", "name": "SSS Super Spring Steel", "type": "High Temp Plate", "type_named": false, "read": "2026-12-26", "filaments": {}
+    },
+    {
+      "id": "biqu-pei-magnetic", "maker": "BIQU", "name": "PEI Magnetic", "type": "High Temp Plate", "type_named": false, "read": "2026-12-26", "filaments": {}
+    },
+    {
+      "id": "darkmoon-cfx", "maker": "Darkmoon", "name": "CFX", "type": "High Temp Plate", "max_nozzle": 280,
+      "page": "https://darkmoon3d.com/pages/darkmoon-cfx-carbon-fiber-build-plate-user-guide", "read": "2026-12-26",
+      "note": "A nozzle over 280 °C can deform it.",
+      "filaments": {
+        "PLA": [60, 65], "PETG": [75, 80], "PCTG": [75, 80], "TPU": "off", "ABS": [105, 120], "ASA": [105, 120], "PC": [100, 110], "PET": [100, 110], "PA": [100, 110],
+        "PPS": [100, 110], "PP": {"bed": [70, 100], "note": "Darkmoon says to always use a PP glue with it."}
+      }
+    },
+    {
+      "id": "darkmoon-g10-black", "maker": "Darkmoon", "name": "G10 (black)", "type": "High Temp Plate",
+      "page": "https://darkmoon3d.com/products/bambu-lab-g10-build-plate", "read": "2026-12-26",
+      "filaments": {"PLA": [50, 60], "PETG": [65, 75], "PCTG": [65, 75], "TPU": "off", "ABS": [100, 120], "ASA": [100, 120], "PC": "no", "PET": "no", "PA": "no", "PPS": "no", "PP": "no"}
+    },
+    {
+      "id": "darkmoon-g10-white", "maker": "Darkmoon", "name": "G10 (white)", "type": "Textured PEI Plate",
+      "page": "https://darkmoon3d.com/products/bambu-lab-g10-build-plate", "read": "2026-12-26",
+      "filaments": {"PLA": [50, 60], "PETG": [65, 75], "PCTG": [65, 75], "TPU": "off", "ABS": [100, 120], "ASA": [100, 120], "PC": "no", "PET": "no", "PA": "no", "PPS": "no", "PP": "no"}
+    },
+    {
+      "id": "darkmoon-ice", "maker": "Darkmoon", "name": "ICE", "type": "Textured Cool Plate", "cold": true,
+      "page": "https://darkmoon3d.com/products/darkmoon-ice", "read": "2026-12-26",
+      "note": "No glue, alcohol or soap on it.",
+      "filaments": {"PLA": [25, 60], "PETG": [30, 70], "TPU": {"bed": "no", "note": "Darkmoon says TPU bonds to it for good."}}, "others": "no"
+    },
+    {
+      "id": "darkmoon-lux", "maker": "Darkmoon", "name": "LUX", "type": "High Temp Plate",
+      "page": "https://darkmoon3d.com/pages/darkmoon-lux-build-plate-user-guide", "read": "2026-12-26",
+      "filaments": {
+        "PLA": [55, 60], "PETG": {"bed": [70, 80], "note": "Darkmoon says to always use glue with it, or the plate is damaged for good."}, "TPU": "off",
+        "ABS": {"bed": [100, 100], "note": "Darkmoon says to use glue with it."}, "ASA": {"bed": [100, 100], "note": "Darkmoon says to use glue with it."},
+        "PC": {"bed": [100, 100], "note": "Darkmoon says to use glue with it."}, "PA": {"bed": [100, 110], "note": "Darkmoon says to use glue with it."},
+        "PET": "no", "PPS": "no", "PP": "no"
+      }
+    },
+    {
+      "id": "darkmoon-satin", "maker": "Darkmoon", "name": "Satin", "type": "Textured PEI Plate", "large_type": "High Temp Plate",
+      "page": "https://darkmoon3d.com/pages/darkmoon-satin-build-plate-user-guide", "read": "2026-12-26",
+      "filaments": {
+        "PLA": [55, 60], "PETG": [70, 80], "PCTG": [70, 80], "TPU": "off", "ABS": [100, 100], "ASA": [100, 100],
+        "PC": {"bed": [100, 100], "note": "Darkmoon says to always use a release agent with it, or it can damage the plate."},
+        "PA": [100, 110], "PET": [100, 110], "PP": "no",
+        "PPS": {"bed": "yes", "note": "Darkmoon's own pages disagree on whether it suits this plate."}
+      }
+    },
+    {
+      "id": "darkmoon-duo", "maker": "Darkmoon", "name": "DUO (CFX and Satin)", "type": "High Temp Plate", "type_named": false,
+      "page": "https://darkmoon3d.com/pages/plate-comparison", "read": "2026-12-26",
+      "note": "Darkmoon gives no temperatures for it. Pick CFX or Satin here to print by the numbers for that side.",
+      "filaments": {}
+    }
+  ]
+}
