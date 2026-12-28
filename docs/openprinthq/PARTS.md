@@ -30,7 +30,7 @@ is under AGPL-3.0 (`LICENSE.txt`), and each part below allows that.
 | libpng | libpng license |
 | NLopt | LGPL-2.1-or-later and MIT |
 | Open CASCADE | LGPL-2.1 with the Open CASCADE exception |
-| Python | PSF-2.0 |
+| Python | PSF-2.0; it brings libffi (MIT) and SQLite (public domain) |
 | Qhull | Qhull license |
 | SolveSpace library | GPL-3.0-or-later |
 | wxWidgets, wxInspector | wxWindows Library Licence |
@@ -61,6 +61,6 @@ is under AGPL-3.0 (`LICENSE.txt`), and each part below allows that.
 | FFmpeg 7.0 (`avcodec`, `avformat`, `avutil`, `swresample`, `swscale` and others) | [FFmpeg-Builds-Orca](https://github.com/Noisyfox/FFmpeg-Builds-Orca), built from FFmpeg's source | GPL-3.0-or-later |
 | uv | [astral-sh/uv](https://github.com/astral-sh/uv), checked against a fixed checksum | Apache-2.0 or MIT |
 | WebView2 loader | Microsoft's WebView2 SDK | BSD-3-Clause |
-| Visual C++ runtime, when the installer carries it | Microsoft | part of the system, redistributable |
+| Visual C++ runtime | Microsoft | part of the system, redistributable |
 
 Bambu Lab's closed networking plugin is not in the installer, and nothing in the app needs it.
