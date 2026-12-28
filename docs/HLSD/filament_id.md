@@ -400,6 +400,12 @@ those sites read is Bambu's and stays verbatim — `white_fila_ids` in
 `resources/printers/<model>.json`, `fila_id` in
 `resources/profiles/BBL/filament/filaments_color_codes.json`.
 
+**Stand-ins.** A printer given an id it can't look up knows nothing about the filament. For products that Bambu's catalog
+doesn't have, `resources/printers/bambu_filament_stand_ins.json` (kept by hand) names the closest one it does, and
+`to_printer` holds both tables. Only what a printer reads goes through it: the sent payloads and the `bambu_filament_ids`
+placeholder of G-code. It works one way: the printer's screen and its reports then say the stand-in's name, such as Generic
+PETG for Push Plastic PETG. The 3mf keeps the filament's own id, which hubs and spool lists read.
+
 `tests/slic3rutils/test_bambu_filament_ids.cpp` covers the lookups, the payload rewrite and the
 Bambu-specific rules. `orcaslicer_discover_tests` registers a Catch2 tag as a CTest **label**,
 not as part of the test name, so `-R` matches nothing here and the filter is `-L`:

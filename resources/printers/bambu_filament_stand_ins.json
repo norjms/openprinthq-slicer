@@ -1,0 +1,6 @@
+{
+  "about": "What a Bambu printer is told about a filament its catalog doesn't have: the id of the closest one it knows. One way only, and never in bambu_filament_ids.json, which is generated and one to one.",
+  "filaments": {
+    "OFAC57mK": { "bambu_id": "GFG99", "vendor": "Push Plastic", "type": "PETG", "name": "Push Plastic PETG", "stands_in": "Generic PETG" }
+  }
+}

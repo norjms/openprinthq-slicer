@@ -12,10 +12,17 @@ namespace Slic3r {
 struct BambuFilamentIdMap
 {
     std::unordered_map<std::string, std::string> to_bambu, to_orca;
+    // to_bambu, and for filaments Bambu's catalog doesn't have the closest one it does
+    // (resources/printers/bambu_filament_stand_ins.json). Only for what a printer reads.
+    std::unordered_map<std::string, std::string> to_printer;
 };
 const BambuFilamentIdMap &bambu_filament_id_map();
 
 // Bambu's catalog id of an Orca filament id, or the id as it is when the map has no row for it.
 std::string bambu_filament_id(const std::string &orca_filament_id);
+
+// The same for what a printer reads, where a filament missing from Bambu's catalog goes as its stand-in: a printer knows
+// nothing about an id it can't look up. Compare and look up with bambu_filament_id() instead.
+std::string bambu_filament_id_for_printer(const std::string &orca_filament_id);
 
 } // namespace Slic3r

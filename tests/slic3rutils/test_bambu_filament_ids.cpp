@@ -5,6 +5,7 @@
 #include <string>
 
 #include <catch2/catch_test_macros.hpp>
+#include "libslic3r/BambuFilamentIds.hpp"
 #include "libslic3r/Utils.hpp"
 #include "slic3r/Utils/BBLPrinterAgent.hpp"
 #include "slic3r/Utils/OrcaPrinterAgent.hpp"
@@ -101,4 +102,19 @@ TEST_CASE("Payload rewrite covers the nozzle rack status and the auto nozzle map
     CHECK(outbound["print"]["nozzle_info"][0]["cate"] == "GFG96");
     CHECK(outbound["print"]["nozzle_info"][1]["cate"] == "");                         // empty nozzle
     CHECK(outbound["print"]["ams_mapping"] == json::parse("[65535,65024]"));
+}
+
+TEST_CASE("A filament Bambu's catalog doesn't have goes to the printer as its stand-in", "[BambuFilamentIds]")
+{
+    const ScopedRepoResourcesDir repo_resources;
+    const std::string push = "OFAC57mK"; // Push Plastic PETG
+    const std::string setting = R"({"print":{"command":"ams_filament_setting","tray_info_idx":")" + push + R"(","tray_type":"PETG"}})";
+    CHECK(json::parse(BBLPrinterAgent::from_orca_payload(setting))["print"]["tray_info_idx"] == "GFG99");
+    CHECK(bambu_filament_id_for_printer(push) == "GFG99");
+    CHECK(bambu_filament_id_for_printer(orca_id_of("GFB00")) == "GFB00");
+    CHECK(bambu_filament_id_for_printer("OFnotarow") == "OFnotarow");
+
+    // Looking up and comparing still see the filament itself, and Generic PETG stays Generic PETG.
+    CHECK(BBLPrinterAgent().from_orca_filament_id(push) == push);
+    CHECK(BBLPrinterAgent().to_orca_filament_id("GFG99") == orca_id_of("GFG99"));
 }
