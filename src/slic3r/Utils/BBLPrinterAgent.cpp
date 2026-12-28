@@ -212,7 +212,7 @@ std::string BBLPrinterAgent::to_orca_payload(std::string json_text)
 
 std::string BBLPrinterAgent::from_orca_payload(std::string json_text)
 {
-    return rewrite_filament_ids(std::move(json_text), bambu_filament_id_map().to_bambu);
+    return rewrite_filament_ids(std::move(json_text), bambu_filament_id_map().to_printer);
 }
 
 BBLPrinterAgent::BBLPrinterAgent() = default;

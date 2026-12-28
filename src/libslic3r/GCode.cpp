@@ -3953,7 +3953,7 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
         std::vector<std::string> bambu_ids;
         bambu_ids.reserve(filament_ids->values.size());
         for (const std::string &id : filament_ids->values)
-            bambu_ids.emplace_back(bambu_filament_id(id));
+            bambu_ids.emplace_back(bambu_filament_id_for_printer(id));
         this->placeholder_parser().set("bambu_filament_ids", new ConfigOptionStrings(std::move(bambu_ids)));
     }
 

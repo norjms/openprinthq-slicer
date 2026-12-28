@@ -31,6 +31,22 @@ const BambuFilamentIdMap &bambu_filament_id_map()
             BOOST_LOG_TRIVIAL(error) << "Bambu filament id map unreadable, ids pass through untranslated: " << e.what();
             m = {};
         }
+
+        // Filaments the catalog doesn't have. One way: the printer reports the stand-in, which stays what it is.
+        m.to_printer = m.to_bambu;
+        const std::string stand_ins = resources_dir() + "/printers/bambu_filament_stand_ins.json";
+        try {
+            boost::nowide::ifstream file(stand_ins);
+            if (file.is_open()) {
+                nlohmann::json doc;
+                file >> doc;
+                for (const auto &[orca_filament_id, row] : doc.at("filaments").items())
+                    m.to_printer.emplace(orca_filament_id, row.at("bambu_id").get<std::string>());
+            }
+        } catch (const std::exception &e) {
+            BOOST_LOG_TRIVIAL(error) << "Bambu filament stand-ins unreadable, those ids pass through: " << e.what();
+            m.to_printer = m.to_bambu;
+        }
         return m;
     }();
     return map;
@@ -39,6 +55,13 @@ const BambuFilamentIdMap &bambu_filament_id_map()
 std::string bambu_filament_id(const std::string &orca_filament_id)
 {
     const auto &map = bambu_filament_id_map().to_bambu;
+    const auto  it  = map.find(orca_filament_id);
+    return it != map.end() ? it->second : orca_filament_id;
+}
+
+std::string bambu_filament_id_for_printer(const std::string &orca_filament_id)
+{
+    const auto &map = bambu_filament_id_map().to_printer;
     const auto  it  = map.find(orca_filament_id);
     return it != map.end() ? it->second : orca_filament_id;
 }
