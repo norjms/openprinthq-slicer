@@ -17,6 +17,7 @@ import argparse, collections, json, pathlib, re, subprocess, sys, urllib.parse, 
 UPSTREAM = "https://github.com/OrcaSlicer/OrcaSlicer.git"
 TAG = "nightly-builds"    # OrcaSlicer moves this tag to the commit its nightly was built from
 OURS = ("src/slic3r/GUI/OpenPrintHQ/", "src/libslic3r/OpenPrintHQ/", "src/libslic3r/BuildPlates")
+WORKFLOWS = ".github/workflows/"
 RECORD = pathlib.Path(__file__).with_name("nightly.json")
 PRS = pathlib.Path(__file__).with_name("prs.json")
 PRINTERS = ("P3C", "H3C", "H2C", "H2D", "Snapmaker U1", "MK4S")    # the printers in use, as pull request titles name them
@@ -36,7 +37,21 @@ def fetch():
 
 
 def names(a, b, *paths):
-    return set(git("diff", "--name-only", a, b, "--", *paths).split("\n")) - {""}
+    return {f for f in git("diff", "--name-only", a, b, "--", *paths).split("\n") if f and not f.startswith(WORKFLOWS)}
+
+
+def drop_workflows():
+    """OrcaSlicer's own GitHub workflows (its bots, its releases, its checks) never run here, so none of them is kept."""
+    theirs = [f for f in set(git("ls-files", WORKFLOWS).split("\n")) - {""} if not f.startswith(WORKFLOWS + "openprinthq-")]
+    if theirs:
+        git("rm", "-q", "-f", "--", *theirs)
+
+
+def merged(done, then):
+    drop_workflows()
+    left = git("diff", "--name-only", "--diff-filter=U").split()
+    print("Conflicts: resolve them, then commit.\n" + "\n".join(left) if left else
+          "Merged, not committed yet." if done.returncode in (0, 1) else "The merge did not start: see above.", then, sep="\n")
 
 
 def show(ref, path):
@@ -101,7 +116,7 @@ def merge():
     RECORD.write_text(json.dumps({"nightly": new, "of": git("log", "-1", "--format=%cI", new).strip(), "before": before}, indent=2) + "\n")
     done = subprocess.run(["git", "merge", "--no-ff", "--no-commit", new])
     git("add", str(RECORD))
-    print("Merged, not committed yet." if done.returncode == 0 else "Conflicts: resolve them, then commit.", "After that: nightly.py verify")
+    merged(done, "After that: nightly.py verify")
 
 
 def changes(a, b, path):
@@ -196,7 +211,7 @@ def take(number):
     done = subprocess.run(["git", "merge", "--no-ff", "--no-commit", ref])
     PRS.write_text(json.dumps(dict(sorted(known.items(), key=lambda item: int(item[0]))), indent=2, ensure_ascii=False) + "\n")
     git("add", str(PRS))
-    print("Merged, not committed yet." if done.returncode == 0 else "Conflicts: resolve them, then commit.", "Then build, and slice the comparison projects before the next one.")
+    merged(done, "Then build, and slice the comparison projects before the next one.")
 
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

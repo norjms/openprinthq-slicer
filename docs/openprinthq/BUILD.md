@@ -94,8 +94,18 @@ own. Then, from the same commit:
 | | made with | file |
 |---|---|---|
 | Mac | `build_release_macos.sh`, then the disk image | `OpenPrintHQ_Mac_arm64_V<version>.dmg` |
-| Windows | `build_release_vs.bat` and the installer | `OpenPrintHQ_Windows_Installer_V<version>_x64.exe` |
+| Windows | the workflow "Windows installer" on GitHub (below) | `OpenPrintHQ_Windows_Installer_V<version>_x64.exe` |
 | Linux | `./build_linux.sh -g -sirlL` | `OpenPrintHQ_Linux_V<version>_x64.AppImage` |
+
+Windows is built only on GitHub's own machines, by `.github/workflows/openprinthq-windows.yml`, because the project that signs it
+accepts nothing else. The workflow builds the libraries (kept for the next run until `deps/` changes), the app and its tests, runs
+the tests, packs the installer, installs, starts and removes it, and lists every program file in it. By hand:
+
+    gh workflow run openprinthq-windows.yml
+
+leaves the installer with the run, to try before the release. The tag `v<version>`, pushed on the commit that all three are built
+from, runs it again and puts the installer on that version's draft release. A tag that isn't `OPHQ_VERSION` stops there. When a
+library in `deps/` or `deps_src/` is new or gone, `docs/openprinthq/PARTS.md` changes with it.
 
 Linux is an AppImage: one file for every distribution instead of a package for each, and the kind the app's own update
 check knows. It uses the system's GTK and WebKitGTK 4.1 and needs glibc 2.38 (Ubuntu 24.04, Fedora 39, Debian 13 or later).
@@ -115,6 +125,8 @@ that failed its tests stays out, and the notes say so.
 Before it goes out, look through the files, the notes and the update feed for anything private: mail addresses, keys,
 the addresses of anyone's hub or printers. A Mac disk image signed with a personal certificate shows its owner's mail
 address, so it is never the one that is published.
+
+The Windows installer is on the draft release already (step 6). Take it from there, and sign and add the rest:
 
     python3 scripts/openprinthq/release.py --help
 
