@@ -458,12 +458,16 @@ TEST_CASE("AppConfig keeps only the preview drag modes it knows", "[AppConfig]")
     }
 }
 
-TEST_CASE("Signing in releases the pre-wizard stealth default", "[AppConfig]") {
+// OpenPrintHQ: the app talks to the person's own hub alone, so the other clouds stay off whatever is set.
+TEST_CASE("Stealth mode stays on, signed in or not", "[AppConfig]") {
     AppConfig config;
     CHECK(config.get_stealth_mode());
 
     config.set_cloud_logged_in(true);
-    CHECK_FALSE(config.get_stealth_mode());
+    CHECK(config.get_stealth_mode());
+
+    config.set("app", "stealth_mode", false);
+    CHECK(config.get_stealth_mode());
 }
 
 TEST_CASE("The Stealth mode setting stays on after sign-in", "[AppConfig]") {

@@ -1,0 +1,147 @@
+name: Windows installer
+
+# Builds, tests and packs the Windows installer on GitHub's own machines (docs/openprinthq/BUILD.md, step 6).
+# Run by hand it leaves the installer with the run. A tag vVERSION also puts it on that version's release, which
+# stays a draft until the Mac and Linux files and the update signatures are on it too.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NSIS_VERSION: "3.13"
+  NSIS_SHA256: BA63DFFC4410EE89193E1CB5A41989991BD77C61068DA17E3156D136B7B0B3D8
+
+jobs:
+  deps:
+    name: Libraries
+    runs-on: windows-2025
+    timeout-minutes: 350
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: key
+        shell: pwsh
+        run: '"key=windows-x64-clang-deps-${{ hashFiles(''deps/**'', ''build_win.bat'') }}" >> $env:GITHUB_OUTPUT'
+      - id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: deps/build/OrcaSlicer_dep
+          key: ${{ steps.key.outputs.key }}
+      - uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # latest
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          cmakeVersion: "~4.3.0"
+      - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
+        if: steps.cache.outputs.cache-hit != 'true'
+      - name: Build the libraries
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        # The whole path: src/CMakeLists.txt looks for the libraries too, and a short one starts at its own folder there.
+        run: .\build_win.bat -d --arch x64 --deps-dir "$pwd/deps/build" -l -x
+
+  installer:
+    name: App and installer
+    needs: deps
+    runs-on: windows-2025
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      id-token: write # with attestations: a signed statement of which commit and run made the installer
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: deps/build/OrcaSlicer_dep
+          key: ${{ needs.deps.outputs.key }}
+          fail-on-cache-miss: true
+      - uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # latest
+        with:
+          cmakeVersion: "~4.3.0"
+      - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
+      - name: NSIS
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'nsis.zip'
+          curl.exe -fsSL --retry 5 --retry-all-errors --retry-delay 15 -o $zip "https://downloads.sourceforge.net/project/nsis/NSIS%203/$env:NSIS_VERSION/nsis-$env:NSIS_VERSION.zip"
+          if ($LASTEXITCODE) { throw 'NSIS could not be downloaded' }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $env:NSIS_SHA256) { throw 'the NSIS download is not the one expected' }
+          Expand-Archive $zip $env:RUNNER_TEMP
+          Join-Path $env:RUNNER_TEMP "nsis-$env:NSIS_VERSION" >> $env:GITHUB_PATH
+      - name: The tag is this version's
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $v = [regex]::Match((Get-Content version.inc -Raw), 'set\(OPHQ_VERSION "([^"]+)"').Groups[1].Value
+          if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "version.inc says $v, the tag says $env:GITHUB_REF_NAME" }
+      - name: Build the app, its tests and the installer
+        shell: pwsh
+        run: |
+          $env:ORCA_BUILD_TIMESTAMP = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+          .\build_win.bat -s --tests -i --installer --arch x64 --build-dir build --deps-dir "$pwd/deps/build" -l -x
+      - name: Unit tests
+        shell: pwsh
+        run: ctest --test-dir build/tests -C Release --output-on-failure -j 4
+      - name: Install, start and remove it
+        shell: pwsh
+        run: |
+          $setup = @(Get-ChildItem build -Filter 'OpenPrintHQ_Windows_Installer_V*_x64.exe')
+          if ($setup.Count -ne 1) { throw "installers found: $($setup.Name)" }
+          $dir = Join-Path $env:RUNNER_TEMP 'app'
+          $p = Start-Process $setup[0].FullName -Wait -PassThru -ArgumentList '/S', "/D=$dir"
+          if ($p.ExitCode) { throw "the installer ended with $($p.ExitCode)" }
+          $exe = Join-Path $dir 'openprinthq.exe'
+          if (-not (Test-Path $exe)) { Get-ChildItem $dir; throw 'the app is not where it was installed' }
+          & $exe --help | Select-Object -First 3
+          # What is in the installer: every program file, who made it and who signed it.
+          Get-ChildItem $dir -Recurse -Include *.exe, *.dll, *.pyd | ForEach-Object {
+            $i = $_.VersionInfo
+            [pscustomobject]@{ File = $_.FullName.Substring($dir.Length + 1); Maker = $i.CompanyName; Product = $i.ProductName; Version = $i.FileVersion; License = $i.LegalCopyright }
+          } | Export-Csv parts.csv -NoTypeInformation
+          Get-Content parts.csv
+          Start-Process (Join-Path $dir 'uninstall.exe') -Wait -ArgumentList '/S', "_?=$dir"
+          if (Test-Path $exe) { throw 'the app is still there after it was removed' }
+          Get-FileHash $setup[0].FullName | Format-List
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: build/OpenPrintHQ_Windows_Installer_V*_x64.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-installer
+          path: build/OpenPrintHQ_Windows_Installer_V*_x64.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: parts
+          path: parts.csv
+          if-no-files-found: ignore
+
+  release:
+    name: Put it on the draft release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: installer
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: windows-installer
+      - run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "OpenPrintHQ ${GITHUB_REF_NAME#v}" --notes "Not finished yet."
+          if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft -q .isDraft)" != true ]; then echo "$GITHUB_REF_NAME is published already"; exit 1; fi
+          gh release upload "$GITHUB_REF_NAME" OpenPrintHQ_Windows_Installer_V*_x64.exe --clobber

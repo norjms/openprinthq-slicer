@@ -31,6 +31,12 @@ if (APPLE)
     target_link_libraries(test_common INTERFACE "-liconv -framework IOKit" "-framework CoreFoundation" -lc++)
 endif()
 
+if (WIN32)
+    # The static libcrypto opens the Windows certificate stores. The app gets the library through libcurl; a test
+    # that links libslic3r alone does not.
+    target_link_libraries(test_common INTERFACE crypt32)
+endif()
+
 # Copies runtime shared libraries next to each test executable. Handles both
 # single-config generators (CMAKE_BUILD_TYPE set) and multi-config generators
 # (Ninja Multi-Config, Visual Studio) where CMAKE_BUILD_TYPE is empty and DLLs
