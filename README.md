@@ -1,8 +1,10 @@
 # OpenPrintHQ for the desktop
 
 A slicer for one [OpenPrintHQ](https://github.com/norjms/openprinthq) hub. It slices on your computer and sends the plates
-to the hub's queue. It is made from [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) 2.6 and keeps its slicing, profiles
-and layout.
+to the hub's queue.
+
+**This is a changed OrcaSlicer.** It is made from [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) 2.6 and keeps its slicing,
+profiles and layout. OrcaSlicer's makers have no part in it: report problems with it here, not there.
 
 What differs from OrcaSlicer:
 
@@ -33,6 +35,20 @@ The downloads don't carry Apple's or Microsoft's approval yet, so the first star
 - **Windows:** when Windows says that it protected your PC, press **More info** and then **Run anyway**.
 - **Linux:** allow the file to run (`chmod +x`), then open it. It adds itself to the menu. It needs a distribution from 2024 or
   later, such as Ubuntu 24.04, Fedora 39 or Debian 13, with WebKitGTK 4.1, and says what to install when that is missing.
+
+## Remove it
+
+- **Windows:** Settings > Apps > Installed apps > OpenPrintHQ > Uninstall.
+- **Mac:** drag OpenPrintHQ from Applications to the Trash.
+- **Linux:** delete the AppImage. Its menu entry is `com.openprinthq.desktop.desktop` in `~/.local/share/applications`.
+
+Your settings stay in the app's own folder. [PRIVACY.md](PRIVACY.md) says where that is, and what the app sends where: to your
+hub, and to GitHub to look for a new version.
+
+## Signing
+
+The Windows installers are built on GitHub's own machines. [CODE_SIGNING.md](CODE_SIGNING.md) says what will be signed, by whom,
+and how to check a download until then. [docs/openprinthq/PARTS.md](docs/openprinthq/PARTS.md) lists every part and its license.
 
 ## Where things are
 
