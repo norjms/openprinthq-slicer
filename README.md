@@ -45,7 +45,9 @@ The downloads don't carry Apple's or Microsoft's approval yet, so the first star
 Your settings stay in the app's own folder. [PRIVACY.md](PRIVACY.md) says where that is, and what the app sends where: to your
 hub, and to GitHub to look for a new version.
 
-## Signing
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). The project is applying for this, and no release is signed yet.
 
 The Windows installers are built on GitHub's own machines. [CODE_SIGNING.md](CODE_SIGNING.md) says what will be signed, by whom,
 and how to check a download until then. [docs/openprinthq/PARTS.md](docs/openprinthq/PARTS.md) lists every part and its license.

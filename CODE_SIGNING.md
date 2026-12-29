@@ -1,5 +1,7 @@
 # Code signing policy
 
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
 OpenPrintHQ for the desktop is a changed OrcaSlicer: its slicing, profiles and most of its code are
 [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer)'s, and the OpenPrintHQ project adds the connection to a hub
 (`README.md` lists the differences). It is not made or approved by OrcaSlicer's makers.
