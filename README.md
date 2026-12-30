@@ -29,10 +29,8 @@ silicon, an installer for 64-bit Windows and an AppImage for 64-bit Linux. The a
 starts. On Mac and Windows it installs one when you say so, and refuses one that isn't signed with the project's own key; on
 Linux it opens the download.
 
-The downloads don't carry Apple's or Microsoft's approval yet, so the first start takes one more step:
-
-- **Mac:** open the app once, then open **System Settings > Privacy & Security** and press **Open Anyway**.
-- **Windows:** when Windows says that it protected your PC, press **More info** and then **Run anyway**.
+- **Mac:** open the disk image and drag the app to Applications. It is signed, and checked by Apple.
+- **Windows:** the installer doesn't carry Microsoft's approval yet. When Windows says that it protected your PC, press **More info** and then **Run anyway**.
 - **Linux:** allow the file to run (`chmod +x`), then open it. It adds itself to the menu. It needs a distribution from 2024 or
   later, such as Ubuntu 24.04, Fedora 39 or Debian 13, with WebKitGTK 4.1, and says what to install when that is missing.
 
