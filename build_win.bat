@@ -813,9 +813,9 @@ if "%build_slicer%" == "ON" (
 
         REM version.inc is the only place the version lives.
         set "orca_version="
-        for /f "tokens=3 delims=() " %%v in ('findstr /c:"SoftFever_VERSION " "%WP%\version.inc"') do set "orca_version=%%~v"
+        for /f "tokens=3 delims=() " %%v in ('findstr /c:"OPHQ_VERSION " "%WP%\version.inc"') do set "orca_version=%%~v"
         if not defined orca_version (
-            set "die_reason=Could not read SoftFever_VERSION from version.inc."
+            set "die_reason=Could not read OPHQ_VERSION from version.inc."
             set rc=1
             goto :die
         )
