@@ -5,17 +5,13 @@ APP is the command that starts the app, APP_CONF its settings folder, which must
 no "configuration file may be corrupted" came up, that nothing was read back from a backup, and that the settings chosen on
 the first start are still there: after a restart, with a second copy of the app open, and after both were closed.
 """
-import hashlib, json, os, shlex, signal, subprocess, sys, time
+import hashlib, json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reload as r
-from reload import call, ok, connect, conf, diff
+from reload import call, ok, connect, conf, diff, launch as start
 
 if os.path.exists(r.CONF):
     sys.exit(f"{r.CONF} is there already: this is not a new installation")
-
-
-def start(*more):
-    subprocess.Popen(shlex.split(os.environ["APP"]) + list(more), cwd="/", start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def ready():

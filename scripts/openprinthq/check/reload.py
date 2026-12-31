@@ -18,6 +18,26 @@ def connect(old=None,wait=120):
 def cmd(t,**a):
     n=mc.rpc("tools/call",{"name":"tool_call","arguments":{"tool":t,"args":a}}); r=n.get("result",{}); x=r.get("structuredContent") or "".join(c.get("text","") for c in r.get("content",[]))
     return {"ERROR":x or n} if r.get("isError") or "error" in n else x
+DESK=None
+def launch(*more):
+    """Starts another copy of the app, on its own. APP is its command."""
+    import subprocess, shlex
+    args=shlex.split(os.environ["APP"])+list(more)
+    if os.name!="nt": subprocess.Popen(args,cwd="/",start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); return
+    # A task that nobody is signed in for gets a desktop with room for the windows of one copy only; this makes a larger one.
+    global DESK
+    import ctypes; from ctypes import wintypes as w
+    u,k=ctypes.WinDLL("user32",use_last_error=True),ctypes.WinDLL("kernel32",use_last_error=True); P=ctypes.c_void_p
+    if DESK is None:
+        u.CreateDesktopExW.restype=P; u.CreateDesktopExW.argtypes=[w.LPCWSTR,P,P,w.DWORD,w.DWORD,P,w.ULONG,P]
+        DESK=u.CreateDesktopExW("ophq-practice",None,None,0,0x10000000,None,20480,None) or 0
+        print("      a desktop of its own:",bool(DESK),"" if DESK else ctypes.get_last_error())
+    class SI(ctypes.Structure): _fields_=[("cb",w.DWORD),("r",w.LPWSTR),("desktop",w.LPWSTR),("title",w.LPWSTR),*((n,w.DWORD) for n in "abcdefgh"),("show",w.WORD),("n",w.WORD),("r2",P),("i",P),("o",P),("e",P)]
+    class PI(ctypes.Structure): _fields_=[("process",P),("thread",P),("pid",w.DWORD),("tid",w.DWORD)]
+    s,q=SI(),PI(); s.cb=ctypes.sizeof(s); s.desktop="ophq-practice" if DESK else None
+    k.CreateProcessW.argtypes=[w.LPCWSTR,w.LPWSTR,P,P,w.BOOL,w.DWORD,P,w.LPCWSTR,P,P]
+    if not k.CreateProcessW(None,ctypes.create_unicode_buffer(subprocess.list2cmdline(args)),None,None,False,0x200,None,None,ctypes.byref(s),ctypes.byref(q)): raise ctypes.WinError(ctypes.get_last_error())
+    k.CloseHandle.argtypes=[P]; k.CloseHandle(q.process); k.CloseHandle(q.thread)
 def finished(r):
     """A call that takes long on a slow computer answers with a job; this waits for it."""
     while isinstance(r,dict) and r.get("job") and r.get("status")=="running": r=mc.call("app_wait",**{"for":"job","job":r["job"],"timeout_s":50})

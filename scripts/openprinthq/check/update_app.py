@@ -10,7 +10,7 @@ the command that starts the app, APP_CONF its settings folder. Steps, each with 
     broken=0.1.9    a signed file that ends at its start: the version from before is put back and runs
     forged=0.1.9    a file whose signature is wrong: it is not installed
 """
-import json, os, shlex, shutil, signal, subprocess, sys, time
+import json, os, shutil, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reload as r
 from reload import call, ok, connect, conf, diff, new, cube, sset
@@ -87,7 +87,7 @@ def step(kind, version):
         project(); publish(version); found(version)
         if kind == "two":
             first = one()
-            subprocess.Popen(shlex.split(os.environ["APP"]), cwd="/", start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            r.launch()
             r.until(lambda: len(windows()) == 2, 90)
             time.sleep(8)
             print("      two windows:", windows(), "the first is", first)
