@@ -17,11 +17,11 @@ OUT, SHELF = "/r/releases", "/r/shelf"    # what is out, and what waits to come 
 LOG = r.CONF + "/log"
 
 
-def log(text, since=0):
+def log(text, since=0, of="Updates:"):
     out = []
     for n in sorted(os.listdir(LOG), key=lambda n: os.path.getmtime(f"{LOG}/{n}")):
         if os.path.getmtime(f"{LOG}/{n}") >= since:
-            out += [l[l.find("Updates:"):].rstrip() for l in open(f"{LOG}/{n}", errors="replace") if "Updates:" in l and (not text or text in l)]
+            out += [l[l.find(of):].rstrip() for l in open(f"{LOG}/{n}", errors="replace") if of in l and (not text or text in l)]
     return out
 
 
@@ -85,11 +85,18 @@ def step(kind, version):
             time.sleep(8)
             print("      two windows:", windows(), "the first is", first)
         before = conf()[0]
-        r.check(f"{version} went in, and the project is back", restart=install)
-        if kind == "two":
+        if kind == "to":
+            r.check(f"{version} went in, and the project is back", restart=install)
+        else:
+            began = time.time()
+            print(f"      it took {install():.0f} s")
             time.sleep(15)
-            r.until(lambda: len(windows()) == 2, 60)
-            print("ok  both windows are back:", windows())
+            r.until(lambda: len(windows()) == 2, 60); time.sleep(8)
+            back = log("back as it was", began, "Open work:")
+            good = len(back) == 2 and not r.left()
+            print(("ok  " if good else "NOT ") + "both windows are back, each with what it had:", windows(), back)
+            if not good:
+                r.bad.append("two windows")
             for w in windows():    # the one that this test does not drive
                 if w != r.app()[0]:
                     os.kill(w, signal.SIGTERM)
