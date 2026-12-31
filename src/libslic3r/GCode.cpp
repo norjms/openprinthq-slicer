@@ -10410,7 +10410,7 @@ std::string GCode::_extrude_piece(const ExtrusionPath &path, const std::string &
 
     // _mm3_per_mm already includes the filament flow ratio, so convert it with the bare cross-section
     // rather than e_per_mm3(), which would apply the ratio a second time.
-    double e_per_mm = _mm3_per_mm / m_writer.filament()->filament_crossection();
+    double e_per_mm = 1.001 * _mm3_per_mm / m_writer.filament()->filament_crossection();
 
     // The speed that the overhang speeds in % refer to: the wall speed, limited by the volumetric speed and the scarf seam.
     const auto overhang_ref_speed = [this, &path, _mm3_per_mm, sloped]() {
