@@ -378,6 +378,21 @@ private:
     UpdateDialog*                      m_window = nullptr;
 };
 
+#ifdef __linux__
+// Before a window is on the screen, wxWidgets guesses how thick its frame will be, and this one has none: it comes up
+// smaller than it was, by that much at each start. An app that restarts by itself would shrink day by day.
+static void size_as_it_was()
+{
+    MainFrame* frame = wxGetApp().mainframe;
+    const auto was   = WindowMetrics::deserialize(config().get("window_mainframe"));
+    if (!was || was->get_maximized() || frame->IsMaximized() || frame->IsFullScreen())
+        return;
+    const wxSize size = was->get_rect().GetSize(), now = frame->GetSize();
+    if (size != now && std::abs(size.x - now.x) < 80 && std::abs(size.y - now.y) < 80)
+        frame->SetSize(size);
+}
+#endif
+
 void Updates::start()
 {
     if (!s_back_asked) {
@@ -389,6 +404,7 @@ void Updates::start()
     m_looked  = kept_number("looked");
 #ifdef __linux__
     watch_input();
+    size_as_it_was();
     // The folder an AppImage runs from is another one at every start; its file is what stays.
     wxGetApp().prepare_updates();
     set_updater_install_root(appimage().string());
@@ -576,10 +592,14 @@ std::string Updates::said() const
     const int64_t set = kept_number("set_for");
     if (!can_install_here())
         return format(_u8L("%1% is out. Get it from the download page."), m_found.version);
-    if (set > 0)
-        return format(_u8L("%1% goes in %2%."), m_found.version, when(set));
     if (m_got == Got::Fetching)
         return format(_u8L("%1% is out and downloading."), m_found.version);
+    if (m_got == Got::Nothing)
+        return format(_u8L("%1% is out, but it could not be downloaded. It is tried again at the next look."), m_found.version);
+    if (set > 0)
+        return format(_u8L("%1% goes in %2%."), m_found.version, when(set));
+    if (by_itself() && kept("failed") == m_found.version)
+        return format(_u8L("%1% could not be installed. It is tried again later."), m_found.version);
     if (by_itself() && needs_permission())
         return format(_u8L("%1% is out. This computer asks for permission to install it, so it waits for you."), m_found.version);
     if (by_itself())
