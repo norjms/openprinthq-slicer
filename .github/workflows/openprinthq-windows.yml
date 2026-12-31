@@ -103,6 +103,10 @@ jobs:
           $exe = Join-Path $dir 'openprinthq.exe'
           if (-not (Test-Path $exe)) { Get-ChildItem $dir; throw 'the app is not where it was installed' }
           & $exe --help | Select-Object -First 3
+          # Its own version, not OrcaSlicer's: in the file's name, and in Windows' list of apps.
+          $want = (Select-String version.inc -Pattern 'set\(OPHQ_VERSION "(.+)"\)').Matches[0].Groups[1].Value
+          $listed = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'OpenPrintHQ*'
+          if ("$($listed.DisplayVersion)" -ne $want -or $setup[0].Name -ne "OpenPrintHQ_Windows_Installer_V${want}_x64.exe") { throw "version $want, but Windows lists '$($listed.DisplayVersion)' and the file is $($setup[0].Name)" }
           # What is in the installer: every program file, who made it and who signed it.
           Get-ChildItem $dir -Recurse -Include *.exe, *.dll, *.pyd | ForEach-Object {
             $i = $_.VersionInfo
