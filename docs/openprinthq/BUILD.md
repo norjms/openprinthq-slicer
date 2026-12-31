@@ -77,6 +77,8 @@ In the running Linux app, with stand-in printers and a stand-in hub, before the 
 - one job the whole way for a printer that nobody has printed on from here yet: the app, the hub and the print engine at the
   versions in use, and a stand-in printer that takes the engine's MQTT and FTPS. The order it gets names the right slots and hotends;
 - plate defaults, the makers' plates and their bed temperatures;
+- what is open comes back after a restart, for a project of every kind: `scripts/openprinthq/check/reload.py`. An update
+  that goes in by itself depends on it, so nothing is published while one of its cases fails;
 - the filament list: brands in order, Generic first, ticking and unticking, Prusament on every printer;
 - the support interface question and what its Yes sets;
 - a filament profile of ours at every nozzle size of its printer: it is on the list, and it slices;
@@ -91,7 +93,7 @@ version on the same settings folder, for the day someone has to go back.
 ## 6. Build all three
 
 Raise `OPHQ_VERSION` in `version.inc` first: the app offers an update only when the published version is higher than its
-own. Then, from the same commit:
+own. The number is also the branch: x.0.0 is a Release, x.y.0 a Beta and anything else a Nightly. Then, from the same commit:
 
 | | made with | file |
 |---|---|---|
@@ -111,11 +113,27 @@ library in `deps/` or `deps_src/` is new or gone, `docs/openprinthq/PARTS.md` ch
 
 Linux is an AppImage: one file for every distribution instead of a package for each, and the kind the app's own update
 check knows. It uses the system's GTK and WebKitGTK 4.1 and needs glibc 2.38 (Ubuntu 24.04, Fedora 39, Debian 13 or later).
-It puts itself in the menu, and takes `openprinthq://` links, at its first start.
+It puts itself in the menu, and takes `openprinthq://` links, at its first start. The app replaces its own file when it updates.
 
 Install and start each one, and try on each: connecting to a hub, the printers in use on the list, slicing, Send to hub
-against a stand-in, and the update notice. The app looks for updates each time it starts. Test that with a practice
-release: a higher version is offered, its own version is not.
+against a stand-in, and an update.
+
+Practice the update on each system against `scripts/openprinthq/check/practice_github.py`, which stands in for GitHub: from
+the version before to this one, with a changed project open, and from this one to a next one that is made for the practice.
+What was open has to be there again each time. Then offer one that ends at its start: Windows and Linux put the version from
+before back, and Sparkle keeps the old app until the new one is in. A file with a wrong signature is not installed.
+
+### How the app updates itself
+
+| | |
+|---|---|
+| Looks | at each start, and with "Update by itself" about every hour (`HubUpdates.cpp`) |
+| Takes | the newest version of its branch from GitHub's list of releases: Release, Beta (and Release), or Nightly (all three) |
+| Checks | the checksum, and the signature with the key in `version.inc`. The key for nightlies counts for a nightly's number alone |
+| Installs by itself | when nobody has used the app for 15 minutes, nothing runs in it and no window waits for an answer; at a time that was set, after two minutes |
+| Keeps what is open | `OpenWork.cpp`: a copy in the settings folder, opened again after the restart and then removed. One that doesn't open is kept, and the app says where |
+| Puts it in | Mac: Sparkle, told by `MacSparkle.mm`. Windows: OrcaSlicer's helper with the installer. Linux: the AppImage is replaced in one step |
+| Goes back | Windows and Linux, when the new version ends before it has started |
 
 The Mac disk image goes to Apple before anyone gets it: `pipeline/mac/approve.sh slicer` in the deploy repository signs it with the
 Developer ID and has Apple check it.
@@ -134,5 +152,9 @@ address, so it is never the one that is published.
 The Windows installer is on the draft release already (step 6). Take it from there, and sign and add the rest:
 
     python3 scripts/openprinthq/release.py --help
+
+A Beta and a Nightly are marked as a pre-release on GitHub, so that "Latest" stays with the newest Release. The one
+exception is 0.1.6, the first version with the three branches: 0.1.5 and older take only what isn't a pre-release. About a
+week of nightlies stays up; the app reads the newest releases on the list, and a Beta must not fall off it.
 
 Then start the version before it and see that it offers the new one, and that the new one says it is current.
