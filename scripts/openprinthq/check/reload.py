@@ -18,9 +18,52 @@ def connect(old=None,wait=120):
 def cmd(t,**a):
     n=mc.rpc("tools/call",{"name":"tool_call","arguments":{"tool":t,"args":a}}); r=n.get("result",{}); x=r.get("structuredContent") or "".join(c.get("text","") for c in r.get("content",[]))
     return {"ERROR":x or n} if r.get("isError") or "error" in n else x
+DESK=None
+def launch(*more):
+    """Starts another copy of the app, on its own. APP is its command."""
+    import subprocess, shlex
+    args=shlex.split(os.environ["APP"])+list(more)
+    if os.name!="nt": subprocess.Popen(args,cwd="/",start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); return
+    # A task that nobody is signed in for gets a desktop with room for the windows of one copy only; this makes a larger one.
+    global DESK
+    import ctypes; from ctypes import wintypes as w
+    u,k=ctypes.WinDLL("user32",use_last_error=True),ctypes.WinDLL("kernel32",use_last_error=True); P=ctypes.c_void_p
+    if DESK is None:
+        u.CreateDesktopExW.restype=P; u.CreateDesktopExW.argtypes=[w.LPCWSTR,P,P,w.DWORD,w.DWORD,P,w.ULONG,P]
+        DESK=u.CreateDesktopExW("ophq-practice",None,None,0,0x10000000,None,20480,None) or 0
+        print("      a desktop of its own:",bool(DESK),"" if DESK else ctypes.get_last_error())
+    class SI(ctypes.Structure): _fields_=[("cb",w.DWORD),("r",w.LPWSTR),("desktop",w.LPWSTR),("title",w.LPWSTR),*((n,w.DWORD) for n in "abcdefgh"),("show",w.WORD),("n",w.WORD),("r2",P),("i",P),("o",P),("e",P)]
+    class PI(ctypes.Structure): _fields_=[("process",P),("thread",P),("pid",w.DWORD),("tid",w.DWORD)]
+    s,q=SI(),PI(); s.cb=ctypes.sizeof(s); s.desktop="ophq-practice" if DESK else None
+    k.CreateProcessW.argtypes=[w.LPCWSTR,w.LPWSTR,P,P,w.BOOL,w.DWORD,P,w.LPCWSTR,P,P]
+    if not k.CreateProcessW(None,ctypes.create_unicode_buffer(subprocess.list2cmdline(args)),None,None,False,0x200,None,None,ctypes.byref(s),ctypes.byref(q)): raise ctypes.WinError(ctypes.get_last_error())
+    k.CloseHandle.argtypes=[P]; k.CloseHandle(q.process); k.CloseHandle(q.thread)
+def closes(tool,**a):
+    """A call that closes the app: on Windows it can be gone before its answer is."""
+    import http.client, urllib.error
+    try: return call(tool,**a)
+    except (http.client.HTTPException,ConnectionError,urllib.error.URLError): return {}
+def finished(r):
+    """A call that takes long on a slow computer answers with a job; this waits for it."""
+    j=r
+    if isinstance(j,str) and '"job"' in j[:40]: j=json.loads(j)
+    while isinstance(j,dict) and j.get("job") and j.get("status")=="running": r=j=mc.call("app_wait",**{"for":"job","job":j["job"],"timeout_s":50})
+    return r
+def without_3d(f):
+    """A build machine has no graphics card: what the app says about its 3D view there is answered with OK."""
+    @functools.wraps(f)
+    def g(*a,**k):
+        for _ in range(12):
+            r=finished(f(*a,**k)); s=str(r)
+            if "safe to retry" in s: time.sleep(4)
+            elif "OpenGL could not" in s and a[:1]!=("dialog_answer",): mc.call("dialog_answer",button="OK"); time.sleep(1)
+            else: break
+        return r
+    return g
 def ok(r,w=""):
     if isinstance(r,dict) and "ERROR" in r: raise RuntimeError(f"{w}: {str(r['ERROR'])[:400]}")
     return r
+if os.name=="nt": call,cmd=without_3d(call),without_3d(cmd)
 def wait_for(what,tries=4):
     for _ in range(tries):
         r=call("app_wait",**{"for":what,"timeout_s":50})
@@ -122,10 +165,10 @@ def diff(a,b,at=""):
         yield f"{at}: {len(A)}/{len(B)} lines, {len(d)} differ, first {str(d[:2])[:500]}"
     else: yield f"{at}: {str(a)[:200]} -> {str(b)[:200]}"
 def restart():
-    old=json.load(open(SRV,encoding="utf-8")); t=time.time(); r=call("app_restart")
+    old=json.load(open(SRV,encoding="utf-8")); t=time.time(); r=closes("app_restart")
     for _ in range(8):
         if "a slice is running" not in str(r): break    # the check of the plate that follows a change; the app asks again too
-        time.sleep(.7); r=call("app_restart")
+        time.sleep(.7); r=closes("app_restart")
     ok(r,"restart"); s=connect(old)
     while [p for p in left() if not p.endswith(".kept")] and time.time()-t<150: time.sleep(.3)
     time.sleep(1); idle(); time.sleep(.5); return time.time()-t

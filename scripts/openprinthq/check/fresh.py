@@ -5,17 +5,13 @@ APP is the command that starts the app, APP_CONF its settings folder, which must
 no "configuration file may be corrupted" came up, that nothing was read back from a backup, and that the settings chosen on
 the first start are still there: after a restart, with a second copy of the app open, and after both were closed.
 """
-import hashlib, json, os, shlex, signal, subprocess, sys, time
+import hashlib, json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reload as r
-from reload import call, ok, connect, conf, diff
+from reload import call, ok, connect, conf, diff, launch as start
 
 if os.path.exists(r.CONF):
     sys.exit(f"{r.CONF} is there already: this is not a new installation")
-
-
-def start(*more):
-    subprocess.Popen(shlex.split(os.environ["APP"]) + list(more), cwd="/", start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def ready():
@@ -83,9 +79,10 @@ settings(mcp_enabled=True, **json.loads(os.environ.get("APP_SET", "{}")))
 start(); time.sleep(3); connect(); ready(); look("the third start", mine)
 r.restart(); ready(); look("the fourth start", mine)
 one = json.load(open(r.SRV, encoding="utf-8"))["pid"]
-start(); two = r.until(lambda: started([one]), 120); time.sleep(40); look("a second copy beside it", mine)
+start(); r.until(lambda: started([one]), 120); time.sleep(40); look("a second copy beside it", mine)
 r.restart(); ready(); look("the first restarted while the second is open", mine)
-close(two); close(json.load(open(r.SRV, encoding="utf-8"))["pid"])
+while pid := started([]):    # both; which of the two answers here is by chance
+    close(pid)
 start(); time.sleep(3); connect(); ready(); look("both closed, and one started", mine)
 print("bad:", r.bad)
 sys.exit(1 if r.bad else 0)
