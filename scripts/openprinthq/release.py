@@ -11,7 +11,7 @@ signature over the file's exact bytes, and for the folder:
 
 Attach everything to the GitHub release vVERSION; NOTES.md is its text. The apps read GitHub's own list of releases and
 take the file for their computer and its .sig from there. The number says which branch a version is in: x.0.0 Release,
-x.y.0 Beta, x.y.z Nightly. KEY is the private half of ORCA_SPARKLE_PUBLIC_KEY in version.inc or, for a Nightly alone, of
+x.y.0 Beta, x.y.z Nightly. KEY is the private half of ORCA_SPARKLE_PUBLIC_KEY in version.inc or, for a Nightly after 0.1.6, of
 OPHQ_NIGHTLY_PUBLIC_KEY; any other key is refused, as the apps would refuse the files. Mark a Beta and a Nightly as a
 pre-release on GitHub: up to 0.1.5 the app takes whatever isn't one. --mac-build is the CFBundleVersion of the Mac app: a later build needs a
 higher one, or Sparkle does not offer it.
@@ -71,8 +71,9 @@ def main():
     a = ap.parse_args()
     version, repo = setting("OPHQ_VERSION"), setting("OPHQ_REPOSITORY")
     public = base64.b64encode(openssl("pkey", "-in", str(a.key), "-pubout", "-outform", "DER")[-32:]).decode()
-    nightly = not version.endswith(".0")
-    if public != setting("ORCA_SPARKLE_PUBLIC_KEY") and not (nightly and public == setting("OPHQ_NIGHTLY_PUBLIC_KEY")):
+    # version.inc puts the same choice in the Mac app: Sparkle wants the key inside it to be the one that signed it.
+    nightly = not version.endswith(".0") and tuple(map(int, version.split("."))) > (0, 1, 6)
+    if public != setting("OPHQ_NIGHTLY_PUBLIC_KEY" if nightly else "ORCA_SPARKLE_PUBLIC_KEY"):
         sys.exit(f"{version} can't be signed with this key: version.inc names another")
     files = sorted(p for p in a.folder.iterdir() if p.suffix in (".dmg", ".exe", ".AppImage"))
     wrong = [p.name for p in files if f"_V{version}" not in p.name]

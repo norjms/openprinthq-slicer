@@ -55,6 +55,13 @@ orca_signing_pin(ORCA_SPARKLE_PUBLIC_KEY "EdDSA public key the macOS update feed
 # version whose number makes it a nightly (libslic3r/OpenPrintHQ/Updates.cpp).
 set(OPHQ_NIGHTLY_PUBLIC_KEY "Ib1z5de9vSf6pQCHrK8OA4zRYJv27HzULBEV1OnCdRg=" CACHE STRING "EdDSA public key nightlies are signed with" FORCE)
 orca_signing_pin(OPHQ_NIGHTLY_PUBLIC_KEY "EdDSA public key nightlies are signed with")
+# Sparkle takes an update only if the key inside the new app is the one that signed it, so a version's Mac app carries the key
+# of its own branch. When that differs from the running app's, both have to have the same Apple signature. 0.1.6 is a nightly
+# by its number, but signed with the other key: the versions before it know no other.
+set(OPHQ_SPARKLE_PUBLIC_KEY "${ORCA_SPARKLE_PUBLIC_KEY}")
+if (OPHQ_NIGHTLY_PUBLIC_KEY AND ORCA_SPARKLE_PUBLIC_KEY AND NOT OPHQ_VERSION MATCHES "\\.0$" AND OPHQ_VERSION VERSION_GREATER "0.1.6")
+    set(OPHQ_SPARKLE_PUBLIC_KEY "${OPHQ_NIGHTLY_PUBLIC_KEY}")
+endif ()
 
 # The feed the macOS bundle advertises. The default is set first so the pin macro can
 # apply the same environment override as the other values.

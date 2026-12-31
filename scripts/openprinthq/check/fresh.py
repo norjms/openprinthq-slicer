@@ -20,12 +20,13 @@ def start(*more):
 
 def ready():
     """Ready, with what a new installation asks answered with Close."""
-    r.wait_for("ready"); time.sleep(6)
-    for _ in range(6):
-        s = call("app_state"); d = s.get("dialogs") or []
-        if not d:
+    r.wait_for("ready"); quiet = 0
+    for _ in range(40):    # one comes after the other, on a slow computer with a pause between them
+        time.sleep(3); s = call("app_state"); d = s.get("dialogs") or []; quiet = 0 if d or "ERROR" in s else quiet + 1
+        if quiet == 3:
             break
-        print("      a window:", d[-1].get("title"), d[-1].get("class"), str(call("dialog_answer", button="close"))[:120]); time.sleep(4)
+        if d:
+            print("      a window:", d[-1].get("title"), d[-1].get("class"), str(call("dialog_answer", button="close"))[:120])
     return s.get("dialogs")
 
 

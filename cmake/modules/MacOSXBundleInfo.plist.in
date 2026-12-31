@@ -29,7 +29,7 @@
 	<key>SUFeedURL</key>
 	<string>${ORCA_SPARKLE_FEED_URL}</string>
 	<key>SUPublicEDKey</key>
-	<string>${ORCA_SPARKLE_PUBLIC_KEY}</string>
+	<string>${OPHQ_SPARKLE_PUBLIC_KEY}</string>
 	<key>SUEnableAutomaticChecks</key>
 	<false/>
 	<key>SUAutomaticallyUpdate</key>
