@@ -362,7 +362,15 @@ public:
 private:
     enum class Got { Nothing, Fetching, Ready };
 
-    Updates() : m_timer(this) { Bind(wxEVT_TIMER, [this](wxTimerEvent&) { tick(); }); }
+    Updates() : m_timer(this), m_again(this)
+    {
+        Bind(wxEVT_TIMER, [this](wxTimerEvent& event) {
+            if (&event.GetTimer() == &m_again)
+                offer();
+            else
+                tick();
+        });
+    }
     void found(const std::string& body, bool by_user);
     void fetch_it();
     void fetched(const std::string& why);
@@ -385,7 +393,8 @@ private:
     void answer_others();
     void withdraw();
 
-    wxTimer                            m_timer;
+    wxTimer                            m_timer, m_again;
+    int                                m_tries = 0;
     UpdateCandidate                    m_found, m_own;
     Got                                m_got = Got::Nothing;
     std::shared_ptr<std::atomic<bool>> m_stop;
@@ -655,9 +664,14 @@ void Updates::offer()
 {
     if (m_found.version.empty() || m_window != nullptr)
         return;
-    if (!OpenWork::in_the_way().empty())
-        return; // tick() tries again
+    if (!OpenWork::in_the_way().empty()) {
+        // Preferences are still closing after "Look now": half a second is enough. tick() tries again after longer.
+        if (m_tries++ < 10)
+            m_again.StartOnce(500);
+        return;
+    }
     m_wants_offer = false;
+    m_tries       = 0;
     json chosen;
     {
         const auto   branch = OpenPrintHQ::branch_of_version(m_found.version);
