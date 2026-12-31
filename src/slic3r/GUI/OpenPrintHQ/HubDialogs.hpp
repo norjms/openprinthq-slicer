@@ -12,6 +12,7 @@
 #include <wx/arrstr.h>
 
 #include "HubClient.hpp"
+#include "libslic3r/PresetBundle.hpp"
 #include "slic3r/GUI/Widgets/WebViewHostDialog.hpp"
 
 namespace Slic3r { namespace GUI {
@@ -85,6 +86,30 @@ private:
     std::string                          m_kind; // the printer model the settings are kept for
     wxString                             m_sent;
     std::map<int, boost::filesystem::path> m_files; // each plate's sliced file, made once
+};
+
+// "Sync filament": which loaded filament each of the project's takes, as OrcaSlicer's window for its own sync asks it
+// (SyncAmsInfoDialog): matched by color, or the list overwritten in the order of the slots.
+class HubSyncDialog : public HubDialog
+{
+public:
+    // `loaded`: what the hub says the printer has. `slots`: the same as PresetBundle::filament_ams_list.
+    HubSyncDialog(wxWindow* parent, const std::string& printer, const nlohmann::json& loaded, const std::map<int, DynamicPrintConfig>& slots);
+
+    // The person's choice: the list overwritten, or for each project filament (by its 0-based index) the slot it takes,
+    // empty where it stays as it is.
+    bool                             overwrite() const { return m_overwrite; }
+    const std::map<int, AMSMapInfo>& picked() const { return m_picked; }
+
+private:
+    bool           on_command(const std::string& command, const nlohmann::json& payload) override;
+    nlohmann::json start() override;
+
+    std::string               m_printer;
+    nlohmann::json            m_loaded;
+    nlohmann::json            m_order = nlohmann::json::array(); // the slots in the order an overwritten list has them
+    bool                      m_overwrite{false};
+    std::map<int, AMSMapInfo> m_picked;
 };
 
 // "Open", "Add models" and "Save": the hub's files, or this computer's.

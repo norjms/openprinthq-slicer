@@ -1,7 +1,10 @@
 #include "HubDialogs.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdlib>
+#include <set>
 
 #include <boost/filesystem.hpp>
 #include <boost/log/trivial.hpp>
@@ -12,14 +15,18 @@
 
 #include "HubFiles.hpp"
 #include "HubPrinters.hpp"
+#include "libslic3r/AppConfig.hpp"
+#include "libslic3r/Color.hpp"
 #include "libslic3r/Format/bbs_3mf.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/Utils.hpp"
 #include "libslic3r_version.h"
+#include "slic3r/GUI/3DScene.hpp"
 #include "slic3r/GUI/AboutDialog.hpp"
 #include "slic3r/GUI/BuildCommit.hpp"
 #include "slic3r/GUI/DeviceCore/DevConfigUtil.h"
 #include "slic3r/GUI/DeviceManager.hpp"
+#include "slic3r/GUI/FilamentBitmapUtils.hpp"
 #include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/GUI/I18N.hpp"
@@ -67,6 +74,66 @@ std::string data_url(const ThumbnailData& picture)
     std::vector<char> bytes(size_t(out.GetSize()));
     out.CopyTo(bytes.data(), bytes.size());
     return "data:image/png;base64," + into_u8(wxBase64Encode(bytes.data(), bytes.size()));
+}
+
+// A plate's picture with its filaments in other colors, the way OrcaSlicer's sync window shows it (SyncAmsInfoDialog::
+// change_default_normal): `flat` is the picture without light, whose alpha says which filament a pixel shows.
+ThumbnailData recolored(const ThumbnailData& lit, const ThumbnailData& flat, const std::vector<wxColour>& from, const std::vector<wxColour>& to)
+{
+    if (!lit.is_valid() || !flat.is_valid() || lit.width != flat.width || lit.height != flat.height)
+        return lit;
+    using Rgb        = std::array<int, 3>;
+    const auto drawn = [](const std::vector<wxColour>& colors) {
+        std::vector<Rgb> out;
+        for (const wxColour& c : colors) {
+            const ColorRGBA shown = adjust_color_for_rendering({c.Red() / 255.f, c.Green() / 255.f, c.Blue() / 255.f, c.Alpha() / 255.f});
+            out.push_back({int(shown.r() * 255.f), int(shown.g() * 255.f), int(shown.b() * 255.f)});
+        }
+        return out;
+    };
+    const std::vector<Rgb> was = drawn(from), now = drawn(to);
+    const int              w = int(lit.width), h = int(lit.height);
+    // The filament of a pixel, or -1 where two meet and the picture mixes their colors.
+    const auto filament = [&](int x, int y) {
+        const unsigned char* px = flat.pixels.data() + 4 * (y * w + x);
+        const int            id = 255 - px[3];
+        if (px[3] == 0 || id >= int(was.size()) || id >= int(now.size()))
+            return -1;
+        for (int i = 0; i < 3; ++i)
+            if (std::abs(px[i] - was[id][i]) > 3)
+                return -1;
+        return id;
+    };
+    ThumbnailData out;
+    out.set(lit.width, lit.height);
+    out.pixels = lit.pixels;
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            const size_t at = 4 * (size_t(y) * w + x);
+            if (lit.pixels[at + 3] == 0)
+                continue;
+            int id = filament(x, y);
+            for (int beside = 0; id < 0 && beside < 9; ++beside)
+                if (const int nx = x + beside % 3 - 1, ny = y + beside / 3 - 1; nx >= 0 && nx < w && ny >= 0 && ny < h)
+                    id = filament(nx, ny);
+            if (id < 0 || was[id] == now[id])
+                continue;
+            const unsigned char* px     = lit.pixels.data() + at;
+            const int            before = was[id][0] + was[id][1] + was[id][2], light = px[0] + px[1] + px[2];
+            for (int i = 0; i < 3; ++i)
+                out.pixels[at + i] = (unsigned char) std::clamp(light >= before ? now[id][i] + px[i] - was[id][i] : now[id][i] * light / before, 0, 255);
+        }
+    return out;
+}
+
+// The colors of the project's filaments, a mixed one's from what it is mixed of.
+std::vector<wxColour> filament_colors(std::vector<std::string> colors)
+{
+    std::vector<wxColour> out;
+    for (const std::string& color : colors)
+        out.emplace_back(from_u8(color));
+    recompute_mixed_slot_colors(out, wxGetApp().preset_bundle->project_config);
+    return out;
 }
 
 std::string file_name(std::string name)
@@ -389,6 +456,89 @@ bool HubSendDialog::on_command(const std::string& command, const json& payload)
             wxGetApp().app_config->set(m_kind, key, value);
     } else if (command == "sent") {
         m_sent = from_u8(word(payload, "text"));
+        close(wxID_OK);
+    } else
+        return false;
+    return true;
+}
+
+// ---- HubSyncDialog ----
+
+HubSyncDialog::HubSyncDialog(wxWindow* parent, const std::string& printer, const json& loaded, const std::map<int, DynamicPrintConfig>& slots)
+    : HubDialog(parent, "sync.html", _L("Sync filament"), wxSize(1000, 700), wxSize(860, 600)), m_printer(printer), m_loaded(loaded)
+{
+    for (const auto& [key, slot] : slots)
+        m_order.push_back({{"ams_id", std::atoi(slot.opt_string("ams_id", 0u).c_str())}, {"tray_id", std::atoi(slot.opt_string("slot_id", 0u).c_str())},
+                           {"empty", slot.opt_bool("filament_slot_placeholder", 0u)}});
+    // Drawn here, since that must not run in the web view's callback.
+    wxGetApp().plater()->update_all_plate_thumbnails(true);
+}
+
+json HubSyncDialog::start()
+{
+    Plater&            plater = *wxGetApp().plater();
+    PartPlateList&     list   = plater.get_partplate_list();
+    PresetBundle&      bundle = *wxGetApp().preset_bundle;
+    DynamicPrintConfig config = bundle.full_config();
+    const auto*        types  = config.option<ConfigOptionStrings>("filament_type");
+    const auto&        colors = bundle.project_config.option<ConfigOptionStrings>("filament_colour")->values;
+
+    json          plates = json::array();
+    std::set<int> used;
+    for (int i = 0; i < list.get_plate_count(); ++i) {
+        PartPlate* plate = list.get_plate(i);
+        if (plate == nullptr || plate->empty())
+            continue;
+        for (const int id : plate->get_extruders(true))
+            used.insert(id);
+        plates.push_back({{"plate", i}, {"number", i + 1}, {"name", plate->get_plate_name()}, {"current", i == list.get_curr_plate_index()},
+                          {"picture", data_url(plate->thumbnail_data)}});
+    }
+    json filaments = json::array();
+    for (size_t i = 0; i < bundle.filament_presets.size(); ++i) {
+        const Preset* preset = bundle.filaments.find_preset(bundle.filament_presets[i]);
+        filaments.push_back({{"slot", i + 1}, {"type", types != nullptr && i < types->size() ? types->get_at(i) : std::string()},
+                             {"color", i < colors.size() ? colors[i] : std::string()}, {"name", preset != nullptr ? preset->label(false) : std::string()},
+                             {"mixed", bundle.is_mixed_filament(i)}, {"used", used.count(int(i) + 1) > 0}});
+    }
+    const AppConfig& settings = *wxGetApp().app_config;
+    return json{{"printer", m_printer}, {"loaded", m_loaded}, {"order", m_order}, {"filaments", filaments}, {"plates", plates},
+                {"append", settings.get_bool("enable_append_color_by_sync_ams")}, {"merge", settings.get_bool("enable_merge_color_by_sync_ams")},
+                {"colors_only", settings.get("sync_ams_filament_mode") == "1"}};
+}
+
+bool HubSyncDialog::on_command(const std::string& command, const json& payload)
+{
+    PresetBundle& bundle = *wxGetApp().preset_bundle;
+    if (command == "after") {
+        // A plate's picture in the colors the choice gives.
+        const auto&              colors = bundle.project_config.option<ConfigOptionStrings>("filament_colour")->values;
+        std::vector<std::string> after  = colors;
+        if (const auto given = payload.find("colors"); given != payload.end() && given->is_array())
+            for (size_t i = 0; i < given->size() && i < after.size(); ++i)
+                if ((*given)[i].is_string())
+                    after[i] = (*given)[i].get<std::string>();
+        const PartPlate* plate = wxGetApp().plater()->get_partplate_list().get_plate(payload.value("plate", -1));
+        answer(payload.value("id", json()),
+               json{{"status", 200}, {"picture", plate == nullptr ? std::string() : data_url(recolored(plate->thumbnail_data, plate->no_light_thumbnail_data, filament_colors(colors), filament_colors(after)))}});
+    } else if (command == "remember") {
+        // Kept where OrcaSlicer's own window keeps them, and read by the sync itself.
+        const std::string key = word(payload, "key");
+        if (key == "append" || key == "merge")
+            wxGetApp().app_config->set_bool("enable_" + key + "_color_by_sync_ams", payload.value("value", json()) == true);
+    } else if (command == "sync") {
+        m_overwrite = word(payload, "how") == "overwrite";
+        m_picked.clear();
+        const auto slots = payload.find("slots");
+        for (size_t i = 0; !m_overwrite && i < bundle.filament_presets.size(); ++i)
+            if (!bundle.is_mixed_filament(i)) {
+                AMSMapInfo& to = m_picked[int(i)];
+                if (slots == payload.end() || !slots->is_array() || i >= slots->size() || !(*slots)[i].is_object())
+                    continue;
+                for (const json& slot : m_order)
+                    if (!slot["empty"].get<bool>() && slot["ams_id"] == (*slots)[i].value("ams_id", json()) && slot["tray_id"] == (*slots)[i].value("tray_id", json()))
+                        to = {std::to_string(slot["ams_id"].get<int>()), std::to_string(slot["tray_id"].get<int>())};
+            }
         close(wxID_OK);
     } else
         return false;

@@ -11,6 +11,7 @@
 #include <boost/log/trivial.hpp>
 
 #include "HubClient.hpp"
+#include "HubDialogs.hpp"
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/Utils.hpp"
@@ -631,12 +632,35 @@ void HubPrinters::apply_loaded(const json& loaded, const std::string& printer)
         tell(format_wxstr(_L("%1% has no filament loaded that the hub knows of."), from_u8(printer)), true);
         return;
     }
-    bundle.filament_ams_list = std::move(slots);
-    const Sidebar::AmsSyncApplied applied = app.plater()->sidebar().apply_ams_sync(true, {}, true, {});
+
+    // A project with parts on its plates is asked which loaded filament each of its own takes. An empty one takes the list.
+    bool                      overwrite = true;
+    std::map<int, AMSMapInfo> picked;
+    if (!app.model().objects.empty()) {
+        if (m_asking)
+            return; // the button was pressed twice before the hub answered
+        m_asking = true;
+        HubSyncDialog dialog(app.mainframe, printer, loaded, slots);
+        const bool    yes = dialog.ShowModal() == wxID_OK;
+        m_asking          = false;
+        if (!yes)
+            return;
+        overwrite = dialog.overwrite();
+        picked    = dialog.picked();
+        // With nothing matched and nothing to add, there is nothing to sync.
+        const bool adds = app.app_config->get_bool("enable_append_color_by_sync_ams") && app.app_config->get("sync_ams_filament_mode") != "1";
+        if (!overwrite && !adds && std::all_of(picked.begin(), picked.end(), [](const auto& to) { return to.second.slot_id.empty(); })) {
+            tell(_L("The filament list stays as it is."));
+            return;
+        }
+    }
+    bundle.filament_ams_list              = std::move(slots);
+    const Sidebar::AmsSyncApplied applied = app.plater()->sidebar().apply_ams_sync(overwrite, picked, true, {});
     if (applied.filaments == 0)
         tell(format_wxstr(_L("Nothing that %1% has loaded fits its printer preset."), from_u8(printer)), true);
     else {
-        wxString message = format_wxstr(_L("Filament list filled with what %1% has loaded."), from_u8(printer));
+        wxString message = overwrite ? format_wxstr(_L("Filament list filled with what %1% has loaded."), from_u8(printer)) :
+                                       format_wxstr(_L("The project's filaments are matched to what %1% has loaded."), from_u8(printer));
         if (!empty_heads.empty())
             message += "\n" + format_wxstr(_L("Nothing is loaded in %1%."), from_u8(boost::join(empty_heads, ", ")));
         tell(message);
