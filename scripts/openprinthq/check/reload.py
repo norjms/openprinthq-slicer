@@ -18,9 +18,24 @@ def connect(old=None,wait=120):
 def cmd(t,**a):
     n=mc.rpc("tools/call",{"name":"tool_call","arguments":{"tool":t,"args":a}}); r=n.get("result",{}); x=r.get("structuredContent") or "".join(c.get("text","") for c in r.get("content",[]))
     return {"ERROR":x or n} if r.get("isError") or "error" in n else x
+def finished(r):
+    """A call that takes long on a slow computer answers with a job; this waits for it."""
+    while isinstance(r,dict) and r.get("job") and r.get("status")=="running": r=mc.call("app_wait",**{"for":"job","job":r["job"],"timeout_s":50})
+    return r
+def without_3d(f):
+    """A build machine has no graphics card: what the app says about its 3D view there is answered with OK."""
+    @functools.wraps(f)
+    def g(*a,**k):
+        for _ in range(8):
+            r=finished(f(*a,**k))
+            if "OpenGL could not" not in str(r) or a[:1]==("dialog_answer",): break
+            mc.call("dialog_answer",button="OK"); time.sleep(1)
+        return r
+    return g
 def ok(r,w=""):
     if isinstance(r,dict) and "ERROR" in r: raise RuntimeError(f"{w}: {str(r['ERROR'])[:400]}")
     return r
+if os.name=="nt": call,cmd=without_3d(call),without_3d(cmd)
 def wait_for(what,tries=4):
     for _ in range(tries):
         r=call("app_wait",**{"for":what,"timeout_s":50})

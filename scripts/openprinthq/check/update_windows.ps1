@@ -23,7 +23,7 @@ try {
   $ca = Import-Certificate "$dir\tls\ca.pem" -CertStoreLocation Cert:\LocalMachine\Root
   Add-Content $hosts "`r`n127.0.0.1 github.com`r`n127.0.0.1 api.github.com"; ipconfig /flushdns | Out-Null
   $web = Start-Process $Python -ArgumentList "`"$PSScriptRoot\practice_github.py`" `"$dir\releases`" 443 `"$dir\tls\srv.pem`" `"$dir\tls\srv.key`"" -PassThru -WindowStyle Hidden -RedirectStandardOutput "$dir\github.log" -RedirectStandardError "$dir\github.err"
-  $env:APP = '"' + $exe.Replace('\', '/') + '"'; $env:APP_CONF = $conf; $env:APP_FILES = "$dir\files"; $env:PRACTICE = $dir; $env:PYTHONUTF8 = '1'; $env:APP_SET = '{"update_branch": "nightly", "update_by_itself": "true"}'; $env:PRINTER = 'Bambu Lab H2C 0.4 nozzle'
+  $env:APP = '"' + $exe.Replace('\', '/') + '"'; $env:APP_CONF = $conf; $env:APP_FILES = "$dir\files"; $env:PRACTICE = $dir; $env:PYTHONUTF8 = '1'; $env:PYTHONUNBUFFERED = '1'; $env:APP_SET = '{"update_branch": "nightly", "update_by_itself": "true"}'; $env:PRINTER = 'Bambu Lab H2C 0.4 nozzle'
   if ($Shelf) { New-Item -ItemType Junction -Path "$dir\shelf" -Target $Shelf | Out-Null }
   & $Python "$PSScriptRoot\fresh.py"; $code = $LASTEXITCODE
   if ($Steps -and -not $code) { & $Python "$PSScriptRoot\update_app.py" $Steps.Split(','); $code = $LASTEXITCODE; "Windows lists $((Listed).DisplayVersion)" }
