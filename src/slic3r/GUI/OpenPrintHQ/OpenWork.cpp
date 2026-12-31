@@ -63,7 +63,7 @@ bool s_no_questions = false;
 fs::path root() { return fs::path(data_dir()) / "open-work"; }
 fs::path mine() { return root() / std::to_string(get_current_pid()); }
 
-void remove(const fs::path& dir)
+void drop(const fs::path& dir)
 {
     boost::system::error_code ec;
     fs::remove_all(dir, ec);
@@ -123,7 +123,7 @@ json presets_now()
 {
     json out = json::object();
     for (const auto& [type, name] : KINDS) {
-        const Tab* tab = wxGetApp().get_tab(type);
+        Tab* const tab = wxGetApp().get_tab(type);
         if (tab == nullptr)
             continue;
         const PresetCollection&  presets = *tab->get_presets();
@@ -298,7 +298,7 @@ bool keep(std::string& error)
     } catch (const std::exception& ex) {
         error = ex.what();
         BOOST_LOG_TRIVIAL(error) << "Open work: not kept: " << error;
-        remove(dir);
+        drop(dir);
         return false;
     }
 }
@@ -307,7 +307,7 @@ void forget()
 {
     boost::system::error_code ec;
     if (fs::exists(mine(), ec))
-        remove(mine());
+        drop(mine());
 }
 
 void close_without_questions(bool on) { s_no_questions = on; }
@@ -390,7 +390,7 @@ std::optional<Back> bring_back()
         if (fs::exists(entry.path() / STATE, ec))
             waiting.push_back(entry.path());
         else
-            remove(entry.path());
+            drop(entry.path());
     }
     if (waiting.empty())
         return back;
@@ -485,7 +485,7 @@ std::optional<Back> bring_back()
         trouble = ex.what();
     }
     if (trouble.empty()) {
-        remove(dir);
+        drop(dir);
         BOOST_LOG_TRIVIAL(info) << "Open work: back as it was; the copy is removed";
         return result;
     }
