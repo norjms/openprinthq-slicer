@@ -1,16 +1,16 @@
 # reload.py [case...]   keeps what is open, restarts the app and compares everything before and after
 import functools; print=functools.partial(print,flush=True)
-import sys, os, re, json, zipfile, time, hashlib, glob, shutil, traceback; sys.path.insert(0,"/xt")
+import sys, os, re, json, zipfile, time, hashlib, glob, shutil, traceback; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import mc
 from mc import call, rpc
-CONF=os.environ.get("APP_HOME","/xt/home")+"/.config/OpenPrintHQ"; SRV=CONF+"/mcp/server.json"; W=os.environ.get("APP_FILES","/xt/files/open"); os.makedirs(W,exist_ok=True)
+CONF=os.environ.get("APP_CONF") or os.environ.get("APP_HOME","/xt/home")+"/.config/OpenPrintHQ"; SRV=CONF+"/mcp/server.json"; W=os.environ.get("APP_FILES","/xt/files/open"); os.makedirs(W,exist_ok=True)
 def connect(old=None,wait=120):
     end=time.time()+wait
     while time.time()<end:
         try:
-            s=json.load(open(SRV))
+            s=json.load(open(SRV,encoding="utf-8"))
             if old is None or s!=old:
-                mc.srv=s; mc.sid=None; mc.start(); r=call("app_state")
+                mc.srv=s; mc.sid=None; assert up(s["pid"]); mc.start(); r=call("app_state")
                 if "ERROR" not in r: return r
         except Exception: pass
         time.sleep(.5)
@@ -116,7 +116,7 @@ def diff(a,b,at=""):
         yield f"{at}: {len(A)}/{len(B)} lines, {len(d)} differ, first {str(d[:2])[:500]}"
     else: yield f"{at}: {str(a)[:200]} -> {str(b)[:200]}"
 def restart():
-    old=json.load(open(SRV)); t=time.time(); r=call("app_restart")
+    old=json.load(open(SRV,encoding="utf-8")); t=time.time(); r=call("app_restart")
     for _ in range(8):
         if "a slice is running" not in str(r): break    # the check of the plate that follows a change; the app asks again too
         time.sleep(.7); r=call("app_restart")
@@ -236,14 +236,21 @@ def twice(): new(); cube(); sset(wall_loops="5"); idle(); check("once"); check("
 @case
 def in_the_way():
     import threading
-    new(); cube(); ok(call("object_transform",object=0,scale=[4,4,4])); idle(); old=json.load(open(SRV)); s=threading.Thread(target=lambda: call("plate_slice",timeout_s=300)); s.start(); time.sleep(1.5)
+    new(); cube(); ok(call("object_transform",object=0,scale=[4,4,4])); idle(); old=json.load(open(SRV,encoding="utf-8")); s=threading.Thread(target=lambda: call("plate_slice",timeout_s=300)); s.start(); time.sleep(1.5)
     r=[call("app_updates").get("in_the_way"),call("app_updates",install=True),call("app_restart")]; good="ERROR" in r[1] and "ERROR" in r[2]; print(("ok  " if good else "NOT ")+"no update and no restart while it slices:",r[0],str(r[1])[:60],str(r[2])[:60])
     if not good: bad.append("in the way"); connect(old); time.sleep(8)
     else: s.join()
     idle()
 def app():
-    pid=json.load(open(SRV))["pid"]; return pid,os.readlink(f"/proc/{pid}/exe"),dict(x.split("=",1) for x in open(f"/proc/{pid}/environ").read().split("\0") if "=" in x)
-def up(pid): return os.path.exists(f"/proc/{pid}") and " Z " not in open(f"/proc/{pid}/stat").read()
+    pid=json.load(open(SRV,encoding="utf-8"))["pid"]; return pid,os.readlink(f"/proc/{pid}/exe"),dict(x.split("=",1) for x in open(f"/proc/{pid}/environ").read().split("\0") if "=" in x)
+def up(pid):
+    if os.name=="nt":
+        import ctypes; k=ctypes.windll.kernel32; h=k.OpenProcess(0x100000,False,pid)
+        if not h: return False
+        r=k.WaitForSingleObject(h,0)==0x102; k.CloseHandle(h); return r
+    if os.path.isdir("/proc/self"): return os.path.exists(f"/proc/{pid}") and " Z " not in open(f"/proc/{pid}/stat").read()
+    try: os.kill(pid,0); return True
+    except OSError: return False
 def until(what,wait=60):
     end=time.time()+wait
     while time.time()<end:
@@ -252,7 +259,7 @@ def until(what,wait=60):
         time.sleep(.01)
     raise RuntimeError("waited in vain")
 def conf():
-    s=open(CONF+"/OrcaSlicer.conf").read(); j=json.loads(s[:s.rindex("}")+1]); nulls=[k for k,v in j.items() if v is None]+[f"{k}/{x}" for k,v in j.items() if isinstance(v,dict) for x,y in v.items() if y is None and (k,x)!=("presets","filaments")]
+    s=open(CONF+"/OrcaSlicer.conf",encoding="utf-8").read(); j=json.loads(s[:s.rindex("}")+1]); nulls=[k for k,v in j.items() if v is None]+[f"{k}/{x}" for k,v in j.items() if isinstance(v,dict) for x,y in v.items() if y is None and (k,x)!=("presets","filaments")]
     for k in ("last_backup_path","last_export_path","window_mainframe"): j["app"].pop(k,None)
     j.pop("openprinthq_updates",None); j.pop("header",None); return j,nulls
 @case
@@ -264,7 +271,7 @@ def app_settings():
 @case
 def damaged():
     for what in ("the copy","the notes with it"):
-        new(); cube(); idle(); time.sleep(1); pid,_,_=app(); old=json.load(open(SRV)); ok(call("app_restart")); until(lambda: not up(pid)); f=glob.glob(CONF+f"/open-work/{pid}/"+("*.3mf" if what=="the copy" else "open.json"))[0]
+        new(); cube(); idle(); time.sleep(1); pid,_,_=app(); old=json.load(open(SRV,encoding="utf-8")); ok(call("app_restart")); until(lambda: not up(pid)); f=glob.glob(CONF+f"/open-work/{pid}/"+("*.3mf" if what=="the copy" else "open.json"))[0]
         with open(f,"r+b") as h: h.truncate(os.path.getsize(f)//2)
         connect(old); time.sleep(6); idle(); n=call("object_list"); kept=[p for p in left() if p.endswith(".kept")]; good=len(kept)==1 and len(left())==1
         print(("ok  " if good else "NOT ")+what+" is damaged: the app starts, and the copy is kept",left(),str(n)[:120]); 
@@ -273,7 +280,7 @@ def damaged():
 @case
 def crash():
     import subprocess, signal
-    new(); cube(); idle(); time.sleep(1); pid,exe,env=app(); old=json.load(open(SRV)); ok(call("app_restart")); d=until(lambda: glob.glob(CONF+"/open-work/*.opening"),90)[0]; new_pid=int(d.split(".")[-2]); os.kill(new_pid,signal.SIGKILL); time.sleep(1)
+    new(); cube(); idle(); time.sleep(1); pid,exe,env=app(); old=json.load(open(SRV,encoding="utf-8")); ok(call("app_restart")); d=until(lambda: glob.glob(CONF+"/open-work/*.opening"),90)[0]; new_pid=int(d.split(".")[-2]); os.kill(new_pid,signal.SIGKILL); time.sleep(1)
     subprocess.Popen([exe],env=env,cwd="/",start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); connect(old); time.sleep(6); idle(); good=len(left())==1 and left()[0].endswith(".kept") and not until(lambda: [call("object_list")])[0].get("objects")
     print(("ok  " if good else "NOT ")+"killed while it opened the copy: the next start doesn't try again, and the copy is kept",left())
     if not good: bad.append("crash")

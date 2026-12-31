@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Practices updates in the running Linux app, against practice_github.py: update_linux.py STEP...
+"""Practices updates in the running Linux app, against practice_github.py: update_app.py STEP...
 
-Runs in the container that update_linux.sh starts. Steps, each with the version it puts on the practice GitHub:
+Runs beside the app: in the container that update_linux.sh starts, and on a Mac or Windows computer where the app has no
+settings of its own to lose. PRACTICE is the folder with releases/ (what is out) and shelf/ (what waits to come out), APP
+the command that starts the app, APP_CONF its settings folder. Steps, each with the version it puts on the practice GitHub:
     to=0.1.7        comes out, is found, downloaded and installed, with an unsaved project open that has to come back
     two=0.1.7       the same with a second window of the app open; both come back
     alone=0.1.8     comes out, and nobody touches the app: it has to go in by itself after 15 minutes
     broken=0.1.9    a signed file that ends at its start: the version from before is put back and runs
     forged=0.1.9    a file whose signature is wrong: it is not installed
 """
-import json, os, shutil, signal, subprocess, sys, time
-sys.path.insert(0, "/xt")
+import json, os, shlex, shutil, signal, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reload as r
 from reload import call, ok, connect, conf, diff, new, cube, sset
 
-OUT, SHELF = "/r/releases", "/r/shelf"    # what is out, and what waits to come out
+ROOT = os.environ.get("PRACTICE", "/r")
+OUT, SHELF = ROOT + "/releases", ROOT + "/shelf"
 LOG = r.CONF + "/log"
 
 
@@ -21,7 +24,7 @@ def log(text, since=0, of="Updates:"):
     out = []
     for n in sorted(os.listdir(LOG), key=lambda n: os.path.getmtime(f"{LOG}/{n}")):
         if os.path.getmtime(f"{LOG}/{n}") >= since:
-            out += [l[l.find(of):].rstrip() for l in open(f"{LOG}/{n}", errors="replace") if of in l and (not text or text in l)]
+            out += [l[l.find(of):].rstrip() for l in open(f"{LOG}/{n}", encoding="utf-8", errors="replace") if of in l and (not text or text in l)]
     return out
 
 
@@ -29,6 +32,10 @@ def windows():
     """The process ids of the app's windows, as each has registered itself."""
     d = r.CONF + "/open-windows"
     return [int(n[:-5]) for n in (os.listdir(d) if os.path.isdir(d) else []) if n.endswith(".json") and r.up(int(n[:-5]))]
+
+
+def one():
+    return json.load(open(r.SRV, encoding="utf-8"))["pid"]
 
 
 def publish(version):
@@ -56,7 +63,7 @@ def project():
 
 
 def install():
-    old, t = json.load(open(r.SRV)), time.time()
+    old, t = json.load(open(r.SRV, encoding="utf-8")), time.time()
     ok(call("app_updates", install=True), "install")
     connect(old, 180)
     while [p for p in r.left() if not p.endswith(".kept")] and time.time() - t < 150:
@@ -79,8 +86,8 @@ def step(kind, version):
     if kind in ("to", "two"):
         project(); publish(version); found(version)
         if kind == "two":
-            first = r.app()[0]
-            subprocess.Popen([os.environ["APP"]], cwd="/", start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            first = one()
+            subprocess.Popen(shlex.split(os.environ["APP"]), cwd="/", start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             r.until(lambda: len(windows()) == 2, 90)
             time.sleep(8)
             print("      two windows:", windows(), "the first is", first)
@@ -98,11 +105,11 @@ def step(kind, version):
             if not good:
                 r.bad.append("two windows")
             for w in windows():    # the one that this test does not drive
-                if w != r.app()[0]:
+                if w != one():
                     os.kill(w, signal.SIGTERM)
         settled(kind, version, before)
     elif kind == "alone":
-        project(); publish(version); s = found(version); before, old, t = conf()[0], json.load(open(r.SRV)), time.time()
+        project(); publish(version); s = found(version); before, old, t = conf()[0], json.load(open(r.SRV, encoding="utf-8")), time.time()
         print("      waits:", s["says"])
         connect(old, 25 * 60)
         took = time.time() - t

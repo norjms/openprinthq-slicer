@@ -2,7 +2,7 @@
 # update_linux.sh APPIMAGE SHELF HOME IMAGE STEP...   practices updates with the real app in a container without a network
 # APPIMAGE is the version it starts from. SHELF holds a folder for each version that can come out, as release.py left it.
 # HOME is a settings folder's home with the automation server on and "Update by itself" on, for Nightly; a copy is used.
-# IMAGE has a display, OpenBox, fuse and Python. The steps are in update_linux.py.
+# IMAGE has a display, OpenBox, fuse and Python. The steps are in update_app.py.
 set -e
 APP=$(realpath "$1"); SHELF=$(realpath "$2"); HOME_FROM=$(realpath "$3"); IMAGE=$4; shift 4
 HERE=$(dirname "$(realpath "$0")"); R=$(mktemp -d "${TMPDIR:-/tmp}/ophq-practice.XXXXXX"); chmod 755 "$R"
@@ -21,6 +21,6 @@ docker run -d --name $N --network none --add-host api.github.com:127.0.0.1 --add
     Xvfb :7 -screen 0 1600x1000x24 +extension GLX >/dev/null 2>&1 & sleep 1; openbox >/dev/null 2>&1 & sleep 1
     dbus-run-session bash -c "/r/app/OpenPrintHQ.AppImage > /r/app.log 2>&1 & sleep infinity"' >/dev/null
 rc=0; docker exec -e DISPLAY=:7 -e HOME=/r/home -e LIBGL_ALWAYS_SOFTWARE=1 -e GDK_BACKEND=x11 -e WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 -e WEBKIT_DISABLE_COMPOSITING_MODE=1 \
-  -e APP=/r/app/OpenPrintHQ.AppImage -e APP_HOME=/r/home -e APP_FILES=/r/files $N python3 /xt/update_linux.py "$@" || rc=$?
+  -e APP=/r/app/OpenPrintHQ.AppImage -e APP_HOME=/r/home -e APP_FILES=/r/files $N python3 /xt/update_app.py "$@" || rc=$?
 if [ -n "$KEEP" ]; then echo "left running: $N, $R"; else docker rm -f $N >/dev/null; [ $rc = 0 ] && find "$R" -delete || echo "logs: $R"; fi
 exit $rc
