@@ -8,7 +8,7 @@ $conf = "$env:APPDATA\OpenPrintHQ"
 if (Test-Path $conf) { "$conf is there already"; exit 2 }
 $dir = Join-Path $env:TEMP ('ophq-practice-' + [guid]::NewGuid().ToString('N').Substring(0, 6)); New-Item -ItemType Directory "$dir\releases", "$dir\tls" | Out-Null
 $hosts = "$env:SystemRoot\System32\drivers\etc\hosts"; $was = Get-Content $hosts -Raw; $code = 1; $ca = $null; $web = $null
-$openssl = (Get-Command openssl -EA 0).Source; if (-not $openssl) { $openssl = 'C:\Program Files\Git\usr\bin\openssl.exe' }
+$openssl = 'C:\Program Files\Git\usr\bin\openssl.exe'; if (-not (Test-Path $openssl)) { $openssl = (Get-Command openssl).Source }   # Strawberry Perl's, first in the path on a build machine, looks for its settings on a drive Z:
 function Listed { Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' -EA 0 | ? DisplayName -like 'OpenPrintHQ*' | select -First 1 }
 try {
   $p = Start-Process $From -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode) { "the installer ended with $($p.ExitCode)"; exit 1 }
