@@ -79,9 +79,10 @@ settings(mcp_enabled=True, **json.loads(os.environ.get("APP_SET", "{}")))
 start(); time.sleep(3); connect(); ready(); look("the third start", mine)
 r.restart(); ready(); look("the fourth start", mine)
 one = json.load(open(r.SRV, encoding="utf-8"))["pid"]
-start(); two = r.until(lambda: started([one]), 120); time.sleep(40); look("a second copy beside it", mine)
+start(); r.until(lambda: started([one]), 120); time.sleep(40); look("a second copy beside it", mine)
 r.restart(); ready(); look("the first restarted while the second is open", mine)
-close(two); close(json.load(open(r.SRV, encoding="utf-8"))["pid"])
+while pid := started([]):    # both; which of the two answers here is by chance
+    close(pid)
 start(); time.sleep(3); connect(); ready(); look("both closed, and one started", mine)
 print("bad:", r.bad)
 sys.exit(1 if r.bad else 0)
