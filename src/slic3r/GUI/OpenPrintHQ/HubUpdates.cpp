@@ -238,7 +238,8 @@ bool can_install_here()
 
 // ---- The windows ----
 
-// "Look now" is in Preferences: what it finds is said on top of that window, and what it offers needs it closed.
+// "Look now" is in Preferences: the line beside it says what came of it, and a version that is offered needs that window
+// closed.
 wxDialog* preferences()
 {
     for (wxWindow* window : wxTopLevelWindows)
@@ -249,8 +250,8 @@ wxDialog* preferences()
 
 void tell(const wxString& text)
 {
-    wxWindow* on = preferences();
-    MessageDialog(on != nullptr ? on : static_cast<wxWindow*>(wxGetApp().mainframe), text, _L("Update"), wxOK | wxICON_INFORMATION).ShowModal();
+    if (preferences() == nullptr)
+        MessageDialog(wxGetApp().mainframe, text, _L("Update"), wxOK | wxICON_INFORMATION).ShowModal();
 }
 
 // The question at the first start, and the window that offers a version. Its page is update.html.

@@ -88,7 +88,7 @@ wxBoxSizer* settings(wxWindow* parent, int margin)
     auto* look_now = new Button(parent, _L("Look now"));
     look_now->SetStyle(ButtonStyle::Regular, ButtonType::Parameter);
     look_now->SetName("update_look_now");
-    look_now->Bind(wxEVT_BUTTON, [](wxCommandEvent&) { look(false); });
+    look_now->Bind(wxEVT_BUTTON, [](wxCommandEvent&) { look(true); });
     auto* said = small_text(parent, from_u8(last_look()));
     block->Add(row(parent, margin, format_wxstr(_L("This is version %1%"), OPHQ_VERSION), said, look_now), 0, wxEXPAND | wxTOP | wxBOTTOM, gap);
     watch(said, [said, parent] {
