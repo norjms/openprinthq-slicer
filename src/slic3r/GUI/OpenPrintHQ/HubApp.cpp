@@ -52,27 +52,42 @@ constexpr const wchar_t* SETUP_KEY = L"Software\\OpenPrintHQ";
 #endif
 
 // What a person pasted in the installer, once.
-std::string installer_text(bool take)
+std::string from_installer(const wchar_t* name, bool take)
 {
 #ifdef _WIN32
     DWORD size = 0;
-    if (::RegGetValueW(HKEY_CURRENT_USER, SETUP_KEY, L"SetupText", RRF_RT_REG_SZ, nullptr, nullptr, &size) != ERROR_SUCCESS || size > 64 * 1024)
+    if (::RegGetValueW(HKEY_CURRENT_USER, SETUP_KEY, name, RRF_RT_REG_SZ, nullptr, nullptr, &size) != ERROR_SUCCESS || size > 64 * 1024)
         return {};
     std::wstring text(size / sizeof(wchar_t) + 1, L'\0');
     size = DWORD(text.size() * sizeof(wchar_t));
-    if (::RegGetValueW(HKEY_CURRENT_USER, SETUP_KEY, L"SetupText", RRF_RT_REG_SZ, nullptr, text.data(), &size) != ERROR_SUCCESS)
+    if (::RegGetValueW(HKEY_CURRENT_USER, SETUP_KEY, name, RRF_RT_REG_SZ, nullptr, text.data(), &size) != ERROR_SUCCESS)
         return {};
     text.resize(::wcslen(text.c_str()));
     if (take)
-        ::RegDeleteKeyValueW(HKEY_CURRENT_USER, SETUP_KEY, L"SetupText");
+        ::RegDeleteKeyValueW(HKEY_CURRENT_USER, SETUP_KEY, name);
     return into_u8(wxString(text));
 #else
+    (void) name;
     (void) take;
     return {};
 #endif
 }
 
+std::string installer_text(bool take) { return from_installer(L"SetupText", take); }
+
 } // namespace
+
+std::string take_updates_answer() { return from_installer(L"SetupUpdates", true); }
+
+void show_installer_updates(const std::string& answer)
+{
+#ifdef _WIN32
+    const std::wstring text = from_u8(answer).ToStdWstring();
+    ::RegSetKeyValueW(HKEY_CURRENT_USER, SETUP_KEY, L"Updates", REG_SZ, text.c_str(), DWORD((text.size() + 1) * sizeof(wchar_t)));
+#else
+    (void) answer;
+#endif
+}
 
 int read_setup_text()
 {

@@ -17849,10 +17849,10 @@ bool Plater::load_kept(const wxString& copy, const wxString& file, const wxStrin
 
 void Plater::mark_kept(bool unsaved, bool changed)
 {
-    up_to_date(true, false);
-    up_to_date(true, true);
     reset_project_dirty_after_save();
     update_project_dirty_from_presets();
+    up_to_date(true, false);
+    up_to_date(true, true);
     if (changed)
         Slic3r::put_other_changes();
     if (unsaved)

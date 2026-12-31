@@ -25,6 +25,7 @@
 #include "libslic3r/Format/ProjectStrategy.hpp"
 #include "libslic3r/Model.hpp"
 #include "libslic3r/PresetBundle.hpp"
+#include "libslic3r/UpdateHandoff.hpp"
 #include "libslic3r/Utils.hpp"
 #include "libslic3r_version.h"
 #include "slic3r/GUI/GUI.hpp"
@@ -254,13 +255,15 @@ bool a_window_waits()
     return false;
 }
 
+} // namespace
+
 bool runs(int pid)
 {
+    if (pid <= 0)
+        return false;
     const std::string name = get_process_name(pid);
     return !name.empty() && name == get_process_name(0);
 }
-
-} // namespace
 
 std::string in_the_way()
 {
@@ -340,7 +343,7 @@ bool keep(std::string& error)
             // A save asks about `changed`; the mark in the title is `unsaved`, except where only the presets have changes.
             const bool changed = something && !plater.up_to_date(false, false);
             state["changed"]   = changed;
-            state["unsaved"]   = something && plater.is_project_dirty() && (changed || !plater.is_presets_dirty());
+            state["unsaved"]   = plater.is_project_dirty() && (changed || !plater.is_presets_dirty());
             state["counts"]  = now_open();
             if (something &&
                 plater.export_3mf(dir / copy, SaveStrategy::SplitModel | SaveStrategy::ShareMesh | SaveStrategy::Silence | SaveStrategy::FullPathSources) < 0)
@@ -377,7 +380,25 @@ void forget()
 void close_without_questions(bool on) { s_no_questions = on; }
 bool closes_without_questions() { return s_no_questions; }
 
-bool start_again_after_exit()
+fs::path started_mark() { return fs::path(updater_cache_dir()) / ("started-" + std::to_string(std::hash<std::string>()(data_dir())) + ".txt"); }
+
+void mark_started()
+{
+    boost::system::error_code ec;
+    fs::create_directories(started_mark().parent_path(), ec);
+    boost::nowide::ofstream(started_mark().string(), std::ios::trunc) << OPHQ_VERSION;
+}
+
+bool waits()
+{
+    boost::system::error_code ec;
+    for (const fs::directory_entry& entry : fs::directory_iterator(root(), ec))
+        if (entry.path().extension().empty() && fs::exists(entry.path() / STATE, ec) && !runs(std::atoi(entry.path().filename().string().c_str())))
+            return true;
+    return false;
+}
+
+bool start_again_after_exit(const std::string& program, const std::string& before)
 {
 #ifdef _WIN32
     // The update helper does this for an update. For a restart alone, a command window nobody sees waits for this process.
@@ -392,16 +413,26 @@ bool start_again_after_exit()
     const std::string what  = into_path(wxStandardPaths::Get().GetExecutablePath()).parent_path().parent_path().parent_path().string();
 #else
     const char*       image = std::getenv("APPIMAGE");
-    const std::string again = "exec \"$2\"";
-    const std::string what  = image != nullptr && *image != 0 ? std::string(image) :
+    // After an update, a version that ends before it has said that it runs is taken out again: the one before it is put
+    // back in the same place and started.
+    const std::string again = before.empty() ?
+                                  "exec \"$2\"" :
+                                  "\"$2\" & new=$!; for i in $(seq 180); do [ -e \"$4\" ] && exit 0; kill -0 $new 2>/dev/null || break; sleep 1; done; "
+                                  "[ -e \"$4\" ] && exit 0; kill -0 $new 2>/dev/null && exit 0; "
+                                  "cp \"$3\" \"$2.back\" && chmod +x \"$2.back\" && mv \"$2.back\" \"$2\"; exec \"$2\"";
+    const std::string what  = !program.empty()                 ? program :
+                              image != nullptr && *image != 0 ? std::string(image) :
                                                                 (into_path(wxStandardPaths::Get().GetExecutablePath()).parent_path() / "orca-slicer").string();
 #endif
     const std::string script = "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; " + again;
     const std::string pid    = std::to_string(::getpid());
-    const char* const args[] = {"/bin/sh", "-c", script.c_str(), "sh", pid.c_str(), what.c_str(), nullptr};
+    const std::string mark   = started_mark().string();
+    const char* const args[] = {"/bin/sh", "-c", script.c_str(), "sh", pid.c_str(), what.c_str(), before.c_str(), mark.c_str(), nullptr};
     const pid_t       child  = ::fork();
     if (child == 0) {
         ::setsid();
+        if (::chdir("/") != 0) // not in an AppImage that wants to be unmounted
+            ::_exit(127);
         for (int fd = 3; fd < 1024; ++fd)
             ::close(fd);
         ::execv(args[0], const_cast<char* const*>(args));
@@ -446,9 +477,14 @@ std::optional<Back> bring_back()
             continue;
         }
         if (entry.path().extension() == TAKEN) {
-            // An app that ended while it opened this one. It is not tried again, so that it can't stop every start.
+            // An app that ended while it opened this one. The same version doesn't try it again, so that it can't stop
+            // every start; the version from before a bad update does.
             if (const std::string by = entry.path().stem().extension().string(); by.size() > 1 && runs(std::atoi(by.c_str() + 1)))
                 continue;
+            if (!fs::exists(entry.path() / ("tried-" OPHQ_VERSION), ec)) {
+                waiting.push_back(entry.path());
+                continue;
+            }
             const fs::path kept = root() / (std::to_string(std::time(nullptr)) + "-" + name.substr(0, name.find('.')) + FAILED);
             fs::rename(entry.path(), kept, ec);
             back = Back{};
@@ -473,10 +509,11 @@ std::optional<Back> bring_back()
         return back;
     }
 
-    const fs::path dir = root() / (waiting.front().filename().string() + "." + std::to_string(get_current_pid()) + TAKEN);
+    const fs::path dir = root() / (waiting.front().stem().stem().string() + "." + std::to_string(get_current_pid()) + TAKEN);
     fs::rename(waiting.front(), dir, ec);
     if (ec)
         return back; // another window was quicker
+    boost::nowide::ofstream((dir / ("tried-" OPHQ_VERSION)).string()) << '\n';
     if (waiting.size() > 1)
         start_new_slicer();
 
@@ -519,7 +556,6 @@ std::optional<Back> bring_back()
         } else if (what == "nothing") {
             plater.new_project(Ops::Prompts::Skip, /*silent=*/true, wxString(), /*reload_presets=*/false);
         } else if (what == "project") {
-            result.unsaved = state.value("unsaved", false);
             if (!plater.load_kept(from_path(dir / state.value("copy", "")), shown, from_u8(state.value("name", ""))))
                 throw std::runtime_error("the project did not open");
             const json then = state.value("counts", json()), now = now_open();
@@ -528,6 +564,7 @@ std::optional<Back> bring_back()
                 throw std::runtime_error("something is missing: was " + then.dump() + ", is " + now.dump());
         }
         if (what == "project" || what == "nothing") {
+            result.unsaved = state.value("unsaved", false);
             presets_back(state.value("presets", json::object()), what == "project");
         }
 #ifdef SLIC3R_CAD
