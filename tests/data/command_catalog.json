@@ -471,7 +471,7 @@
      "args": {
       "page": "wiki"
      },
-     "description": "Open the OrcaSlicer wiki in the browser.",
+     "description": "Open the OpenPrintHQ wiki in the browser.",
      "group": "Help",
      "icon": "link_wiki_img",
      "key": "open_wiki",
@@ -499,7 +499,7 @@
     }
    ],
    "completion": "immediate",
-   "description": "Open one of OrcaSlicer's web pages in the default web browser, as its menu item does: wiki, the OrcaSlicer wiki; youtube, the OrcaSlicer YouTube channel; `plugin_hub`, the plugin hub's page, where a person picks a plugin to install. Nothing opens in OrcaSlicer.",
+   "description": "Open one of OrcaSlicer's web pages in the default web browser, as its menu item does: wiki, the OpenPrintHQ wiki; youtube, the OrcaSlicer YouTube channel; `plugin_hub`, the plugin hub's page, where a person picks a plugin to install. Nothing opens in OrcaSlicer.",
    "destructive": false,
    "group": "The app",
    "guard": "mutate",

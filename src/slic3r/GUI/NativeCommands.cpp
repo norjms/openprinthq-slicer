@@ -52,6 +52,7 @@
 #include "Mcp/UiInvoker.hpp"
 #include "Mcp/VideoEncode.hpp"
 #include "NotificationManager.hpp"
+#include "OpenPrintHQ/HubApp.hpp"
 
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Config.hpp"
@@ -933,7 +934,7 @@ AppActionRunResult MenuItems::picked_undo_redo(const json& args, bool redo)
 AppActionRunResult MenuItems::open_web_page(const std::string& page)
 {
     if (page == "wiki")
-        wxLaunchDefaultBrowser("https://www.orcaslicer.com/wiki/", wxBROWSER_NEW_WINDOW);
+        wxLaunchDefaultBrowser(HubApp::WIKI_URL, wxBROWSER_NEW_WINDOW);
     else if (page == "youtube")
         wxLaunchDefaultBrowser("https://www.youtube.com/@OfficialOrcaSlicer/videos", wxBROWSER_NEW_WINDOW);
     else if (page == "plugin_hub")

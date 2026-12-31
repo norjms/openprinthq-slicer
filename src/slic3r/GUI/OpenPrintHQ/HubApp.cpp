@@ -199,7 +199,7 @@ bool home_command(const std::string& message)
     else if (command == "ophq_sign_out")
         HubClient::get().sign_out();
     else if (command == "ophq_wiki")
-        wxLaunchDefaultBrowser("https://www.orcaslicer.com/wiki");
+        wxLaunchDefaultBrowser(WIKI_URL);
     else if (command == "ophq_open")
         wxGetApp().CallAfter([path] {
             wxGetApp().mainframe->select_tab(TAB_ID_HUB);
