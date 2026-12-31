@@ -340,4 +340,5 @@ if __name__=="__main__":
         try: CASES[c]()
         except SystemExit: raise
         except Exception as e: bad.append(c); print("NOT ",c,"broke:",e); traceback.print_exc(limit=2)
+        if len(bad)>=3: print("enough: each more of these waits for minutes"); break
     print("bad:",bad); sys.exit(1 if bad else 0)
