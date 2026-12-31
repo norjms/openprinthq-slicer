@@ -3,7 +3,8 @@
 
 FOLDER holds a folder for each release, named after its version, with the files of that release (what release.py leaves)
 and, where wanted, NOTES.md. Folders are read again at each request, so a release can come out while the app runs. The
-address that starts with /repos/ answers GitHub's list of releases, the others the files.
+address that starts with /repos/ answers GitHub's list of releases, the others the files. Without CERT the list names this
+server's own address for the files; with it, GitHub's, for an app that is told that github.com is here.
 """
 import hashlib, json, ssl, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -27,7 +28,7 @@ def digest(p):
 def releases(root):
     out = []
     for d in sorted((d for d in root.iterdir() if d.is_dir()), key=lambda d: [int(n) for n in d.name.split(".")], reverse=True):
-        files = [{"name": p.name, "size": p.stat().st_size, "digest": digest(p), "browser_download_url": f"https://github.com{REPO}/download/v{d.name}/{p.name}"}
+        files = [{"name": p.name, "size": p.stat().st_size, "digest": digest(p), "browser_download_url": f"{BASE}{REPO}/download/v{d.name}/{p.name}"}
                  for p in sorted(d.iterdir()) if p.name != "NOTES.md"]
         notes = d / "NOTES.md"
         out.append({"tag_name": f"v{d.name}", "name": d.name, "html_url": f"https://github.com{REPO}/tag/v{d.name}", "draft": False, "prerelease": True,
@@ -57,6 +58,7 @@ class Answer(BaseHTTPRequestHandler):
 
 
 ROOT = Path(sys.argv[1])
+BASE = "https://github.com" if len(sys.argv) > 4 else f"http://127.0.0.1:{sys.argv[2]}"
 server = ThreadingHTTPServer(("0.0.0.0", int(sys.argv[2])), Answer)
 if len(sys.argv) > 4:
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)

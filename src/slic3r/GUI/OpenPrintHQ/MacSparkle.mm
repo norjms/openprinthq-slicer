@@ -178,7 +178,7 @@ void check()
 
 namespace Slic3r { namespace GUI { namespace MacSparkle {
 
-void fetch(const std::string& version, std::function<void(int)> progress, std::function<void(const std::string&)> done)
+void fetch(const std::string& version, const std::string& file, std::function<void(int)> progress, std::function<void(const std::string&)> done)
 {
     if (s_go != nil && version == s_version) {
         done({});
@@ -193,7 +193,7 @@ void fetch(const std::string& version, std::function<void(int)> progress, std::f
 
     // The release's own feed, with a signature over the whole of it: it says which file the version is and what its
     // signature must be, so a nightly's key can't bring in what is numbered as a Beta or a Release.
-    const std::string url  = "https://github.com/" OPHQ_REPOSITORY "/releases/download/v" + version + "/appcast.xml";
+    const std::string url  = file.substr(0, file.rfind('/') + 1) + "appcast.xml";
     const auto        fail = [version](const std::string& why) {
         wxGetApp().CallAfter([version, why] {
             if (version == s_version)
@@ -251,7 +251,7 @@ bool install(std::string& error)
 
 namespace Slic3r { namespace GUI { namespace MacSparkle {
 
-void fetch(const std::string&, std::function<void(int)>, std::function<void(const std::string&)> done) { done("this build has no Sparkle"); }
+void fetch(const std::string&, const std::string&, std::function<void(int)>, std::function<void(const std::string&)> done) { done("this build has no Sparkle"); }
 bool install(std::string& error)
 {
     error = "this build has no Sparkle";

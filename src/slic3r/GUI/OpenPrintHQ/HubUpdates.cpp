@@ -481,7 +481,14 @@ void Updates::found(const std::string& body, bool by_user)
 
 void Updates::fetch_it()
 {
-    if (!is_release_download_url(m_found.asset.url, m_found.asset.name) || m_found.asset.digest.empty() || OpenPrintHQ::version_in_file_name(m_found.asset.name) != m_found.version) {
+#ifdef __APPLE__
+    // The Mac app can be practiced with against another list of releases ("version_check_url"), whose files are where the
+    // list is. What decides is the signature.
+    const bool from_there = is_release_download_url(m_found.asset.url, m_found.asset.name) || !config().get("version_check_url").empty();
+#else
+    const bool from_there = is_release_download_url(m_found.asset.url, m_found.asset.name);
+#endif
+    if (!from_there || m_found.asset.digest.empty() || OpenPrintHQ::version_in_file_name(m_found.asset.name) != m_found.version) {
         failed("the release has no file this computer can use");
         return;
     }
@@ -506,7 +513,7 @@ void Updates::fetch_it()
     };
 #ifdef __APPLE__
     wxGetApp().prepare_updates();
-    MacSparkle::fetch(m_found.version, progress, done);
+    MacSparkle::fetch(m_found.version, m_found.asset.url, progress, done);
 #else
     std::thread([found = m_found, own = m_own, dir = updater_download_dir(), lock = updater_download_lock_path(), stop = m_stop, progress, done] {
         std::string why = "another window is downloading it";

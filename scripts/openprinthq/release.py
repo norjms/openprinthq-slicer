@@ -67,6 +67,7 @@ def main():
     ap.add_argument("notes", type=Path)
     ap.add_argument("folder", type=Path)
     ap.add_argument("--mac-build", required=True)
+    ap.add_argument("--from", dest="base", help="for a practice: where the release's files are instead of on GitHub")
     a = ap.parse_args()
     version, repo = setting("OPHQ_VERSION"), setting("OPHQ_REPOSITORY")
     public = base64.b64encode(openssl("pkey", "-in", str(a.key), "-pubout", "-outform", "DER")[-32:]).decode()
@@ -79,6 +80,7 @@ def main():
         sys.exit(f"every download needs _V{version} in its name: {wrong or 'none here'}")
     if not re.fullmatch(r"\d{12}", a.mac_build):
         sys.exit("--mac-build is the CFBundleVersion, year to minute")
+    base = a.base or f"https://github.com/{repo}/releases/download/v{version}"
     items = ""
     for p in files:
         signature = sign(a.key, p)
@@ -92,7 +94,7 @@ def main():
       <sparkle:shortVersionString>{version}</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
       <description><![CDATA[{notes_html(a.notes.read_text())}]]></description>
-      <enclosure url="https://github.com/{repo}/releases/download/v{version}/{p.name}" length="{p.stat().st_size}"
+      <enclosure url="{base}/{p.name}" length="{p.stat().st_size}"
                  type="application/octet-stream" sparkle:edSignature="{signature}"/>
     </item>
 """
