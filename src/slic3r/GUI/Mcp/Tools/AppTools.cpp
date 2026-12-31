@@ -35,6 +35,7 @@
 #include "slic3r/GUI/NotificationManager.hpp"
 #include "slic3r/GUI/ObjectDataViewModel.hpp"
 #include "slic3r/GUI/Operations/Outcome.hpp"
+#include "slic3r/GUI/OpenPrintHQ/OpenWork.hpp"
 #include "slic3r/GUI/Operations/PreferenceOps.hpp"
 #include "slic3r/GUI/PartPlate.hpp"
 #include "slic3r/GUI/Plater.hpp"
@@ -790,6 +791,19 @@ void register_app_tools(CommandCatalog& catalog, [[maybe_unused]] bool cad)
                 return it != open.rend() ? json{{"shown", it->text}, {"level", it->level}} : json{{"shown", text}, {"level", level}};
             });
             return ToolResult::ok(shown);
+        }));
+
+    catalog.add(mutate_tool(
+        "app_restart", L("Restart"),
+        "Restart the app as an update does: what is open, saved or not, is written to a copy, the app closes without a "
+        "question and starts again, opens the copy and removes it. The undo history and the sliced result do not come back. "
+        "Refused while something is in the way, such as a slice or an open dialog, with what it is. Reply: restarting; the "
+        "connection ends then.",
+        object_schema({}), [](const json&, ToolContext& ctx) {
+            std::string error;
+            if (!ctx.run_ui([&] { return OpenWork::restart(error); }))
+                throw ToolFailure("not restarted: " + error);
+            return ToolResult::ok(json{{"restarting", true}});
         }));
 
     NativeCommand cancel = mutate_tool(

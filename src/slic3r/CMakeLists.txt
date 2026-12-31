@@ -656,6 +656,10 @@ set(SLIC3R_GUI_SOURCES
     GUI/OpenPrintHQ/HubPrinters.hpp
     GUI/OpenPrintHQ/HubTabPanel.cpp
     GUI/OpenPrintHQ/HubTabPanel.hpp
+    GUI/OpenPrintHQ/HubUpdates.cpp
+    GUI/OpenPrintHQ/HubUpdates.hpp
+    GUI/OpenPrintHQ/OpenWork.cpp
+    GUI/OpenPrintHQ/OpenWork.hpp
     GUI/ReleaseNote.cpp
     GUI/ReleaseNote.hpp
     GUI/RemovableDriveManager.cpp

@@ -986,6 +986,9 @@ public:
     void fill_color(int extruder_id);
 
     std::string get_3mf_filename() { return m_3mf_path; };
+    // OpenPrintHQ: opens the copy OpenWork.cpp wrote before the app restarted: as the project `file`, or untitled as `name`,
+    // and with `unsaved` changes when it had them. False when nothing opened.
+    bool load_kept(const wxString& copy, const wxString& file, const wxString& name, bool unsaved);
     bool can_delete() const;
     bool can_delete_all() const;
     bool can_add_model() const;
