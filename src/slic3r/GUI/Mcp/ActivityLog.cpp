@@ -1,4 +1,5 @@
 #include "ActivityLog.hpp"
+#include "slic3r/GUI/OpenPrintHQ/HubUpdates.hpp" // OpenPrintHQ
 
 #include "JobRegistry.hpp"
 #include "McpReplay.hpp"
@@ -391,6 +392,7 @@ ActivityLog::ActivityLog(const JobRegistry& jobs, std::function<void()> changed)
 
 ActivityLog::Entry& ActivityLog::add(Entry e)
 {
+    HubUpdates::used(); // OpenPrintHQ
     e.id      = m_next_id++;
     e.started = now_ms();
     const bool numbered = e.kind != "dialog";

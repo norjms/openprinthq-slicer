@@ -5,6 +5,7 @@
 #include "ColorPickerDialog.hpp"
 #include "OptionsGroup.hpp"
 #include "GUI_App.hpp"
+#include "OpenPrintHQ/HubUpdates.hpp"
 #include "MainFrame.hpp"
 #include "WebViewDialog.hpp"
 #include "Plater.hpp"
@@ -2277,6 +2278,11 @@ wxBoxSizer* PreferencesDialog::create_own_row(wxFlexGridSizer* g_sizer, const Op
     const wxString label = translated(p.label), tooltip = tooltip_of(p);
     if (p.key == "language")
         return create_item_language_combobox(label, tooltip);
+    // OpenPrintHQ: one block for both.
+    if (p.key == HubUpdates::BY_ITSELF)
+        return HubUpdates::settings(m_parent, DESIGN_LEFT_MARGIN);
+    if (p.key == HubUpdates::BRANCH)
+        return nullptr;
     if (p.key == "use_inches") {
         std::vector<wxString> units = {_L("Metric") + " (mm, g)", _L("Imperial") + " (in, oz)"};
         std::vector<std::string> values;

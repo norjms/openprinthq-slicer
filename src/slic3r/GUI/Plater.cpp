@@ -313,6 +313,7 @@
 #include "OpenPrintHQ/HubApp.hpp"
 #include "OpenPrintHQ/HubFiles.hpp"
 #include "OpenPrintHQ/HubPrinters.hpp"
+#include "OpenPrintHQ/HubUpdates.hpp"
 #include "OpenPrintHQ/MyPlatesDialog.hpp"
 #include "PhysicalPrinterDialog.hpp"
 #include "PrintHostDialogs.hpp"
@@ -9232,6 +9233,16 @@ Plater::priv::priv(Plater *q, MainFrame *main_frame)
             std::string originfile;
             // A --run launch neither asks nor discards: the backup stays for the person's next launch.
             const bool for_run = wxGetApp().launched_for_run();
+            // OpenPrintHQ: what was open when an update restarted the app comes back without a question. The recovery copy
+            // of that run holds the same work and goes; if the project did not come back, it is offered as after a crash.
+            if (!for_run && HubUpdates::bring_back()) {
+                Slic3r::has_restore_data(last_backup, originfile);
+                boost::system::error_code ec;
+                if (originfile != "<lock>")
+                    boost::filesystem::remove_all(last, ec);
+                Slic3r::backup_soon();
+                return;
+            }
             if (!for_run && Slic3r::has_restore_data(last_backup, originfile)) {
                 auto result = MessageDialog(this->q, _L("Previously unsaved items have been detected. Do you want to restore them\?"), wxString(SLIC3R_APP_FULL_NAME) + " - " + _L("Restore"), wxYES_NO | wxYES_DEFAULT | wxCENTRE).ShowModal();
                 if (result == wxID_YES) {
@@ -17848,6 +17859,32 @@ void Plater::load_project(wxString const& filename2,
     p->view3D->set_as_dirty();
 
     BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << __LINE__ << " load project done";
+}
+
+bool Plater::load_kept(const wxString& copy, const wxString& file, const wxString& name)
+{
+    load_project(copy, "<silence>");
+    if (model().objects.empty() && model().cad_recipe.empty() && !using_exported_file())
+        return false;
+    m_3mf_path = into_u8(file.empty() ? copy : file);
+    if (!file.empty())
+        p->set_project_filename(file);
+    else
+        p->set_project_name(name.empty() ? _L("Untitled") : name);
+    return true;
+}
+
+void Plater::mark_kept(bool unsaved, bool changed)
+{
+    reset_project_dirty_after_save();
+    update_project_dirty_from_presets();
+    up_to_date(true, false);
+    up_to_date(true, true);
+    if (changed)
+        Slic3r::put_other_changes();
+    if (unsaved)
+        p->dirty_state.update_from_undo_redo_stack(true);
+    update_title_dirty_status();
 }
 
 // BBS: save logic

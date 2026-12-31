@@ -35,6 +35,8 @@
 #include "slic3r/GUI/NotificationManager.hpp"
 #include "slic3r/GUI/ObjectDataViewModel.hpp"
 #include "slic3r/GUI/Operations/Outcome.hpp"
+#include "slic3r/GUI/OpenPrintHQ/HubUpdates.hpp"
+#include "slic3r/GUI/OpenPrintHQ/OpenWork.hpp"
 #include "slic3r/GUI/Operations/PreferenceOps.hpp"
 #include "slic3r/GUI/PartPlate.hpp"
 #include "slic3r/GUI/Plater.hpp"
@@ -790,6 +792,41 @@ void register_app_tools(CommandCatalog& catalog, [[maybe_unused]] bool cad)
                 return it != open.rend() ? json{{"shown", it->text}, {"level", it->level}} : json{{"shown", text}, {"level", level}};
             });
             return ToolResult::ok(shown);
+        }));
+
+    catalog.add(mutate_tool(
+        "app_restart", L("Restart"),
+        "Restart the app as an update does: what is open, saved or not, is written to a copy, the app closes without a "
+        "question and starts again, opens the copy and removes it. The undo history and the sliced result do not come back. "
+        "Refused while something is in the way, such as a slice or an open dialog, with what it is. Reply: restarting; the "
+        "connection ends then.",
+        object_schema({}), [](const json&, ToolContext& ctx) {
+            std::string error;
+            if (!ctx.run_ui([&] { return OpenWork::restart(error); }))
+                throw ToolFailure("not restarted: " + error);
+            return ToolResult::ok(json{{"restarting", true}});
+        }));
+
+    catalog.add(mutate_tool(
+        "app_updates", L("Updates"),
+        "How the app stands with its updates: its version, the branch it follows (release, beta, nightly), whether they go in by "
+        "themselves, the version that was found, whether it is downloaded, how long nobody has used the app, and what is in the "
+        "way of a restart now. With `look`, it looks on GitHub first. With `install`, the version that is downloaded goes in "
+        "now, as it does with nobody there: what is open is kept, the app restarts, and it is open again. Reply: the state, or "
+        "installing; the connection ends then.",
+        object_schema({{"look", prop("boolean", "Look on GitHub now.")}, {"install", prop("boolean", "Install what is downloaded.")}}),
+        [](const json& args, ToolContext& ctx) {
+            std::string error;
+            if (arg_bool(args, "install", false)) {
+                if (!ctx.run_ui([&] { return HubUpdates::install_now(error); }))
+                    throw ToolFailure("not installed: " + error);
+                return ToolResult::ok(json{{"installing", true}});
+            }
+            return ToolResult::ok(ctx.run_ui([&]() -> json {
+                if (arg_bool(args, "look", false))
+                    HubUpdates::look(false);
+                return HubUpdates::state();
+            }));
         }));
 
     NativeCommand cancel = mutate_tool(

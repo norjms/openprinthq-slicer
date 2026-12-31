@@ -40,6 +40,10 @@ struct ProgressSink
     // place: the tree must not be started again, even when an executable file
     // is still there beside the files that are gone.
     std::function<void()> previous_copy_removed;
+    // OpenPrintHQ: called when the new version runs and only its start is still watched, and when the version from before
+    // was put back because the new one did not start.
+    std::function<void()> watching;
+    std::function<void()> put_back;
 
     void say(Stage stage, int percent, const std::string& message) const
     {

@@ -142,6 +142,7 @@ BrandingText "OpenPrintHQ ${APP_VERSION}"
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW DirPageShow
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
+Page custom UpdatePageShow UpdatePageLeave
 Page custom HubPageShow HubPageLeave
 Var FinishText
 !define MUI_FINISHPAGE_TITLE "OpenPrintHQ is ready"
@@ -211,6 +212,9 @@ Var HubText
 Var HubAnswer
 Var HubRead
 Var HubName
+Var UpdateYes
+Var UpdateRelease
+Var UpdateNightly
 
 ; 1 when the caller marked its tree with --tree-named. /D= alone cannot say it:
 ; NSIS strips that from $CMDLINE, so a named default tree and an unnamed
@@ -956,6 +960,84 @@ Function DirPageShow
   GetDlgItem $0 $HWNDPARENT 3
   EnableWindow $0 0
 dir_page_show_done:
+FunctionEnd
+
+; ---- Keep the app up to date? ----
+; The answer goes to the user's own hive, "yes beta" or "no nightly", and the program takes it from there at its next
+; start. The program keeps "Updates" at what is set in it, so an update of an app that has been answered doesn't ask
+; again. Silent runs skip the page.
+Function UpdatePageShow
+  ReadRegStr $1 HKCU "${SETUP_KEY}" "Updates"
+  StrCmp $IsUpgrade "1" 0 update_show_new
+  StrCmp $1 "" update_show_new 0
+  Abort
+update_show_new:
+  !insertmacro MUI_HEADER_TEXT "Keep OpenPrintHQ up to date?" "You can change this later in Preferences."
+  nsDialogs::Create 1018
+  Pop $0
+  StrCmp $0 "error" 0 update_show_made
+  Abort
+update_show_made:
+  ${NSD_CreateFirstRadioButton} 0 0 100% 11u "Yes, update by itself"
+  Pop $UpdateYes
+  ${NSD_CreateLabel} 13u 12u 95% 26u "It looks for a new version about every hour and installs it when nobody is using the app. Whatever you have open is saved first and comes back after the restart."
+  Pop $0
+  ${NSD_CreateAdditionalRadioButton} 0 42u 100% 11u "No, ask me first"
+  Pop $2
+  ${NSD_CreateLabel} 13u 54u 95% 18u "It looks for a new version when you open the app. You install it, skip it, or pick a time."
+  Pop $0
+  ${NSD_CreateLabel} 0 80u 100% 10u "Which versions"
+  Pop $0
+  ${NSD_CreateFirstRadioButton} 0 92u 25% 11u "Release"
+  Pop $UpdateRelease
+  ${NSD_CreateAdditionalRadioButton} 25% 92u 25% 11u "Beta"
+  Pop $3
+  ${NSD_CreateAdditionalRadioButton} 50% 92u 25% 11u "Nightly"
+  Pop $UpdateNightly
+  ${NSD_CreateLabel} 0 106u 100% 18u "Beta has new features that were tested first. Nightly is the newest code, tested by machine only. There is no Release version yet."
+  Pop $0
+  ; What was picked before, or on a computer that is asked the first time: by itself, and Beta.
+  StrCpy $4 $1 2
+  StrCmp $4 "no" 0 update_show_yes
+  ${NSD_Check} $2
+  Goto update_show_branch
+update_show_yes:
+  ${NSD_Check} $UpdateYes
+update_show_branch:
+  StrCpy $4 $1 "" -7
+  StrCmp $4 "release" 0 update_show_not_release
+  ${NSD_Check} $UpdateRelease
+  Goto update_show_picked
+update_show_not_release:
+  StrCmp $4 "nightly" 0 update_show_beta
+  ${NSD_Check} $UpdateNightly
+  Goto update_show_picked
+update_show_beta:
+  ${NSD_Check} $3
+update_show_picked:
+  GetDlgItem $0 $HWNDPARENT 1
+  SendMessage $0 ${WM_SETTEXT} 0 "STR:Next >"
+  ; The files are in place, so there is nothing left to cancel.
+  GetDlgItem $0 $HWNDPARENT 2
+  ShowWindow $0 0
+  GetDlgItem $0 $HWNDPARENT 3
+  ShowWindow $0 0
+  nsDialogs::Show
+FunctionEnd
+
+Function UpdatePageLeave
+  StrCpy $0 "no"
+  ${NSD_GetState} $UpdateYes $1
+  StrCmp $1 ${BST_CHECKED} 0 +2
+  StrCpy $0 "yes"
+  StrCpy $2 "beta"
+  ${NSD_GetState} $UpdateRelease $1
+  StrCmp $1 ${BST_CHECKED} 0 +2
+  StrCpy $2 "release"
+  ${NSD_GetState} $UpdateNightly $1
+  StrCmp $1 ${BST_CHECKED} 0 +2
+  StrCpy $2 "nightly"
+  WriteRegStr HKCU "${SETUP_KEY}" "SetupUpdates" "$0 $2"
 FunctionEnd
 
 ; ---- Connect to your hub ----

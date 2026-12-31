@@ -656,6 +656,11 @@ set(SLIC3R_GUI_SOURCES
     GUI/OpenPrintHQ/HubPrinters.hpp
     GUI/OpenPrintHQ/HubTabPanel.cpp
     GUI/OpenPrintHQ/HubTabPanel.hpp
+    GUI/OpenPrintHQ/HubUpdates.cpp
+    GUI/OpenPrintHQ/HubUpdates.hpp
+    GUI/OpenPrintHQ/UpdateSettings.cpp
+    GUI/OpenPrintHQ/OpenWork.cpp
+    GUI/OpenPrintHQ/OpenWork.hpp
     GUI/ReleaseNote.cpp
     GUI/ReleaseNote.hpp
     GUI/RemovableDriveManager.cpp
@@ -1090,10 +1095,21 @@ if (WIN32)
         )
 endif ()
 
+if (NOT APPLE)
+    # OpenPrintHQ: the app downloads its updates itself, with what the update helper downloads with. On the Mac Sparkle does.
+    list(APPEND SLIC3R_GUI_SOURCES
+            UpdateHelper/HttpDownloader.cpp
+            UpdateHelper/HttpDownloader.hpp
+            UpdateHelper/ReleaseSignature.hpp
+        )
+endif ()
+
 if (APPLE)
     list(APPEND SLIC3R_GUI_SOURCES
             GUI/MacUpdater.mm
             GUI/MacUpdater.hpp
+            GUI/OpenPrintHQ/MacSparkle.mm
+            GUI/OpenPrintHQ/MacSparkle.hpp
             Utils/RetinaHelperImpl.mm
             Utils/MacDarkMode.mm
             GUI/RemovableDriveManagerMM.mm

@@ -2,6 +2,7 @@
 
 #include "slic3r/UpdateHelper/HttpDownloader.hpp"
 #include "slic3r/UpdateHelper/ReleaseSignature.hpp"
+#include "libslic3r/OpenPrintHQ/Updates.hpp"
 #include "libslic3r_version.h"
 
 #include <algorithm>
@@ -643,7 +644,8 @@ bool UpdateHelperFrame::verify_artifact(const fs::path& path, std::string& error
             *failure = VerifyFailure::ReadError;
         return false;
     }
-    if (!release_signature_valid(content, signature, OPHQ_UPDATE_PUBLIC_KEY)) {
+    const auto keys = OpenPrintHQ::update_keys(OpenPrintHQ::version_in_file_name(m_handoff.asset_name));
+    if (std::none_of(keys.begin(), keys.end(), [&](const std::string& key) { return release_signature_valid(content, signature, key); })) {
         error = "The download is not signed by " OPHQ_APP_NAME ", so it was not run.";
         if (failure != nullptr)
             *failure = VerifyFailure::DigestMismatch;
@@ -949,9 +951,17 @@ void UpdateHelperFrame::run()
             Slic3r::release_install_lock(m_handoff.lock_path);
         };
         sink.previous_copy_removed = [this]() { m_previous_copy_removed = true; };
+        sink.watching = [this]() { wxTheApp->CallAfter([this] { Hide(); }); };
+        sink.put_back = [this]() { m_put_back = true; };
 
         std::string install_error;
         if (!apply_update(m_handoff, artifact.string(), sink, install_error)) {
+            // OpenPrintHQ: finish() starts the version that was put back, and that one says what happened.
+            if (m_put_back) {
+                m_log.write("the version from before is back: " + install_error);
+                finish(3, "", false);
+                return;
+            }
             if (!m_install_notice.empty()) {
                 m_log.write("leaving the update in place to report: " + m_install_notice);
                 finish(0, wxString::FromUTF8(m_install_notice), !silent());

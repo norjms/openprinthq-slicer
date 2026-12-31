@@ -661,6 +661,9 @@ public:
     // helper, and closes the app. False when the install did not start, so the caller keeps
     // the candidate on offer.
     bool            start_in_app_update();
+    // OpenPrintHQ: for HubUpdates.
+    void            prepare_updates();
+    bool            install_update(const Slic3r::UpdateCandidate& candidate);
     // Offers the candidate: install in place or open the release page. Called by a manual
     // check and by the ready notification's action, never by the automatic check.
     void            show_update_dialog();

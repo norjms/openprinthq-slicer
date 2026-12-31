@@ -1,6 +1,7 @@
 #include "MainFrame.hpp"
 #include "OpenPrintHQ/HubApp.hpp"
 #include "OpenPrintHQ/HubTabPanel.hpp"
+#include "OpenPrintHQ/OpenWork.hpp"
 #include "ToolbarCustomizeDialog.hpp"
 #include "slic3r/plugin/host/PluginPages.hpp"
 
@@ -717,7 +718,9 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
     // declare events
     Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent& event) {
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__<< ": mainframe received close_widow event";
-        if (event.CanVeto() && m_plater->get_view3D_canvas3D()->get_gizmos_manager().is_in_editing_mode(true)) {
+        // OpenPrintHQ: an update has written down what is open and asks nothing.
+        const bool ask = event.CanVeto() && !OpenWork::closes_without_questions();
+        if (ask && m_plater->get_view3D_canvas3D()->get_gizmos_manager().is_in_editing_mode(true)) {
             // prevents to open the save dirty project dialog
             event.Veto();
             BOOST_LOG_TRIVIAL(info) << __FUNCTION__<< "cancelled by gizmo in editing";
@@ -736,19 +739,19 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
         };
 
         // The Run Script panel's unsaved script is asked about before the project.
-        if (RunScriptPanel* panel = wxGetApp().run_script_panel_if_built(); event.CanVeto() && panel != nullptr && !panel->confirm_close()) {
+        if (RunScriptPanel* panel = wxGetApp().run_script_panel_if_built(); ask && panel != nullptr && !panel->confirm_close()) {
             event.Veto();
             return;
         }
 
         // BBS: close save project
         int result;
-        if (event.CanVeto() && ((result = m_plater->close_with_confirm(check)) == wxID_CANCEL)) {
+        if (ask && ((result = m_plater->close_with_confirm(check)) == wxID_CANCEL)) {
             event.Veto();
             BOOST_LOG_TRIVIAL(info) << __FUNCTION__<< "cancelled by close_with_confirm selection";
             return;
         }
-        if (event.CanVeto() && !wxGetApp().check_print_host_queue()) {
+        if (ask && !wxGetApp().check_print_host_queue()) {
             event.Veto();
             return;
         }

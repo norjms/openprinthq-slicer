@@ -16,6 +16,10 @@ void first_run();
 // Windows: `--read-setup-text`, for the installer's page "Connect to your hub". Reads the text the page left, answers
 // with the hub it names, and returns what it is: 10 a code, 11 a phone's link, 12 an address, 13 a damaged code, 14 none.
 int read_setup_text();
+// Windows: what somebody answered on the installer's page about updates, once: "yes beta", "no nightly". Empty when it
+// didn't ask. And the answer that holds now, which that page starts with the next time.
+std::string take_updates_answer();
+void show_installer_updates(const std::string& answer);
 // "Connect to Your Hub" in the menus and on the printer card.
 void connect(const std::string& text = {});
 // "Send to hub" for one plate, or -1 for all of them; or the project alone.

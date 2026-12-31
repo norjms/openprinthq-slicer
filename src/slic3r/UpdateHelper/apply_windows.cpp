@@ -374,6 +374,41 @@ bool other_instance_running(const std::string& install_root)
     return found;
 }
 
+// OpenPrintHQ: true when the new version ended without having started. It says that it has by writing the mark. One that
+// still runs after five minutes shows something, so it is left alone.
+bool ended_early(HANDLE process, const std::string& mark)
+{
+    boost::system::error_code ec;
+    for (int waited = 0; waited < 600; ++waited) {
+        if (fs::exists(to_path(mark), ec))
+            return false;
+        if (::WaitForSingleObject(process, 500) == WAIT_OBJECT_0)
+            return !fs::exists(to_path(mark), ec);
+    }
+    return false;
+}
+
+// OpenPrintHQ: installs the version from before over the one that failed.
+bool put_back(const UpdateHandoff& handoff, ProgressSink& sink, std::string& error)
+{
+    boost::system::error_code ec;
+    if (handoff.way_back.empty() || !fs::is_regular_file(to_path(handoff.way_back), ec))
+        return false;
+    sink.say(Stage::Installing, 50, "Putting the version you had back");
+    for (int waited = 0; waited < 60 && other_instance_running(handoff.install_root); ++waited)
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    std::string why;
+    if (run_installer(handoff.way_back, handoff.install_root, why) != InstallerResult::Done) {
+        error += " The version from before could not be put back: " + why;
+        return false;
+    }
+    remove_install_record();
+    remove_pending_install();
+    if (sink.put_back)
+        sink.put_back();
+    return true;
+}
+
 } // namespace
 
 bool apply_windows_install(const UpdateHandoff& handoff, const std::string& artifact_path, ProgressSink& sink, std::string& error)
@@ -445,6 +480,8 @@ bool apply_windows_install(const UpdateHandoff& handoff, const std::string& arti
     }
     if (installed == InstallerResult::PreviousRemoved) {
         remove_pending_install();
+        if (put_back(handoff, sink, error)) // OpenPrintHQ
+            return false;
         // Unlike the generic failure below, this is known without looking at the
         // tree: exit code 3 means the folder was changed and the new version is
         // not in place, whether the previous copy is gone, partly gone, or still
@@ -462,6 +499,8 @@ bool apply_windows_install(const UpdateHandoff& handoff, const std::string& arti
         // executable is the application really gone, and the downloaded installer
         // is still the way back.
         const bool new_copy_missing = !fs::is_regular_file(to_path(install_root + "\\" OPHQ_EXE_NAME ".exe"), ec);
+        if (new_copy_missing && put_back(handoff, sink, error)) // OpenPrintHQ
+            return false;
         if (new_copy_missing)
             error += " OpenPrintHQ is not installed now. Run the downloaded installer again: " + artifact_path;
         return false;
@@ -482,11 +521,29 @@ bool apply_windows_install(const UpdateHandoff& handoff, const std::string& arti
     const std::string exe_path = handoff.exe_path.empty() ? install_root + "\\" OPHQ_EXE_NAME ".exe" : handoff.exe_path;
     if (sink.release_lock)
         sink.release_lock();
-    if (!launch_detached(exe_path, error)) {
+    void* started = nullptr;
+    if (!launch_detached(exe_path, error, &started)) {
+        if (put_back(handoff, sink, error)) // OpenPrintHQ
+            return false;
         // The tree is in place and recorded; only starting it failed. Keep both records
         // so the build the user starts knows what it is, and report the start, not the
         // update, as what went wrong.
         sink.say(Stage::Failed, 100, "OpenPrintHQ was updated but could not be started. Start it again.");
+        return false;
+    }
+    // OpenPrintHQ: a new version that ends before it has started is taken out again.
+    bool ended = false;
+    if (!handoff.way_back.empty() && !handoff.started_mark.empty()) {
+        if (sink.watching)
+            sink.watching();
+        ended = ended_early(started, handoff.started_mark);
+    }
+    ::CloseHandle(started);
+    if (ended) {
+        error = "The new version ended before it had started.";
+        if (put_back(handoff, sink, error))
+            return false;
+        sink.say(Stage::Failed, 100, error);
         return false;
     }
     return true;

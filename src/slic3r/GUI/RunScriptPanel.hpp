@@ -52,6 +52,8 @@ public:
     void open_file(const boost::filesystem::path& path);
     // Asks about unsaved changes as the app quits; false to stay.
     bool confirm_close();
+    // OpenPrintHQ: a script that runs or was not saved, which a restart for an update waits for.
+    bool in_use() const { return m_running || (!m_none && m_edited); }
 
     bool                         owns_focus(const wxWindow* focus) const override;
     void                         forward_action(const std::string& action) override;

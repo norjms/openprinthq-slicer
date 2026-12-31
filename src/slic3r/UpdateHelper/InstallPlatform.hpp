@@ -18,7 +18,8 @@ namespace Updater {
 bool apply_windows_install(const UpdateHandoff& handoff, const std::string& artifact_path, ProgressSink& sink, std::string& error);
 
 // Shared: launch the new build detached.
-bool launch_detached(const std::string& exe_path, std::string& error);
+// OpenPrintHQ: on Windows `process` takes the new process's handle, for the caller to watch and close.
+bool launch_detached(const std::string& exe_path, std::string& error, void** process = nullptr);
 
 } // namespace Updater
 } // namespace Slic3r

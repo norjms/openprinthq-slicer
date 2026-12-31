@@ -6,12 +6,14 @@
 FOLDER holds the release's downloads (.dmg, .exe, .AppImage) and nothing else. Next to each this writes NAME.sig, the Ed25519
 signature over the file's exact bytes, and for the folder:
 
-    appcast.xml   what the Mac app (Sparkle) reads, from https://github.com/REPO/releases/latest/download/appcast.xml
+    appcast.xml   what the Mac app hands to Sparkle, and appcast.xml.sig
     SHA256SUMS
 
-Attach everything to the GitHub release vVERSION; NOTES.md is its text. The Windows and Linux apps read GitHub's own list
-of releases. Windows takes the installer and its .sig from there; Linux opens the download, as an AppImage is one file. The key's public half is ORCA_SPARKLE_PUBLIC_KEY in version.inc,
-and a key that does not match it is refused. --mac-build is the CFBundleVersion of the Mac app: a later build needs a
+Attach everything to the GitHub release vVERSION; NOTES.md is its text. The apps read GitHub's own list of releases and
+take the file for their computer and its .sig from there. The number says which branch a version is in: x.0.0 Release,
+x.y.0 Beta, x.y.z Nightly. KEY is the private half of ORCA_SPARKLE_PUBLIC_KEY in version.inc or, for a Nightly after 0.1.6, of
+OPHQ_NIGHTLY_PUBLIC_KEY; any other key is refused, as the apps would refuse the files. Mark a Beta and a Nightly as a
+pre-release on GitHub: up to 0.1.5 the app takes whatever isn't one. --mac-build is the CFBundleVersion of the Mac app: a later build needs a
 higher one, or Sparkle does not offer it.
 """
 import argparse, base64, hashlib, html, re, subprocess, sys, tempfile
@@ -65,17 +67,21 @@ def main():
     ap.add_argument("notes", type=Path)
     ap.add_argument("folder", type=Path)
     ap.add_argument("--mac-build", required=True)
+    ap.add_argument("--from", dest="base", help="for a practice: where the release's files are instead of on GitHub")
     a = ap.parse_args()
     version, repo = setting("OPHQ_VERSION"), setting("OPHQ_REPOSITORY")
     public = base64.b64encode(openssl("pkey", "-in", str(a.key), "-pubout", "-outform", "DER")[-32:]).decode()
-    if public != setting("ORCA_SPARKLE_PUBLIC_KEY"):
-        sys.exit("this key is not the one in version.inc")
+    # version.inc puts the same choice in the Mac app: Sparkle wants the key inside it to be the one that signed it.
+    nightly = not version.endswith(".0") and tuple(map(int, version.split("."))) > (0, 1, 6)
+    if public != setting("OPHQ_NIGHTLY_PUBLIC_KEY" if nightly else "ORCA_SPARKLE_PUBLIC_KEY"):
+        sys.exit(f"{version} can't be signed with this key: version.inc names another")
     files = sorted(p for p in a.folder.iterdir() if p.suffix in (".dmg", ".exe", ".AppImage"))
     wrong = [p.name for p in files if f"_V{version}" not in p.name]
     if not files or wrong:
         sys.exit(f"every download needs _V{version} in its name: {wrong or 'none here'}")
     if not re.fullmatch(r"\d{12}", a.mac_build):
         sys.exit("--mac-build is the CFBundleVersion, year to minute")
+    base = a.base or f"https://github.com/{repo}/releases/download/v{version}"
     items = ""
     for p in files:
         signature = sign(a.key, p)
@@ -89,7 +95,7 @@ def main():
       <sparkle:shortVersionString>{version}</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
       <description><![CDATA[{notes_html(a.notes.read_text())}]]></description>
-      <enclosure url="https://github.com/{repo}/releases/download/v{version}/{p.name}" length="{p.stat().st_size}"
+      <enclosure url="{base}/{p.name}" length="{p.stat().st_size}"
                  type="application/octet-stream" sparkle:edSignature="{signature}"/>
     </item>
 """
@@ -100,6 +106,7 @@ def main():
 {items}  </channel>
 </rss>
 """)
+    (a.folder / "appcast.xml.sig").write_text(sign(a.key, a.folder / "appcast.xml") + "\n")
     sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in files)
     (a.folder / "SHA256SUMS").write_text(sums)
     print(sums, end="")

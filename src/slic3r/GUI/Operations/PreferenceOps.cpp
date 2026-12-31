@@ -587,19 +587,20 @@ std::vector<Preference> build_table()
     t.checkbox("hide_login_side_panel", L("Hide login side panel"), {L("Hide the login side panel on the home page.")});
 
     //// ONLINE > Update & sync
-    t.section(kOnline, L("Update & sync"));
-    // OpenPrintHQ: "true" unless somebody turned it off.
-    t.checkbox("check_updates", L("Check for updates"),
-               {L("Look on GitHub for a new version when the app starts. It is installed only when you say so.")})
-        .fallback = "true";
-    // Ordered by risk: Stable, Pre-Release. The stored value is the key, never the index.
-    Preference& update_channel = t.choice("update_channel", L("Update channel"),
-                                          {{"stable", L("Stable")}, {"prerelease", L("Pre-Release")}},
-                                          {L("Choose which releases Orca Slicer offers as updates.")});
-    update_channel.shown       = not_in_store_package;
+    t.section(kOnline, L("Updates"));
+    // OpenPrintHQ: in the place of OrcaSlicer's check_updates and update_channel. See OpenPrintHQ/HubUpdates.cpp.
+    Preference& by_itself = t.checkbox("update_by_itself", L("Update by itself"),
+                                       {L("Looks about every hour. Installs after 15 minutes without use, never during a slice or a send. What you "
+                                          "have open is saved first and comes back after the restart.\n\nOff: it looks when you open the app, and you install "
+                                          "it, skip it, or pick a time.")});
+    by_itself.own_row     = true;
+    Preference& branch    = t.choice("update_branch", L("Versions"), {{"release", L("Release")}, {"beta", L("Beta")}, {"nightly", L("Nightly")}},
+                                     {L("Which versions this computer gets.")});
+    branch.fallback       = "beta";
+    branch.own_row        = true;
     // TRN %1% is the key of a setting of the Preferences dialog; the sentence says why a script may not change it.
-    update_channel.refused = L(
-        "%1%: changing the update channel checks for updates; an update already downloaded is ignored and removed later.");
+    by_itself.refused = branch.refused = L("%1%: which updates go in by themselves is for a person to say.");
+    t.section(kOnline, L("Update & sync"));
     t.checkbox("sync_user_preset", L("Auto sync user presets (Printer/Filament/Process)"));
     t.choice("sync_ams_filament_mode", L("Filament sync mode"), {{"0", L("Filament & Color")}, {"1", L("Color only")}},
              {L("Choose whether sync updates both filament preset and color, or only color.")});

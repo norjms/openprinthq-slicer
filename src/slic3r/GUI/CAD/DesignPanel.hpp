@@ -309,6 +309,8 @@ public:
     void mcp_reset_body_placement(int body);
     // Where body `body` stands: its placement, the identity where the model has it.
     Transform3d mcp_body_placement(int body) const;
+    // OpenPrintHQ: puts body `body` where it stood before the app restarted for an update (OpenWork.cpp).
+    void set_body_placement(int body, const Transform3d& at);
 
 private:
     enum class Tool { None, Sketch, Extrude, Dressup, Hole, Thread, Shell, Revolve, Sweep, Pattern, Plane, Loft, Draft, Boolean, Cut, Insert, Axis, CoordSys, SurfaceExtrude, SurfaceRevolve, SurfaceLoft, SurfaceFill, SurfaceOffset, ThickenSurface, Transform, Mirror, Thicken, Rib, Project, DeleteFace, Helix, Mate };

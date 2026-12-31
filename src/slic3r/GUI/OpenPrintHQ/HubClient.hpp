@@ -61,6 +61,8 @@ public:
     // `path` is below /api/mobile/v1 ("/printers"). `body` is sent as JSON unless it is null.
     void request(const std::string& method, const std::string& path, const nlohmann::json& body, HubDone done);
     // A file, as the multipart field "file", with `fields` beside it.
+    // A file is on its way to the hub or from it now.
+    bool transferring() const { return m_transfers > 0; }
     void upload(const std::string& path, const boost::filesystem::path& file, const std::string& name,
                 const std::vector<std::pair<std::string, std::string>>& fields, HubProgress progress, HubDone done);
     // The answer's body written to `to`, which exists afterwards only when the reply is ok().
@@ -103,6 +105,7 @@ private:
     nlohmann::json m_me, m_desktop;
     bool           m_ended{false}, m_reachable{true};
     int            m_browser_serial{0};
+    int            m_transfers{0};
     int            m_generation{0}; // a sign-in's number: an answer to an older one's request changes nothing
 };
 

@@ -765,6 +765,55 @@
   },
   {
    "completion": "immediate",
+   "description": "Restart the app as an update does: what is open, saved or not, is written to a copy, the app closes without a question and starts again, opens the copy and removes it. The undo history and the sliced result do not come back. Refused while something is in the way, such as a slice or an open dialog, with what it is. Reply: restarting; the connection ends then.",
+   "destructive": false,
+   "group": "The app",
+   "guard": "mutate",
+   "has_own_action": false,
+   "idempotent": false,
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+   },
+   "key": "app_restart",
+   "listed": true,
+   "open_world": false,
+   "operations": [],
+   "read_only": false,
+   "title": "Restart"
+  },
+  {
+   "completion": "immediate",
+   "description": "How the app stands with its updates: its version, the branch it follows (release, beta, nightly), whether they go in by themselves, the version that was found, whether it is downloaded, how long nobody has used the app, and what is in the way of a restart now. With `look`, it looks on GitHub first. With `install`, the version that is downloaded goes in now, as it does with nobody there: what is open is kept, the app restarts, and it is open again. Reply: the state, or installing; the connection ends then.",
+   "destructive": false,
+   "group": "The app",
+   "guard": "mutate",
+   "has_own_action": false,
+   "idempotent": false,
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "install": {
+      "description": "Install what is downloaded.",
+      "type": "boolean"
+     },
+     "look": {
+      "description": "Look on GitHub now.",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "key": "app_updates",
+   "listed": true,
+   "open_world": false,
+   "operations": [],
+   "read_only": false,
+   "title": "Updates"
+  },
+  {
+   "completion": "immediate",
    "description": "Stop the running operation: a slice or G-code export, as the slicing progress's cancel button does, or a background job an MCP call started (an arrange, orient or fill bed). Its job then reports cancelled; a background job keeps other changes out until it has really stopped. With job, only that job is stopped: the running operation, an `object_fix`, a `script_run` run or a `recording_encode`. Allowed while an operation holds the project. Reply: `was_running`, and job when one was stopped.",
    "destructive": false,
    "group": "The app",
