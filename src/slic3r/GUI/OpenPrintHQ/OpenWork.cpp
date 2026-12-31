@@ -498,6 +498,7 @@ std::optional<Back> bring_back()
         else
             drop(entry.path());
     }
+    waiting.clear();
     if (waiting.empty())
         return back;
     std::sort(waiting.begin(), waiting.end());
