@@ -8,12 +8,9 @@
 #include <algorithm>
 #include <utility>
 
-#include <boost/filesystem.hpp>
 #include <boost/log/trivial.hpp>
-#include <boost/nowide/fstream.hpp>
 
 #include "libslic3r/OpenPrintHQ/Updates.hpp"
-#include "libslic3r/UpdateHandoff.hpp"
 #include "libslic3r_version.h"
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/UpdateHelper/ReleaseSignature.hpp"
@@ -23,7 +20,7 @@ namespace {
 
 std::function<void(int)>                s_progress;
 std::function<void(const std::string&)> s_done;
-std::string                             s_version, s_feed;
+std::string                             s_version, s_feed, s_signed; // the feed's address, and what it said when its signature was checked
 uint64_t                                s_size = 0, s_got = 0;
 void (^s_go)(SPUUserUpdateChoice)              = nil; // Sparkle waits for this answer before it closes the app
 
@@ -41,6 +38,16 @@ std::string text(NSError* error)
     for (; error != nil; error = error.userInfo[NSUnderlyingErrorKey])
         all += (all.empty() ? "" : "; ") + std::string(error.localizedDescription.UTF8String ?: "");
     return all.empty() ? "Sparkle gave no reason" : all;
+}
+
+// Sparkle reads the feed again by itself, and only over http. What it found has to be in the feed that was signed.
+bool was_signed(SUAppcastItem* item)
+{
+    NSString* signature = item.propertiesDictionary[@"enclosure"][@"sparkle:edSignature"];
+    for (NSString* one : {item.fileURL.absoluteString, item.versionString, signature})
+        if (one.length == 0 || s_signed.find(one.UTF8String) == std::string::npos)
+            return false;
+    return true;
 }
 
 } // namespace
@@ -73,6 +80,11 @@ std::string text(NSError* error)
     if (s_version != (item.displayVersionString.UTF8String ?: "")) {
         reply(SPUUserUpdateChoiceDismiss);
         finish("the feed offers " + std::string(item.displayVersionString.UTF8String ?: "?") + ", not " + s_version);
+        return;
+    }
+    if (!was_signed(item)) {
+        reply(SPUUserUpdateChoiceDismiss);
+        finish("the feed changed after its signature was checked");
         return;
     }
     if (state.stage == SPUUserUpdateStageInstalling) {
@@ -209,23 +221,17 @@ void fetch(const std::string& version, const std::string& file, std::function<vo
                 .tls_verify(true)
                 .timeout_max(60)
                 .on_error([fail](std::string, std::string error, unsigned status) { fail("the feed's signature did not come: HTTP " + std::to_string(status) + ", " + error); })
-                .on_complete([feed, version, fail](std::string signature, unsigned) {
+                .on_complete([feed, url, version, fail](std::string signature, unsigned) {
                     const auto keys = OpenPrintHQ::update_keys(version);
                     if (std::none_of(keys.begin(), keys.end(), [&](const std::string& key) { return Updater::release_signature_valid(feed, signature, key); })) {
                         fail("the feed is not signed by " OPHQ_APP_NAME);
                         return;
                     }
-                    wxGetApp().CallAfter([feed, version] {
+                    wxGetApp().CallAfter([feed, url, version] {
                         if (version != s_version)
                             return;
-                        const boost::filesystem::path file = boost::filesystem::path(updater_cache_dir()) / "appcast.xml";
-                        boost::system::error_code     ec;
-                        boost::filesystem::create_directories(file.parent_path(), ec);
-                        {
-                            boost::nowide::ofstream out(file.string(), std::ios::trunc | std::ios::binary);
-                            out << feed;
-                        }
-                        s_feed = [NSURL fileURLWithPath:[NSString stringWithUTF8String:file.string().c_str()]].absoluteString.UTF8String;
+                        s_signed = feed;
+                        s_feed   = url;
                         check();
                     });
                 })
