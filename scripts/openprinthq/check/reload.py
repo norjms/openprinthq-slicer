@@ -231,9 +231,12 @@ def printers():
 def twice(): new(); cube(); sset(wall_loops="5"); idle(); check("once"); check("and once more right after")
 @case
 def in_the_way():
-    new(); cube(); ok(call("object_transform",object=0,scale=[4,4,4])); idle(); s=call("plate_slice",timeout_s=1); print("      slice",str(s)[:200]); r=call("app_restart"); good="slice is running" in str(r)
-    print(("ok  " if good else "NOT ")+"no restart while it slices: "+str(r)[:160]); time.sleep(0 if good else 20); connect(); call("app_wait",**{"for":"idle","timeout_s":300})
-    if not good: bad.append("in the way")
+    import threading
+    new(); cube(); ok(call("object_transform",object=0,scale=[4,4,4])); idle(); old=json.load(open(SRV)); s=threading.Thread(target=lambda: call("plate_slice",timeout_s=300)); s.start(); time.sleep(1.5)
+    r=call("app_restart"); good="slice is running" in str(r); print(("ok  " if good else "NOT ")+"no restart while it slices: "+str(r)[:160])
+    if not good: bad.append("in the way"); connect(old); time.sleep(8)
+    else: s.join()
+    idle()
 def app():
     pid=json.load(open(SRV))["pid"]; return pid,os.readlink(f"/proc/{pid}/exe"),dict(x.split("=",1) for x in open(f"/proc/{pid}/environ").read().split("\0") if "=" in x)
 def up(pid): return os.path.exists(f"/proc/{pid}") and " Z " not in open(f"/proc/{pid}/stat").read()
@@ -247,7 +250,7 @@ def until(what,wait=60):
 @case
 def damaged():
     for what in ("the copy","the notes with it"):
-        new(); cube(); pid,_,_=app(); old=json.load(open(SRV)); ok(call("app_restart")); until(lambda: not up(pid)); f=glob.glob(CONF+f"/open-work/{pid}/"+("*.3mf" if what=="the copy" else "state.json"))[0]
+        new(); cube(); pid,_,_=app(); old=json.load(open(SRV)); ok(call("app_restart")); until(lambda: not up(pid)); f=glob.glob(CONF+f"/open-work/{pid}/"+("*.3mf" if what=="the copy" else "open.json"))[0]
         with open(f,"r+b") as h: h.truncate(os.path.getsize(f)//2)
         connect(old); time.sleep(6); idle(); n=call("object_list"); kept=[p for p in left() if p.endswith(".kept")]; good=len(kept)==1 and len(left())==1
         print(("ok  " if good else "NOT ")+what+" is damaged: the app starts, and the copy is kept",left(),str(n)[:120]); 
