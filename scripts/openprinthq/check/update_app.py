@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Practices updates in the running Linux app, against practice_github.py: update_app.py STEP...
+"""Practices updates in the running app, against practice_github.py: update_app.py STEP...
 
 Runs beside the app: in the container that update_linux.sh starts, and on a Mac or Windows computer where the app has no
 settings of its own to lose. PRACTICE is the folder with releases/ (what is out) and shelf/ (what waits to come out), APP
@@ -75,7 +75,7 @@ def install():
 def settled(name, version, before):
     now, nulls = conf()
     s = state()
-    d = list(diff(before, now, "settings"))
+    d = [x for x in diff(before, now, "settings") if "/app/window_" not in x]    # where a window stood
     good = s["version"] == version and not d and not nulls
     print(("ok  " if good else "NOT ") + f"{name}: this is {s['version']}", d[:6], nulls)
     if not good:
