@@ -9,6 +9,8 @@
 class wxBoxSizer;
 class wxWindow;
 
+namespace Slic3r { struct UpdateHandoff; }
+
 // New versions of the app: when it looks for one, when it installs it, and what it says about it. With "Update by itself"
 // on, it looks about every hour and installs once nobody has used the app for a while: what is open is kept, the app
 // restarts, and it is open again (OpenWork). With it off, it looks at the start and asks. UI thread.
@@ -36,8 +38,13 @@ std::string last_look();
 void watch(wxWindow* window, std::function<void()> changed);
 // For the tests: installs what is ready without waiting for the app to be idle. False with the reason in `error`.
 bool install_now(std::string& error);
+// Windows: what the helper needs to put this version back when the new one does not start.
+void way_back(UpdateHandoff& handoff);
 // For the tests: where things stand.
 nlohmann::json state();
+
+// An assistant works in the app, which counts as somebody using it. From any thread.
+void used();
 
 // True while the app installs a version with nobody there. No window may open then: a message goes to the log instead.
 bool nobody_is_there();

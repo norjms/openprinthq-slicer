@@ -10,29 +10,29 @@ main { display: flex; flex-direction: column; gap: 14px; padding: 26px 32px 14px
 </style></head><body>
 <main id="question" hidden>
   <div><h1>Keep OpenPrintHQ up to date?</h1><p class="muted lead">You can change this later in Preferences.</p></div>
-  <button class="tile choice on" data-pick="yes"><span class="dot"></span><div><b>Yes, update by itself</b><span class="muted">It looks for a new version about every hour and installs it when nobody is using the app. Whatever you have open is saved first and comes back after the restart.</span></div></button>
-  <button class="tile choice" data-pick="no"><span class="dot"></span><div><b>No, ask me first</b><span class="muted">It looks for a new version when you open the app. You install it, skip it, or pick a time.</span></div></button>
+  <div class="tile choice on" role="radio" tabindex="0" data-pick="yes"><span class="dot"></span><div><b>Yes, update by itself</b><span class="muted">It looks for a new version about every hour and installs it when nobody is using the app. Whatever you have open is saved first and comes back after the restart.</span></div></div>
+  <div class="tile choice" role="radio" tabindex="0" data-pick="no"><span class="dot"></span><div><b>No, ask me first</b><span class="muted">It looks for a new version when you open the app. You install it, skip it, or pick a time.</span></div></div>
   <div class="row wrap" style="gap:18px;margin-top:6px"><b>Which versions</b><div class="tabs" id="branches"><button data-branch="release">Release</button><button data-branch="beta">Beta</button><button data-branch="nightly">Nightly</button></div><span class="muted small grow" id="about"></span></div>
 </main>
 <main id="offer" hidden>
   <div><h1 id="title"></h1><p class="muted lead" id="have"></p></div>
   <div class="card notes" id="notes"></div>
-  <button class="tile choice on" data-pick="time"><span class="dot"></span><div class="grow"><b>Install at a set time</b><span class="muted">Your project is saved first and comes back.</span></div><select id="day" aria-label="Day"></select><select id="hour" aria-label="Time"></select></button>
-  <button class="tile choice" data-pick="now"><span class="dot"></span><div class="grow"><b>Install now</b><span class="muted" id="now-note">The app restarts and opens your project again.</span></div></button>
+  <div class="tile choice on" role="radio" tabindex="0" data-pick="time"><span class="dot"></span><div class="grow"><b>Install at a set time</b><span class="muted">Your project is saved first and comes back.</span></div><select id="day" aria-label="Day"></select><select id="hour" aria-label="Time"></select></div>
+  <div class="tile choice" role="radio" tabindex="0" data-pick="now"><span class="dot"></span><div class="grow"><b>Install now</b><span class="muted" id="now-note">The app restarts and opens your project again.</span></div></div>
   <p class="muted" id="by-hand" hidden>This copy of the app can't replace itself. Download the new version from its page and open it in place of this one.</p>
 </main>
 <footer id="question-foot" hidden><span class="grow"></span><button class="main" id="answer">Continue</button></footer>
 <footer id="offer-foot" hidden><button id="skip">Skip this version</button><span class="grow"></span><button id="later">Not now</button><button class="main" id="go">Set the time</button></footer>
 <script>
-let mode = "", pick = "", branch = "beta", version = "";
-const ABOUT = { release: "Finished versions. There is no Release version yet.", beta: "New features, tested first.", nightly: "The newest code, tested by machine only." };
+let mode = "", pick = "", branch = "beta", version = "", hasRelease = false;
+const ABOUT = { release: "Finished versions.", beta: "New features, tested first.", nightly: "The newest code, tested by machine only." };
 const choose = (name) => {
   pick = name;
-  document.querySelectorAll(`#${mode} .choice`).forEach((tile) => { tile.classList.toggle("on", tile.dataset.pick === name); tile.setAttribute("aria-pressed", tile.dataset.pick === name); });
+  document.querySelectorAll(`#${mode} .choice`).forEach((tile) => { tile.classList.toggle("on", tile.dataset.pick === name); tile.setAttribute("aria-checked", tile.dataset.pick === name); });
   if (mode === "offer") $("#go").textContent = name === "time" ? "Set the time" : "Install now";
 };
-document.querySelectorAll(".choice").forEach((tile) => { tile.onclick = () => choose(tile.dataset.pick); });
-const follow = (name) => { branch = name; document.querySelectorAll("#branches button").forEach((b) => b.classList.toggle("on", b.dataset.branch === name)); $("#about").textContent = ABOUT[name]; };
+document.querySelectorAll(".choice").forEach((tile) => { tile.onclick = () => choose(tile.dataset.pick); tile.onkeydown = (event) => { if (event.target === tile && (event.key === " " || event.key === "Enter")) { event.preventDefault(); choose(tile.dataset.pick); } }; });
+const follow = (name) => { branch = name; document.querySelectorAll("#branches button").forEach((b) => b.classList.toggle("on", b.dataset.branch === name)); $("#about").textContent = ABOUT[name] + (hasRelease ? "" : " There is no Release version yet."); };
 document.querySelectorAll("#branches button").forEach((b) => { b.onclick = () => follow(b.dataset.branch); });
 // Markdown as plain lines: a heading, an item or a paragraph. Never as markup.
 const plain = (text) => text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]{1,3}([^*_`]+)[*_`]{1,3}/g, "$1");
@@ -55,7 +55,7 @@ function times(set) {
 host.on("start", (message) => {
   mode = message.mode;
   show("#" + mode, true); show(`#${mode}-foot`, true);
-  if (mode === "question") { choose("yes"); follow(message.follow); return; }
+  if (mode === "question") { hasRelease = message.has_release; choose("yes"); follow(message.follow); return; }
   version = message.version;
   $("#title").textContent = `OpenPrintHQ ${version} is ready`;
   $("#have").textContent = `${message.branch}. You have ${message.have}.`;

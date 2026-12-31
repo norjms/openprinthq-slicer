@@ -530,7 +530,8 @@ rebuild cheap.
   stored there instead.
 - The macOS floor is the deployment target the build was configured with, not a number in
   this file: the bundle's `LSMinimumSystemVersion` follows `CMAKE_OSX_DEPLOYMENT_TARGET`,
-  and CI builds with 10.15. Sparkle is pinned to 2.9.6 for that reason alone — 2.10 raised
+  and CI builds with 10.15. OrcaSlicer pins Sparkle to 2.9.6 for that reason alone (OpenPrintHQ needs
+  macOS 12 already and takes the newest, see docs/openprinthq/BUILD.md) — 2.10 raised
   the framework's own floor to macOS 12.0, and a framework dyld refuses to load raises the
   application's floor with it. Configure reads the framework's floor and fails when the
   deployment target is below it, so a Sparkle bump cannot silently drop macOS versions.

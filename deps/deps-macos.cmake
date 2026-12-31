@@ -94,16 +94,14 @@ include("deps-unix-common.cmake")
 # It is unpacked beside the other frameworks in the deps prefix, where the slicer
 # project finds it with find_library().
 #
-# The SHA256 is of the 2.9.6 release asset as published, computed from the download
+# The SHA256 is of the 2.11.2 release asset as published, computed from the download
 # itself. Configure refuses a digest that is not a 64-digit hex string, so an
 # unverified download cannot slip into a build.
 #
-# 2.9.x on purpose: Sparkle 2.10 raised the framework's own floor to macOS 12.0, and a
-# framework that will not load raises the application's floor with it. 2.9.6 carries
-# 10.13 in its x86_64 slice and 11.0 in its arm64 one, so the deployment target decides
-# how far back a build reaches. Moving past 2.9.x raises that floor again.
-set(SPARKLE_VERSION "2.9.6")
-set(SPARKLE_SHA256 "52bf9e88cdd972fc0c81501377a880e90d47031bd8ca5462488f843e2609e192")
+# OpenPrintHQ: OrcaSlicer stays on 2.9.x because 2.10 needs macOS 12.0. OpenPrintHQ's Mac app needs 12.0
+# already, so it takes the newest one, with its security fixes.
+set(SPARKLE_VERSION "2.11.2")
+set(SPARKLE_SHA256 "5bf1bedbee125ed4de7fa2499969976ba5bd8e2a5bd0c2e3a6ad8757178ac528")
 
 # CMake's regex has no bounded repetition, so the length is checked separately and
 # the shape is "hex digits only".

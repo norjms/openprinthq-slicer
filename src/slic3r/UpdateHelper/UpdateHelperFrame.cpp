@@ -951,9 +951,17 @@ void UpdateHelperFrame::run()
             Slic3r::release_install_lock(m_handoff.lock_path);
         };
         sink.previous_copy_removed = [this]() { m_previous_copy_removed = true; };
+        sink.watching = [this]() { wxTheApp->CallAfter([this] { Hide(); }); };
+        sink.put_back = [this]() { m_put_back = true; };
 
         std::string install_error;
         if (!apply_update(m_handoff, artifact.string(), sink, install_error)) {
+            // OpenPrintHQ: finish() starts the version that was put back, and that one says what happened.
+            if (m_put_back) {
+                m_log.write("the version from before is back: " + install_error);
+                finish(3, "", false);
+                return;
+            }
             if (!m_install_notice.empty()) {
                 m_log.write("leaving the update in place to report: " + m_install_notice);
                 finish(0, wxString::FromUTF8(m_install_notice), !silent());

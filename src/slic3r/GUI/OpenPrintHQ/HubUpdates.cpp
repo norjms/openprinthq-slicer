@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include <boost/dll/runtime_symbol_info.hpp>
 #include <boost/filesystem.hpp>
 #include <boost/log/trivial.hpp>
 #include <boost/nowide/fstream.hpp>
@@ -25,6 +26,7 @@
 #include <unistd.h>
 #elif defined(__APPLE__)
 #include <ApplicationServices/ApplicationServices.h>
+#include <unistd.h>
 #include "MacSparkle.hpp"
 #endif
 
@@ -71,6 +73,8 @@ void        keep(const char* key, const std::string& value) { config().set(SECTI
 int64_t     kept_number(const char* key) { return std::atoll(kept(key).c_str()); }
 
 int64_t now_s() { return int64_t(std::time(nullptr)); }
+
+std::atomic<int64_t> s_used{0};
 
 UpdateBranch follows() { return OpenPrintHQ::branch_from_key(config().get(BRANCH)); }
 bool         by_itself() { return config().get(BY_ITSELF) == "true"; }
@@ -136,7 +140,7 @@ void watch_input()
 
 int64_t idle_s()
 {
-    int64_t idle = wxGetApp().input_idle_ms() / 1000;
+    int64_t idle = std::min<int64_t>(wxGetApp().input_idle_ms() / 1000, std::max<int64_t>(0, now_s() - s_used));
 #ifdef __linux__
     idle = std::min(idle, now_s() - s_input);
 #endif
@@ -268,6 +272,47 @@ private:
 } // namespace
 
 namespace {
+
+#ifdef _WIN32
+// Windows installs over what is there, so the way back is the installer of the version that runs now. It has a folder
+// of its own: the download's is emptied when an update is in.
+std::string way_back_dir() { return (fs::path(updater_cache_dir()) / ("previous-" + install_identity_hex(updater_install_root()))).string(); }
+
+UpdateCandidate own_release(const std::string& releases)
+{
+    json own = json::array();
+    if (const json all = json::parse(releases, nullptr, false); all.is_array())
+        for (const json& release : all)
+            if (release.is_object() && release.value("tag_name", "").find(OPHQ_VERSION) != std::string::npos)
+                own.push_back(release);
+    UpdateCandidate found = resolve_update(own.dump(), UpdateChannel::PreRelease, "", update_channel_key(UpdateChannel::PreRelease), "0.0.0", current_install_flavour(), platform_architecture());
+    return found.version == OPHQ_VERSION ? found : UpdateCandidate();
+}
+#endif
+
+// Windows and the Mac ask for permission when this user can't write where the app is, and that needs somebody there.
+bool needs_permission()
+{
+#ifdef __linux__
+    return false; // can_install_here() asks for both
+#elif defined(__APPLE__)
+    // The binary is in <app>.app/Contents/MacOS.
+    boost::system::error_code ec;
+    const fs::path            app = boost::dll::program_location(ec).parent_path().parent_path().parent_path();
+    return ::access(app.c_str(), W_OK) != 0 || ::access(app.parent_path().c_str(), W_OK) != 0;
+#else
+    static const bool needs = [] {
+        boost::system::error_code ec;
+        const fs::path            folder = boost::dll::program_location(ec).parent_path();
+        const fs::path            probe  = folder / (".write-test-" + std::to_string(get_current_pid()));
+        const bool                may    = bool(boost::nowide::ofstream(probe.string()));
+        fs::remove(probe, ec);
+        return !may;
+    }();
+    return needs;
+#endif
+}
+
 std::optional<OpenWork::Back> s_back;
 bool                          s_back_asked = false;
 } // namespace
@@ -290,6 +335,7 @@ public:
     bool install(bool unattended, std::string& error);
     void offer();
     json state() const;
+    const UpdateCandidate& own() const { return m_own; }
 
     std::string                                             said() const;
     std::vector<std::pair<wxWindow*, std::function<void()>>> watchers;
@@ -322,13 +368,13 @@ private:
     void withdraw();
 
     wxTimer                            m_timer;
-    UpdateCandidate                    m_found;
+    UpdateCandidate                    m_found, m_own;
     Got                                m_got = Got::Nothing;
     std::shared_ptr<std::atomic<bool>> m_stop;
     int                                m_percent = 0;
     std::string                        m_said, m_waits_for;
     int64_t                            m_looked = 0, m_started = 0, m_asked_others = 0;
-    bool                               m_looking = false, m_has_release = false, m_first = true, m_wants_offer = false, m_install_when_ready = false;
+    bool                               m_looking = false, m_first = true, m_wants_offer = false, m_install_when_ready = false;
     UpdateDialog*                      m_window = nullptr;
 };
 
@@ -384,7 +430,6 @@ void Updates::found(const std::string& body, bool by_user)
 {
     m_looking          = false;
     m_looked           = now_s();
-    m_has_release      = OpenPrintHQ::has_branch(body, UpdateBranch::Release);
     const auto  follow = follows();
     // What each computer gets is decided by releases_for(); this picks the newest of those and the file for this computer.
     UpdateCandidate now = resolve_update(OpenPrintHQ::releases_for(body, follow), UpdateChannel::PreRelease, "", update_channel_key(UpdateChannel::PreRelease), OPHQ_VERSION,
@@ -413,6 +458,9 @@ void Updates::found(const std::string& body, bool by_user)
             *m_stop = true;
         m_found = now;
         m_got   = Got::Nothing;
+#ifdef _WIN32
+        m_own = own_release(body);
+#endif
     }
     if (skipped && !by_user) {
         m_found = UpdateCandidate();
@@ -423,7 +471,7 @@ void Updates::found(const std::string& body, bool by_user)
         fetch_it();
     changed();
     // Asked: always. Not asked: at the start, unless it goes in by itself or at a time that was picked.
-    const bool alone = can_install_here() && (by_itself() || kept_number("set_for") > 0);
+    const bool alone = can_install_here() && ((by_itself() && !needs_permission()) || kept_number("set_for") > 0);
     if (by_user || (m_first && !alone))
         m_wants_offer = true;
     m_first = false;
@@ -460,10 +508,19 @@ void Updates::fetch_it()
     wxGetApp().prepare_updates();
     MacSparkle::fetch(m_found.version, progress, done);
 #else
-    std::thread([found = m_found, dir = updater_download_dir(), lock = updater_download_lock_path(), stop = m_stop, progress, done] {
+    std::thread([found = m_found, own = m_own, dir = updater_download_dir(), lock = updater_download_lock_path(), stop = m_stop, progress, done] {
         std::string why = "another window is downloading it";
         if (acquire_install_lock(lock)) {
             try {
+#ifdef _WIN32
+                boost::system::error_code ec;
+                for (const fs::directory_entry& entry : fs::directory_iterator(way_back_dir(), ec))
+                    if (own.version.empty() || entry.path().filename().string().find(own.asset.name) != 0)
+                        fs::remove(entry.path(), ec);
+                const std::string missing = own.version.empty() ? "it is not on GitHub" : fetch(own, way_back_dir(), *stop, [](int) {});
+                if (!missing.empty())
+                    BOOST_LOG_TRIVIAL(warning) << "Updates: no way back to " OPHQ_VERSION ": " << missing;
+#endif
                 why = fetch(found, dir, *stop, progress);
             } catch (const std::exception& ex) {
                 why = ex.what();
@@ -516,6 +573,8 @@ std::string Updates::said() const
         return format(_u8L("%1% goes in %2%."), m_found.version, when(set));
     if (m_got == Got::Fetching)
         return format(_u8L("%1% is out and downloading."), m_found.version);
+    if (by_itself() && needs_permission())
+        return format(_u8L("%1% is out. This computer asks for permission to install it, so it waits for you."), m_found.version);
     if (by_itself())
         return format(_u8L("%1% goes in when nobody has used the app for 15 minutes."), m_found.version);
     return format(_u8L("%1% is out."), m_found.version);
@@ -529,7 +588,7 @@ void Updates::ask_question()
     if (from_setup.empty()) {
         if (!config().get(BY_ITSELF).empty())
             return;
-        UpdateDialog dialog(wxGetApp().mainframe, UpdateDialog::Mode::Question, json{{"follow", OpenPrintHQ::branch_key(follows())}});
+        UpdateDialog dialog(wxGetApp().mainframe, UpdateDialog::Mode::Question, json{{"follow", OpenPrintHQ::branch_key(follows())}, {"has_release", OPHQ_VERSION[0] != '0'}});
         dialog.ShowModal();
         // Closed without an answer: nothing goes in by itself, and the question comes again at the next start.
         if (!dialog.answer.is_object())
@@ -629,7 +688,7 @@ void Updates::tick()
         return;
     OpenPrintHQ::UpdateMoment moment;
     moment.now       = now_s();
-    moment.by_itself = by_itself();
+    moment.by_itself = by_itself() && !needs_permission();
     moment.set_for   = kept_number("set_for");
     moment.idle_s    = idle_s();
     if (kept("failed") == m_found.version) {
@@ -921,8 +980,21 @@ void start()
         Updates::get().start();
 }
 
+void used() { s_used = now_s(); }
 void look(bool by_user) { Updates::get().look(by_user); }
 void settings_changed() { Updates::get().settings_changed(); }
+void way_back([[maybe_unused]] UpdateHandoff& handoff)
+{
+#ifdef _WIN32
+    const UpdateCandidate& own = Updates::get().own();
+    if (own.version.empty() || !download_is_verified(way_back_dir(), own.asset.name, own.asset.digest, own.asset.size))
+        return;
+    boost::system::error_code ec;
+    fs::remove(OpenWork::started_mark(), ec);
+    handoff.way_back     = download_paths(way_back_dir(), own.asset.name).artifact;
+    handoff.started_mark = OpenWork::started_mark().string();
+#endif
+}
 bool nobody_is_there() { return Updates::get().nobody; }
 json state() { return Updates::get().state(); }
 bool install_now(std::string& error) { return Updates::get().install(true, error); }

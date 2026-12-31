@@ -46,6 +46,10 @@ struct UpdateHandoff
     // window in that theme rather than the system's, so the two agree. Empty when the handoff
     // was written before this field existed, which leaves the helper to follow the system.
     std::string theme;
+    // OpenPrintHQ: the way back. The installer of the version that runs now, and the file the new version writes when it
+    // has started. A new version that ends before that is replaced by this one again. Empty: no way back.
+    std::string way_back;
+    std::string started_mark;
 };
 
 // Recorded by the helper once an install has been laid down, read by the

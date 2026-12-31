@@ -7455,7 +7455,8 @@ bool GUI_App::start_in_app_update()
         install_lock.release();
     };
 
-    const UpdateHandoff handoff = make_update_handoff(m_update_candidate);
+    UpdateHandoff handoff = make_update_handoff(m_update_candidate);
+    HubUpdates::way_back(handoff); // OpenPrintHQ
     // The helper refuses a URL that is not the named asset of an OrcaSlicer release, and it
     // does so after this process has closed. Check the same rule here, while the dialog is open.
     if (!is_release_download_url(handoff.url, handoff.asset_name)) {

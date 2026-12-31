@@ -10,7 +10,7 @@ set(SLIC3R_APP_KEY "OrcaSlicer")
 set(OPHQ_APP_NAME "OpenPrintHQ")
 set(OPHQ_BUNDLE_ID "com.openprinthq.desktop")
 set(OPHQ_URL_SCHEME "openprinthq")
-set(OPHQ_VERSION "0.1.5")
+set(OPHQ_VERSION "0.1.6")
 set(OPHQ_REPOSITORY "norjms/openprinthq-slicer")   # its releases on GitHub are where the app gets its updates
 set(OPHQ_EXE_NAME "openprinthq")   # the program file on Windows
 
@@ -53,7 +53,7 @@ set(ORCA_SPARKLE_PUBLIC_KEY "eeTrs39DSN9pxUvthtphVOpL9oq09Ut38elkcw88QBI="
 orca_signing_pin(ORCA_SPARKLE_PUBLIC_KEY "EdDSA public key the macOS update feed is signed with")
 # OpenPrintHQ: nightlies, made and published with nobody there, are signed with a key of their own. It is good only for a
 # version whose number makes it a nightly (libslic3r/OpenPrintHQ/Updates.cpp).
-set(OPHQ_NIGHTLY_PUBLIC_KEY "" CACHE STRING "EdDSA public key nightlies are signed with" FORCE)
+set(OPHQ_NIGHTLY_PUBLIC_KEY "Ib1z5de9vSf6pQCHrK8OA4zRYJv27HzULBEV1OnCdRg=" CACHE STRING "EdDSA public key nightlies are signed with" FORCE)
 orca_signing_pin(OPHQ_NIGHTLY_PUBLIC_KEY "EdDSA public key nightlies are signed with")
 
 # The feed the macOS bundle advertises. The default is set first so the pin macro can
