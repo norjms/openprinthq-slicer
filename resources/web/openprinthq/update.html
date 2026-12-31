@@ -5,7 +5,7 @@ main { display: flex; flex-direction: column; gap: 14px; padding: 26px 32px 14px
 .lead { margin-top: 6px; }
 .choice { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 18px; font: inherit; } .choice > div { min-width: 0; }
 .choice b { display: block; font-weight: 700; margin-bottom: 4px; } .choice .dot { width: 20px; height: 20px; border: 2px solid var(--line); background: none; } .choice.on .dot { border: 6px solid var(--accent); background: #26343f; }
-.choice select { padding-top: 8px; padding-bottom: 8px; }
+.choice select { width: auto; flex: none; padding-top: 8px; padding-bottom: 8px; }
 .notes { max-height: 210px; min-height: 64px; overflow: auto; display: grid; gap: 6px; align-content: start; padding: 14px 18px; } .notes h3 { margin-top: 6px; } .notes p { overflow-wrap: anywhere; } .notes .item { padding-left: 16px; position: relative; } .notes .item::before { content: "•"; position: absolute; left: 3px; }
 </style></head><body>
 <main id="question" hidden>
