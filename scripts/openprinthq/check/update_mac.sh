@@ -11,7 +11,7 @@ M=$(hdiutil attach -nobrowse -readonly -mountrandom /tmp "$DMG" | awk '/\/tmp\//
 python3 "$HERE/practice_github.py" "$R/releases" $PORT > "$R/github.log" 2>&1 & W=$!
 end() { kill $W 2>/dev/null || true; pkill -f "^$R/app/" || true; sleep 2; if [ -n "$KEEP" ]; then echo "left: $R and $CONF"; else mv "$CONF" "$R/settings"; [ "$rc" = 0 ] && find "$R" -delete || echo "logs: $R"; fi; }
 rc=1; trap end EXIT
-export APP="/usr/bin/open -n -a '$R/app/OpenPrintHQ.app' --args" APP_CONF="$CONF" APP_FILES="$R/files" PRACTICE="$R" PYTHONDONTWRITEBYTECODE=1
+export APP="/usr/bin/open -n -a '$R/app/OpenPrintHQ.app' --args" APP_CONF="$CONF" APP_FILES="$R/files" PRACTICE="$R" PYTHONDONTWRITEBYTECODE=1 PRINTER="Bambu Lab H2C 0.4 nozzle"
 export APP_SET="{\"update_branch\": \"nightly\", \"update_by_itself\": \"true\", \"version_check_url\": \"http://127.0.0.1:$PORT/repos/norjms/openprinthq-slicer/releases\"}"
 python3 "$HERE/fresh.py" && python3 "$HERE/update_app.py" "$@" && rc=0
 defaults read "$R/app/OpenPrintHQ.app/Contents/Info" CFBundleShortVersionString

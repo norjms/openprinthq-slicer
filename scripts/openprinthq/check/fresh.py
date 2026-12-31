@@ -72,7 +72,9 @@ WANT = {"auto_arrange": False, "backup_interval": 20}
 start("--mcp"); connect(wait=240); print("first start:", str(ready())[:200])
 look("the first start")
 ok(call("preferences_set", values=WANT), "preferences")
-r.new(os.environ.get("PRINTER", "Bambu Lab H2C 0.4 nozzle")); time.sleep(3); mine = conf()[0]
+print("printer:", str(ok(r.cmd("printer_install", models=[{"model": "Bambu Lab H2C"}, {"model": "Bambu Lab H2D"}], preset_changes="discard"), "printers"))[:200])
+print("filament:", str(ok(r.cmd("filament_install", vendor="Generic", filament_type="PLA"), "filaments"))[:200])
+r.new("Bambu Lab H2C 0.4 nozzle"); time.sleep(3)
 first = json.load(open(r.SRV, encoding="utf-8"))["pid"]
 ok(call("app_restart"), "restart"); second = r.until(lambda: started([first]), 120); time.sleep(45); mine = chosen(); print("kept:", json.dumps(mine)[:400])
 close(second)

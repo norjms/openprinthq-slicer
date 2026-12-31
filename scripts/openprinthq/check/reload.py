@@ -28,7 +28,7 @@ def wait_for(what,tries=4):
         if "nvalid" in str(r): raise RuntimeError(str(r))
     return r
 def idle(): return wait_for("idle")
-def new(printer="H2C Test"):
+def new(printer=os.environ.get("PRINTER","H2C Test")):
     ok(call("project_new",silent=True,discard_changes=True,preset_changes="discard"),"new"); ok(call("preset_select",type="printer",name=printer,preset_changes="discard"),"printer")
 def cube(): return ok(call("object_add_handy_model",model="orca_cube"),"cube")
 NS="{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
