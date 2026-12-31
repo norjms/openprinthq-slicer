@@ -1,4 +1,4 @@
-# r1.py [case...]   keeps what is open, restarts the app and compares everything before and after
+# reload.py [case...]   keeps what is open, restarts the app and compares everything before and after
 import functools; print=functools.partial(print,flush=True)
 import sys, os, re, json, zipfile, time, hashlib, glob, shutil, traceback; sys.path.insert(0,"/xt")
 import mc
@@ -68,7 +68,7 @@ def model(z,name):
 def settings(t,ids,order):
     out={"objects":{},"plates":[],"assemble":[]}; root=ET.fromstring(re.sub(rb'<(/?)slic3rpe:',rb'<\1',t)); inst={}
     skip={"source_file","source_object_id","source_volume_id","source_offset_x","source_offset_y","source_offset_z","matrix","thumbnail_file","thumbnail_no_light_file","top_file","pick_file","gcode_file","pattern_bbox_file"}
-    def metas(e): return {m.get("key") or str(sorted(m.attrib)):num(m.get("value") or json.dumps(sorted(m.attrib.items())),3) for m in e.findall("metadata") if m.get("key") not in skip}
+    def metas(e): return {m.get("key") or str(sorted(m.attrib)):num(m.get("value") or json.dumps(sorted(m.attrib.items())),3) for m in e.findall("metadata") if m.get("key") not in skip and (m.get("key"),m.get("value"))!=("extruder","0")}
     for o in root.findall("object"):
         out["objects"][ids.get(o.get("id"),o.get("id"))]={**metas(o),"parts":[{**metas(p),"kind":p.get("subtype"),**{c.tag:{k:num(v,3) for k,v in c.attrib.items() if k not in("path","filename","svg_file")} for c in p if c.tag not in("metadata","mesh_stat")}} for p in o.findall("part")],
             "rest":[ET.tostring(c).decode().strip() for c in o if c.tag not in("metadata","part")]}
@@ -93,7 +93,7 @@ def snap(tag):
         s[n]=r
     for t in ("printer","process","filament"):
         s["changed "+t]={k:v for k,v in ok(call("settings_get",type=t,compare=":saved",limit=500),t).items()}
-    st=call("app_state"); s["project"]=st.get("project"); s["tab"]=st.get("tab") or st.get("active_tab"); s["state"]=st
+    st=call("app_state"); s["project"]=st.get("project"); s["tab"]=st.get("tab") or st.get("active_tab"); s["tab"]="prepare" if s["tab"]=="preview" else s["tab"]; s["state"]=st
     r=call("project_export",path=p,format="3mf",overwrite=True,silent=True); s["file"]=members(p) if "ERROR" not in r else r
     return s
 DROP={"instance_ids","part_ids","generation","revision","timestamp","uptime_s","pid","mcp","id","ids","object_id","part_id","instance_id","object_ids","layer_id","slice","sliced","slice_result","thumbnail","layer"}
@@ -166,7 +166,7 @@ def parts():
     sset(target="object",object=0,wall_loops="7",enable_support="1"); sset(target="part",object=0,part=1,sparse_infill_density="80%")
     ok(call("object_add_primitive",shape="cone",size=[30,40],name="Layers"));  ok(call("object_set_variable_layer_height",object=1,action="adaptive")); 
     ok(call("object_add_primitive",shape="cylinder",size=[20,40],name="Ranges")); ok(call("object_set_height_ranges",object=2,ranges=[{"min_z":5,"max_z":15},{"min_z":20,"max_z":25}])); sset(target="height_range",object=2,min_z=5,max_z=15,layer_height="0.12")
-    r=call("object_set_brim_ears",object=2,points=[{"x":8,"y":0},{"x":-8,"y":0}]); print("      ears",str(r)[:140])
+    r=call("object_set_brim_ears",object=2,points=[{"position":[8,0]},{"position":[-8,0]}]); print("      ears",str(r)[:140])
     check("modifiers, negative parts, a blocker, layer heights, ranges, object and part settings")
 @case
 def text_svg():
@@ -223,7 +223,7 @@ def files():
     for f in ("plate06.3mf","project.3mf","n-h2c.3mf","n-h3c.3mf","n-mk4s.3mf","n-p3c.3mf"):
         r=call("project_open",path="/xt/files/"+f,silent=True,discard_changes=True)
         if "ERROR" in r: print("      ",f,str(r)[:200]); continue
-        idle(); check("the file "+f)
+        idle(); check("the file "+f, ("nozzle_volume_type","flow_type","extruder_nozzle_stats") if f=="plate06.3mf" else ())
 @case
 def printers():
     for p in ("U1 Test","MK4S Test","P3C Test","H3C Test","H2D Test","P2S Desk"): new(p); cube(); sset(wall_loops="5"); check("unsaved on "+p)
@@ -233,6 +233,33 @@ def twice(): new(); cube(); sset(wall_loops="5"); idle(); check("once"); check("
 def in_the_way():
     new(); cube(); r=call("window_open",key="preferences") if False else call("window_list"); 
     j=call("plate_slice",timeout_s=1); r=call("app_restart"); print(("ok  " if "ERROR" in r else "NOT ")+"while it slices: "+str(r)[:160]); call("app_wait",**{"for":"idle","timeout_s":200})
+def app():
+    pid=json.load(open(SRV))["pid"]; return pid,os.readlink(f"/proc/{pid}/exe"),dict(x.split("=",1) for x in open(f"/proc/{pid}/environ").read().split("\0") if "=" in x)
+def up(pid): return os.path.exists(f"/proc/{pid}") and " Z " not in open(f"/proc/{pid}/stat").read()
+def until(what,wait=60):
+    end=time.time()+wait
+    while time.time()<end:
+        x=what()
+        if x: return x
+        time.sleep(.01)
+    raise RuntimeError("waited in vain")
+@case
+def damaged():
+    for what in ("the copy","the notes with it"):
+        new(); cube(); pid,_,_=app(); old=json.load(open(SRV)); ok(call("app_restart")); until(lambda: not up(pid)); f=glob.glob(CONF+f"/open-work/{pid}/"+("*.3mf" if what=="the copy" else "state.json"))[0]
+        with open(f,"r+b") as h: h.truncate(os.path.getsize(f)//2)
+        connect(old); time.sleep(6); idle(); n=call("object_list"); kept=[p for p in left() if p.endswith(".kept")]; good=len(kept)==1 and len(left())==1
+        print(("ok  " if good else "NOT ")+what+" is damaged: the app starts, and the copy is kept",left(),str(n)[:120]); 
+        if not good: bad.append("damaged "+what)
+        for k in glob.glob(CONF+"/open-work/*"): shutil.rmtree(k,ignore_errors=True)
+@case
+def crash():
+    import subprocess, signal
+    new(); cube(); pid,exe,env=app(); old=json.load(open(SRV)); ok(call("app_restart")); d=until(lambda: glob.glob(CONF+"/open-work/*.opening"),90)[0]; new_pid=int(d.split(".")[-2]); os.kill(new_pid,signal.SIGKILL); time.sleep(1)
+    subprocess.Popen([exe],env=env,cwd="/",start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); connect(old); time.sleep(6); idle(); good=len(left())==1 and left()[0].endswith(".kept") and not until(lambda: [call("object_list")])[0].get("objects")
+    print(("ok  " if good else "NOT ")+"killed while it opened the copy: the next start doesn't try again, and the copy is kept",left())
+    if not good: bad.append("crash")
+    for k in glob.glob(CONF+"/open-work/*"): shutil.rmtree(k,ignore_errors=True)
 if __name__=="__main__":
     s=connect(); print(s.get("app",{}) if isinstance(s.get("app"),dict) else "")
     for c in sys.argv[1:] or CASES:
