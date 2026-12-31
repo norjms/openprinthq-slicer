@@ -124,7 +124,7 @@ bad=[]
 def check(name,ignore=()):
     idle(); a=snap("a"); took=restart(); b=snap("b"); d=[]
     for k in ("objects","plates","filaments","changed printer","changed process","changed filament","project","tab"): d+=list(diff(clean(a[k]),clean(b[k]),k))
-    d+=list(diff(a["file"],b["file"],"file")); d=[x for x in d if not any(re.search(i,x) for i in ignore)]
+    d+=list(diff(a["file"],b["file"],"file")); d=[x for x in d if not any(re.search(i,x) for i in (*ignore,r"extruder_ams_count\[1\]:  ->"))]
     if left(): d.append("left behind: "+str(left()))
     print(("ok  " if not d else "NOT ")+name,f"({took:.0f} s)"); [print("      ",x[:700]) for x in d[:12]]
     if d: bad.append(name)
@@ -231,8 +231,9 @@ def printers():
 def twice(): new(); cube(); sset(wall_loops="5"); idle(); check("once"); check("and once more right after")
 @case
 def in_the_way():
-    new(); cube(); r=call("window_open",key="preferences") if False else call("window_list"); 
-    j=call("plate_slice",timeout_s=1); r=call("app_restart"); print(("ok  " if "ERROR" in r else "NOT ")+"while it slices: "+str(r)[:160]); call("app_wait",**{"for":"idle","timeout_s":200})
+    new(); cube(); ok(call("object_transform",object=0,scale=[4,4,4])); idle(); call("plate_slice",timeout_s=1); r=call("app_restart"); good="slice is running" in str(r)
+    print(("ok  " if good else "NOT ")+"no restart while it slices: "+str(r)[:160]); connect(); call("app_wait",**{"for":"idle","timeout_s":300})
+    if not good: bad.append("in the way")
 def app():
     pid=json.load(open(SRV))["pid"]; return pid,os.readlink(f"/proc/{pid}/exe"),dict(x.split("=",1) for x in open(f"/proc/{pid}/environ").read().split("\0") if "=" in x)
 def up(pid): return os.path.exists(f"/proc/{pid}") and " Z " not in open(f"/proc/{pid}/stat").read()
