@@ -22,16 +22,64 @@ def idle(): call("app_wait",**{"for":"idle","timeout_s":120})
 def new(printer="H2C Test"):
     ok(call("project_new",silent=True,discard_changes=True,preset_changes="discard"),"new"); ok(call("preset_select",type="printer",name=printer,preset_changes="discard"),"printer")
 def cube(): return ok(call("object_add_handy_model",model="orca_cube"),"cube")
-NOISE=("CreationDate","ModificationDate")
+NS="{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
+import xml.etree.ElementTree as ET
+def num(s,places=2):
+    def one(x):
+        try: v=round(float(x),places); return repr(v+0.0) if v else "0.0"
+        except ValueError: return x
+    return " ".join(one(x) for x in s.split(" "))
+def model(z,name):
+    """Every object as what it is made of: rounded corners, triangles with their paint, parts and where they stand."""
+    objs={}; meta={}; build=[]
+    def load(n):
+        root=ET.fromstring(z.read(n))
+        if n==name:
+            for m in root.iter(NS+"metadata"):
+                if m.get("name") not in("CreationDate","ModificationDate","OrcaSlicer","Thumbnail_Middle","Thumbnail_Small"): meta[m.get("name")]=m.text or ""
+        for o in root.iter(NS+"object"):
+            mesh=o.find(NS+"mesh"); d={}
+            if mesh is not None:
+                d["corners"]=[(float(v.get("x")),float(v.get("y")),float(v.get("z"))) for v in mesh.iter(NS+"vertex")]
+                d["triangles"]=[tuple(sorted(x.attrib.items())) for x in mesh.iter(NS+"triangle")]
+            d["parts"]=[]
+            for c in o.iter(NS+"component"):
+                p=next((v for k,v in c.attrib.items() if k.endswith("}path")),None)
+                if p and p.lstrip("/") not in seen: seen.add(p.lstrip("/")); load(p.lstrip("/"))
+                d["parts"].append((( (p or "").lstrip("/") or n),c.get("objectid"),c.get("transform","")))
+            objs[(n,o.get("id"))]=d
+        for i in root.iter(NS+"item"): build.append((i.get("objectid"),i.get("transform",""),i.get("printable")))
+    seen={name}; load(name); out={"meta":meta,"objects":[]}; ids={}
+    for oid,at,printable in build:
+        if oid not in ids:
+            ids[oid]=len(ids); o=objs[(name,oid)]; parts=[]
+            for p,pid,tr in (o["parts"] or [(name,oid,"")]):
+                v=[float(x) for x in tr.split()] or [1,0,0,0,1,0,0,0,1,0,0,0]; m=objs[(p,pid)]
+                pts=[tuple(round(sum(c[i]*v[3*i+j] for i in range(3))+v[9+j],2)+0.0 for j in range(3)) for c in m["corners"]]
+                parts.append({"corners":pts,"triangles":m["triangles"]})
+            out["objects"].append({"parts":parts,"copies":[]})
+        out["objects"][ids[oid]]["copies"].append((num(at,2),printable))
+    order={oid:[pid for _,pid,_ in objs[(name,oid)]["parts"]] for oid in ids}
+    return out,ids,order
+def settings(t,ids,order):
+    out={"objects":{},"plates":[],"assemble":[]}; root=ET.fromstring(t); inst={}
+    skip={"source_file","source_object_id","source_volume_id","source_offset_x","source_offset_y","source_offset_z","thumbnail_file","thumbnail_no_light_file","top_file","pick_file","gcode_file","pattern_bbox_file"}
+    def metas(e): return {m.get("key") or str(sorted(m.attrib)):num(m.get("value") or json.dumps(sorted(m.attrib.items())),3) for m in e.findall("metadata") if m.get("key") not in skip}
+    for o in root.findall("object"):
+        out["objects"][ids.get(o.get("id"),o.get("id"))]={**metas(o),"parts":[{**metas(p),"kind":p.get("subtype"),**{c.tag:{k:num(v,3) for k,v in c.attrib.items() if k not in("path","filename","svg_file")} for c in p if c.tag not in("metadata","mesh_stat")}} for p in o.findall("part")],
+            "rest":[ET.tostring(c).decode().strip() for c in o if c.tag not in("metadata","part")]}
+    for p in root.findall("plate"):
+        out["plates"].append({**metas(p),"has":sorted((ids.get(next((m.get("value") for m in i.findall("metadata") if m.get("key")=="object_id"),None)),next((m.get("value") for m in i.findall("metadata") if m.get("key")=="instance_id"),None)) for i in p.findall("model_instance"))})
+    for a in root.iter("assemble_item"): out["assemble"].append((ids.get(a.get("object_id")),a.get("instance_id"),num(a.get("transform",""),2),num(a.get("offset",""),2)))
+    out["assemble"].sort(key=str); return out
 def members(path):
-    out={}; z=zipfile.ZipFile(path)
+    out={}; z=zipfile.ZipFile(path); root=next(n for n in z.namelist() if n.lower()=="3d/3dmodel.model"); out["model"],ids,order=model(z,root)
     for i in z.namelist():
-        if i.endswith((".png",".rels")) or "Content_Types" in i: continue
+        if i.endswith((".png",".rels",".model")) or "Content_Types" in i: continue
         t=z.read(i)
-        if i.endswith(".model"):
-            t=re.sub(rb'p:UUID="[^"]*"',b"",t); t=re.sub(rb'<metadata name="(CreationDate|ModificationDate)">[^<]*</metadata>',b"",t)
-        if i.endswith("model_settings.config"): t=re.sub(rb'<metadata key="(source_file|thumbnail_file|thumbnail_no_light_file|top_file|pick_file|gcode_file)"[^>]*/>',b"",t)
-        out[re.sub(r"Objects/.*_(\d+)\.model$",r"Objects/\1.model",i)]=t
+        if i.endswith("model_settings.config"): out[i]=settings(t,ids,order)
+        elif i.endswith("project_settings.config"): out[i]=json.loads(t)
+        else: out[i]=t
     return out
 def snap(tag):
     p=f"{W}/{tag}.3mf"; s={}
@@ -44,13 +92,14 @@ def snap(tag):
     st=call("app_state"); s["project"]=st.get("project"); s["tab"]=st.get("tab") or st.get("active_tab"); s["state"]=st
     r=call("project_export",path=p,format="3mf",overwrite=True,silent=True); s["file"]=members(p) if "ERROR" not in r else r
     return s
-DROP={"generation","revision","timestamp","uptime_s","pid","mcp","id","ids","object_id","part_id","instance_id","object_ids","layer_id","slice","sliced","slice_result","thumbnail"}
+DROP={"instance_ids","part_ids","generation","revision","timestamp","uptime_s","pid","mcp","id","ids","object_id","part_id","instance_id","object_ids","layer_id","slice","sliced","slice_result","thumbnail"}
 def clean(v):
     if isinstance(v,dict): return {k:clean(x) for k,x in v.items() if k not in DROP}
     if isinstance(v,list): return [clean(x) for x in v]
     if isinstance(v,float): return round(v,3)
     return v
 def diff(a,b,at=""):
+    if a==b: return
     if isinstance(a,dict) and isinstance(b,dict):
         for k in sorted(set(a)|set(b),key=str):
             if a.get(k)!=b.get(k): yield from diff(a.get(k),b.get(k),f"{at}/{k}")
@@ -134,7 +183,7 @@ def painted():
         zo.writestr(i,t)
     zo.close(); ok(call("project_open",path=f"{W}/painted.3mf",silent=True,discard_changes=True)); idle(); ok(call("object_add_primitive",shape="cube",size=[10,10,10],name="More"))
     a,b=check("painted supports, seam, colors and fuzzy skin")
-    print("      painted triangles",{k:sum(t.count(k.encode()) for t in b["file"].values()) for k in("paint_supports","paint_seam","paint_color","paint_fuzzy_skin")})
+    print("      painted triangles",{k:sum(t.count("'"+k+"'") for t in [str(b["file"]["model"])]) for k in("paint_supports","paint_seam","paint_color","paint_fuzzy_skin")})
 @case
 def filaments():
     new(); cube(); 
