@@ -57,7 +57,7 @@ static const wxColour CANVAS_COLOR("#F1F1F1");
 static const wxColour CARD_COLOR("#FFFFFF");
 static const wxColour HOTEND_COLOR("#F8F8F8");
 static const wxColour BORDER_COLOR("#CECECE");
-static const wxColour ACCENT_COLOR("#009688");
+static const wxColour ACCENT_COLOR("#8FD3FF");
 static const wxColour TEXT_COLOR("#262E30");
 static const wxColour DIMMED_TEXT_COLOR("#6B6A6A");
 

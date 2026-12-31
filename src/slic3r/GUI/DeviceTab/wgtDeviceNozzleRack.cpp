@@ -199,8 +199,8 @@ static wxString s_h3c_flow_short_name(NozzleFlowType flow_type)
     case NozzleFlowType::S_FLOW: return "Std";
     case NozzleFlowType::H_FLOW: return "HF";
     case NozzleFlowType::U_FLOW: return "TPU HF";
+    case NozzleFlowType::T_FLOW: return _L("TPU285");
     case NozzleFlowType::E_FLOW: return "E3D HF";
-    case NozzleFlowType::T_FLOW: return "TPU 285";
     default: return wxEmptyString;
     }
 }

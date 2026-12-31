@@ -313,6 +313,7 @@ set(lisbslic3r_sources
     GCode/SmallAreaInfillFlowCompensator.hpp
     GCode/SmallAreaInfillFlowCompensationModel.cpp
     GCode/SmallAreaInfillFlowCompensationModel.hpp
+    GCode/SpareBlocks.hpp
     GCode/SpiralVase.cpp
     GCode/SpiralVase.hpp
     GCode/WipePathHelpers.cpp
@@ -325,6 +326,8 @@ set(lisbslic3r_sources
     GCode/ToolOrdering.hpp
     GCode/OrderingStrategies.cpp
     GCode/OrderingStrategies.hpp
+    GCode/PurgeTower.cpp
+    GCode/PurgeTower.hpp
     GCode/WipeTower2.cpp
     GCode/WipeTower2.hpp
     GCode/WipeTower.cpp
@@ -347,6 +350,7 @@ set(lisbslic3r_sources
     Geometry/MedialAxis.hpp
     Geometry/Voronoi.cpp
     Geometry/Voronoi.hpp
+    Geometry/VoronoiInt.hpp
     Geometry/VoronoiOffset.cpp
     Geometry/VoronoiOffset.hpp
     Geometry/VoronoiUtilsCgal.cpp
@@ -382,6 +386,8 @@ set(lisbslic3r_sources
     Measure.cpp
     Measure.hpp
     MeasureUtils.hpp
+    Memory.cpp
+    Memory.hpp
     MeshSplitImpl.hpp
     MinAreaBoundingBox.cpp
     MinAreaBoundingBox.hpp
