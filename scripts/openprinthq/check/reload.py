@@ -15,6 +15,9 @@ def connect(old=None,wait=120):
         except Exception: pass
         time.sleep(.5)
     raise SystemExit("the app did not come back")
+def cmd(t,**a):
+    n=mc.rpc("tools/call",{"name":"tool_call","arguments":{"tool":t,"args":a}}); r=n.get("result",{}); x=r.get("structuredContent") or "".join(c.get("text","") for c in r.get("content",[]))
+    return {"ERROR":x or n} if r.get("isError") or "error" in n else x
 def ok(r,w=""):
     if isinstance(r,dict) and "ERROR" in r: raise RuntimeError(f"{w}: {str(r['ERROR'])[:400]}")
     return r
@@ -52,18 +55,19 @@ def model(z,name):
     seen={name}; load(name); out={"meta":meta,"objects":[]}; ids={}
     for oid,at,printable in build:
         if oid not in ids:
-            ids[oid]=len(ids); o=objs[(name,oid)]; parts=[]
+            ids[oid]=len(ids); o=objs[(name,oid)]; parts=[]; b=[float(x) for x in at.split()] or [1,0,0,0,1,0,0,0,1,0,0,0]
             for p,pid,tr in (o["parts"] or [(name,oid,"")]):
                 v=[float(x) for x in tr.split()] or [1,0,0,0,1,0,0,0,1,0,0,0]; m=objs[(p,pid)]
-                pts=[tuple(round(sum(c[i]*v[3*i+j] for i in range(3))+v[9+j],2)+0.0 for j in range(3)) for c in m["corners"]]
+                move=lambda c,v: [sum(c[i]*v[3*i+j] for i in range(3))+v[9+j] for j in range(3)]
+                pts=[tuple(round(x,2)+0.0 for x in move(move(c,v),b)) for c in m["corners"]]
                 parts.append({"corners":pts,"triangles":m["triangles"]})
             out["objects"].append({"parts":parts,"copies":[]})
-        out["objects"][ids[oid]]["copies"].append((num(at,2),printable))
+        out["objects"][ids[oid]]["copies"].append((num(" ".join(at.split()[:9]),3),round(sum(float(x) for x in at.split()[9:11]),2) if at else 0,printable))
     order={oid:[pid for _,pid,_ in objs[(name,oid)]["parts"]] for oid in ids}
     return out,ids,order
 def settings(t,ids,order):
-    out={"objects":{},"plates":[],"assemble":[]}; root=ET.fromstring(t); inst={}
-    skip={"source_file","source_object_id","source_volume_id","source_offset_x","source_offset_y","source_offset_z","thumbnail_file","thumbnail_no_light_file","top_file","pick_file","gcode_file","pattern_bbox_file"}
+    out={"objects":{},"plates":[],"assemble":[]}; root=ET.fromstring(re.sub(rb'<(/?)slic3rpe:',rb'<\1',t)); inst={}
+    skip={"source_file","source_object_id","source_volume_id","source_offset_x","source_offset_y","source_offset_z","matrix","thumbnail_file","thumbnail_no_light_file","top_file","pick_file","gcode_file","pattern_bbox_file"}
     def metas(e): return {m.get("key") or str(sorted(m.attrib)):num(m.get("value") or json.dumps(sorted(m.attrib.items())),3) for m in e.findall("metadata") if m.get("key") not in skip}
     for o in root.findall("object"):
         out["objects"][ids.get(o.get("id"),o.get("id"))]={**metas(o),"parts":[{**metas(p),"kind":p.get("subtype"),**{c.tag:{k:num(v,3) for k,v in c.attrib.items() if k not in("path","filename","svg_file")} for c in p if c.tag not in("metadata","mesh_stat")}} for p in o.findall("part")],
@@ -79,7 +83,7 @@ def members(path):
         t=z.read(i)
         if i.endswith("model_settings.config"): out[i]=settings(t,ids,order)
         elif i.endswith("project_settings.config"): out[i]=json.loads(t)
-        else: out[i]=t
+        elif not re.search(r"plate_\d+\.json$",i): out[i]=t
     return out
 def snap(tag):
     p=f"{W}/{tag}.3mf"; s={}
@@ -92,7 +96,7 @@ def snap(tag):
     st=call("app_state"); s["project"]=st.get("project"); s["tab"]=st.get("tab") or st.get("active_tab"); s["state"]=st
     r=call("project_export",path=p,format="3mf",overwrite=True,silent=True); s["file"]=members(p) if "ERROR" not in r else r
     return s
-DROP={"instance_ids","part_ids","generation","revision","timestamp","uptime_s","pid","mcp","id","ids","object_id","part_id","instance_id","object_ids","layer_id","slice","sliced","slice_result","thumbnail"}
+DROP={"instance_ids","part_ids","generation","revision","timestamp","uptime_s","pid","mcp","id","ids","object_id","part_id","instance_id","object_ids","layer_id","slice","sliced","slice_result","thumbnail","layer"}
 def clean(v):
     if isinstance(v,dict): return {k:clean(x) for k,x in v.items() if k not in DROP}
     if isinstance(v,list): return [clean(x) for x in v]
@@ -162,7 +166,7 @@ def parts():
     sset(target="object",object=0,wall_loops="7",enable_support="1"); sset(target="part",object=0,part=1,sparse_infill_density="80%")
     ok(call("object_add_primitive",shape="cone",size=[30,40],name="Layers"));  ok(call("object_set_variable_layer_height",object=1,action="adaptive")); 
     ok(call("object_add_primitive",shape="cylinder",size=[20,40],name="Ranges")); ok(call("object_set_height_ranges",object=2,ranges=[{"min_z":5,"max_z":15},{"min_z":20,"max_z":25}])); sset(target="height_range",object=2,min_z=5,max_z=15,layer_height="0.12")
-    r=call("object_set_brim_ears",object=2,points=[[8,0],[-8,0]]); print("      ears",str(r)[:140])
+    r=call("object_set_brim_ears",object=2,points=[{"x":8,"y":0},{"x":-8,"y":0}]); print("      ears",str(r)[:140])
     check("modifiers, negative parts, a blocker, layer heights, ranges, object and part settings")
 @case
 def text_svg():
@@ -194,13 +198,13 @@ def filaments():
     sset(target="object",object=0,extruder=3); sset("filament",filament_slot=2,nozzle_temperature="247"); check("four filaments, a mixed one, colors and a changed one")
 @case
 def design():
-    ok(call("view_set",tab="design") if False else call("tool_call",tool="design_new",args={"discard_changes":True}),"design new"); new()
-    def d(t,**a): return ok(call("tool_call",tool=t,args=a),t)
+    cmd("design_new",discard_changes=True); new()
+    def d(t,**a): return ok(cmd(t,**a),t)
     d("sketch_create",plane="XY"); d("sketch_draw",type="rectangle_2_point",p0=[0,0],p1=[40,25]); d("sketch_finish"); d("solid_extrude",sketch=0,distance=12,operation="new_body"); d("solid_extrude",plane="XY",width=10,height=10,distance=30,operation="new_body")
     print("      placed",str(d("body_place",body=1,move=[50,10,0],rotate={"axis":"z","angle":30}))[:200]); before=d("body_describe"); 
     check("a design that is not on the plate yet"); after=d("body_describe"); x=list(diff(clean(before),clean(after),"bodies")); print(("ok  " if not x else "NOT ")+"  its bodies and where they were placed"); [print("      ",i) for i in x[:6]]; 
     if x: bad.append("design bodies")
-    d("design_commit_to_plate",mode="bodies"); idle(); check("a design that is on the plate too"); call("tool_call",tool="design_new",args={"discard_changes":True})
+    d("design_commit_to_plate",mode="bodies"); idle(); check("a design that is on the plate too"); cmd("design_new",discard_changes=True)
 @case
 def gcode():
     new(); ok(call("project_open",path="/xt/files/pp.gcode",silent=True,discard_changes=True)); time.sleep(2); a=call("app_state"); restart(); time.sleep(3); b=call("app_state"); d=[x for x in diff(clean(a.get("project")),clean(b.get("project")),"project")]

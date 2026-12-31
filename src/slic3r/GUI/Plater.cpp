@@ -17834,7 +17834,7 @@ void Plater::load_project(wxString const& filename2,
     BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << __LINE__ << " load project done";
 }
 
-bool Plater::load_kept(const wxString& copy, const wxString& file, const wxString& name, bool unsaved)
+bool Plater::load_kept(const wxString& copy, const wxString& file, const wxString& name)
 {
     load_project(copy, "<silence>");
     if (model().objects.empty() && model().cad_recipe.empty() && !using_exported_file())
@@ -17844,12 +17844,20 @@ bool Plater::load_kept(const wxString& copy, const wxString& file, const wxStrin
         p->set_project_filename(file);
     else
         p->set_project_name(name.empty() ? _L("Untitled") : name);
-    if (unsaved) {
-        Slic3r::put_other_changes();
-        p->dirty_state.update_from_undo_redo_stack(true);
-        update_title_dirty_status();
-    }
     return true;
+}
+
+void Plater::mark_kept(bool unsaved, bool changed)
+{
+    up_to_date(true, false);
+    up_to_date(true, true);
+    reset_project_dirty_after_save();
+    update_project_dirty_from_presets();
+    if (changed)
+        Slic3r::put_other_changes();
+    if (unsaved)
+        p->dirty_state.update_from_undo_redo_stack(true);
+    update_title_dirty_status();
 }
 
 // BBS: save logic

@@ -54,7 +54,6 @@ using json = nlohmann::json;
 namespace {
 
 constexpr const char* STATE   = "open.json"; // written last: a folder without it was never finished
-constexpr const char* PROJECT = "project.3mf";
 constexpr const char* TAKEN   = ".opening";
 constexpr const char* FAILED  = ".kept";
 
@@ -128,7 +127,11 @@ json presets_now()
             continue;
         const PresetCollection&  presets = *tab->get_presets();
         const Preset&            edited  = presets.get_edited_preset();
-        out[name] = {{"name", edited.name}, {"changed", values(edited.config, presets.get_selected_preset().config.diff(edited.config))}};
+        json                     inside  = json::array();
+        for (const Preset& preset : presets.get_presets())
+            if (preset.is_project_embedded)
+                inside.push_back(preset.name);
+        out[name] = {{"name", edited.name}, {"inside", inside}, {"changed", values(edited.config, presets.get_selected_preset().config.diff(edited.config))}};
     }
     const PresetBundle& bundle = *wxGetApp().preset_bundle;
     out["filaments"] = bundle.filament_presets;
@@ -138,46 +141,100 @@ json presets_now()
 
 // A project brings its presets with it. This puts back what it doesn't: a preset that opened under another name, and changes
 // that are missing. For an empty plate that is all of it.
+// Which preset is in which filament slot.
+void filaments_back(const std::vector<std::string>& names)
+{
+    PresetBundle& bundle = *wxGetApp().preset_bundle;
+    if (names.empty() || names == bundle.filament_presets ||
+        std::any_of(names.begin(), names.end(), [&bundle](const std::string& name) { return bundle.filaments.find_preset(name, false) == nullptr; }))
+        return;
+    BOOST_LOG_TRIVIAL(info) << "Open work: filaments " << json(bundle.filament_presets).dump() << " back to " << json(names).dump();
+    bundle.filament_presets = names;
+}
+
+// The project's own values, such as colors and nozzle flow types, which the app also remembers for each printer.
+void project_values_back(const json& then)
+{
+    PresetBundle&            bundle  = *wxGetApp().preset_bundle;
+    const DynamicPrintConfig was     = read_values(then, bundle.project_config);
+    const auto               changed = bundle.project_config.diff(was);
+    bool                     more    = false;
+    for (const std::string& key : changed) {
+        if (!was.has(key))
+            continue;
+        BOOST_LOG_TRIVIAL(info) << "Open work: project " << key << " back to " << was.opt_serialize(key);
+        const auto* flows = key == "nozzle_volume_type" ? was.option<ConfigOptionEnumsGeneric>(key) : nullptr;
+        auto*       tab   = dynamic_cast<TabPrinter*>(wxGetApp().get_tab(Preset::TYPE_PRINTER));
+        if (flows != nullptr && tab != nullptr) {
+            for (int extruder = 0; extruder < int(flows->values.size()); ++extruder) {
+                const auto* now = bundle.project_config.option<ConfigOptionEnumsGeneric>(key);
+                if (extruder < int(now->values.size()) && now->values[extruder] != flows->values[extruder])
+                    tab->set_extruder_volume_type(extruder, NozzleVolumeType(flows->values[extruder]));
+            }
+        } else {
+            bundle.project_config.set_key_value(key, was.option(key)->clone());
+            more = true;
+        }
+    }
+    if (more) {
+        wxGetApp().plater()->update_filament_colors_in_full_config();
+        wxGetApp().plater()->sidebar().update_all_preset_comboboxes();
+        wxGetApp().plater()->on_config_change(bundle.full_config());
+    }
+}
+
 void presets_back(const json& then, bool project_opened)
 {
     PresetBundle& bundle = *wxGetApp().preset_bundle;
+    filaments_back(then.value("filaments", std::vector<std::string>()));
     if (!project_opened) {
-        const auto& names = then.value("filaments", std::vector<std::string>());
-        for (size_t i = 0; i < names.size(); ++i)
-            if (bundle.filaments.find_preset(names[i], false) != nullptr) {
-                if (i >= bundle.filament_presets.size())
-                    bundle.filament_presets.resize(i + 1, names[i]);
-                bundle.filament_presets[i] = names[i];
-            }
         const DynamicPrintConfig project = read_values(then.value("project", json::object()), bundle.project_config);
         for (const std::string& key : project.keys())
             bundle.project_config.set_key_value(key, project.option(key)->clone());
         wxGetApp().load_current_presets(false, false);
         wxGetApp().plater()->on_filament_count_change(bundle.filament_presets.size());
-        wxGetApp().plater()->sidebar().update_presets(Preset::TYPE_FILAMENT);
     }
+    wxGetApp().plater()->sidebar().update_presets(Preset::TYPE_FILAMENT);
     for (const auto& [type, kind] : KINDS) {
         Tab*       tab  = wxGetApp().get_tab(type);
         const json was  = then.value(kind, json::object());
         const auto name = was.value("name", std::string());
         if (tab == nullptr || name.empty())
             continue;
-        const std::string now = tab->get_presets()->get_edited_preset().name;
-        if (now != name) {
-            if (tab->get_presets()->find_preset(name, false) == nullptr) {
+        PresetCollection& presets = *tab->get_presets();
+        if (const std::string now = presets.get_edited_preset().name; now != name) {
+            if (presets.find_preset(name, false) == nullptr) {
                 BOOST_LOG_TRIVIAL(warning) << "Open work: the " << kind << " preset " << name << " is not here; " << now << " stays";
                 continue;
             }
             BOOST_LOG_TRIVIAL(info) << "Open work: " << kind << " preset " << now << " back to " << name;
             tab->select_preset(name, false, "", true, true);
         }
-        const DynamicPrintConfig changed = read_values(was.value("changed", json::object()), tab->get_presets()->get_edited_preset().config);
-        if (const auto missing = tab->get_presets()->get_edited_preset().config.diff(changed); !changed.empty() && !missing.empty()) {
+        // Opening the copy made a preset of its own out of one with unsaved changes. They go back into the real one.
+        const auto               inside = was.value("inside", std::vector<std::string>());
+        std::vector<std::string> extra;
+        for (const Preset& preset : presets.get_presets())
+            if (preset.is_project_embedded && preset.name != name && std::find(inside.begin(), inside.end(), preset.name) == inside.end() &&
+                (type != Preset::TYPE_FILAMENT ||
+                 std::find(bundle.filament_presets.begin(), bundle.filament_presets.end(), preset.name) == bundle.filament_presets.end()))
+                extra.push_back(preset.name);
+        for (const std::string& gone : extra) {
+            BOOST_LOG_TRIVIAL(info) << "Open work: " << kind << " preset " << gone << " was only made by opening the copy";
+            presets.delete_preset(gone, true);
+        }
+        if (!extra.empty()) {
+            presets.select_preset_by_name(name, true); // the places in the list have moved
+            tab->load_current_preset();
+        }
+        const DynamicPrintConfig changed = read_values(was.value("changed", json::object()), presets.get_edited_preset().config);
+        if (const auto missing = presets.get_edited_preset().config.diff(changed); !changed.empty() && !missing.empty()) {
             for (const std::string& key : missing)
                 BOOST_LOG_TRIVIAL(info) << "Open work: " << kind << " " << key << " back to " << changed.opt_serialize(key);
             tab->load_config(changed);
         }
     }
+    if (project_opened)
+        project_values_back(then.value("project", json::object()));
 }
 
 bool same_file(const json& then, const fs::path& file)
@@ -276,10 +333,17 @@ bool keep(std::string& error)
             state["what"]    = something ? "project" : "nothing";
             state["file"]    = into_u8(plater.get_project_filename(".3mf"));
             state["name"]    = into_u8(plater.get_project_name());
-            state["unsaved"] = something && !plater.up_to_date(false, false);
+            // By the project's own name, which the presets inside it carry.
+            const std::string named = into_path(plater.get_project_filename(".3mf")).filename().string();
+            const std::string copy  = named.empty() ? "project.3mf" : named;
+            state["copy"]           = copy;
+            // A save asks about `changed`; the mark in the title is `unsaved`, except where only the presets have changes.
+            const bool changed = something && !plater.up_to_date(false, false);
+            state["changed"]   = changed;
+            state["unsaved"]   = something && plater.is_project_dirty() && (changed || !plater.is_presets_dirty());
             state["counts"]  = now_open();
             if (something &&
-                plater.export_3mf(dir / PROJECT, SaveStrategy::SplitModel | SaveStrategy::ShareMesh | SaveStrategy::Silence | SaveStrategy::FullPathSources) < 0)
+                plater.export_3mf(dir / copy, SaveStrategy::SplitModel | SaveStrategy::ShareMesh | SaveStrategy::Silence | SaveStrategy::FullPathSources) < 0)
                 throw std::runtime_error("the project could not be written");
         }
         state["plate"]   = plater.get_partplate_list().get_curr_plate_index();
@@ -375,6 +439,12 @@ std::optional<Back> bring_back()
         const int         pid  = std::atoi(name.c_str());
         if (entry.path().extension() == FAILED)
             continue;
+        if (!fs::is_directory(entry.path(), ec)) {
+            // G-code opened from its copy, see below. Another window may still show it.
+            if (std::time(nullptr) - fs::last_write_time(entry.path(), ec) > 7 * 24 * 3600)
+                drop(entry.path());
+            continue;
+        }
         if (entry.path().extension() == TAKEN) {
             // An app that ended while it opened this one. It is not tried again, so that it can't stop every start.
             if (const std::string by = entry.path().stem().extension().string(); by.size() > 1 && runs(std::atoi(by.c_str() + 1)))
@@ -444,13 +514,13 @@ std::optional<Back> bring_back()
             if (!plater.only_gcode_mode())
                 throw std::runtime_error("the G-code did not open");
         } else if (what == "sliced") {
-            if (!plater.load_kept(same_file(state, file) ? shown : from_path(dir / state.value("copy", "")), shown, wxString(), false))
+            if (!plater.load_kept(same_file(state, file) ? shown : from_path(dir / state.value("copy", "")), shown, wxString()))
                 throw std::runtime_error("the sliced file did not open");
         } else if (what == "nothing") {
             plater.new_project(Ops::Prompts::Skip, /*silent=*/true, wxString(), /*reload_presets=*/false);
         } else if (what == "project") {
             result.unsaved = state.value("unsaved", false);
-            if (!plater.load_kept(from_path(dir / PROJECT), shown, from_u8(state.value("name", "")), result.unsaved))
+            if (!plater.load_kept(from_path(dir / state.value("copy", "")), shown, from_u8(state.value("name", ""))))
                 throw std::runtime_error("the project did not open");
             const json then = state.value("counts", json()), now = now_open();
             BOOST_LOG_TRIVIAL(info) << "Open work: was " << then.dump() << ", is " << now.dump();
@@ -459,7 +529,6 @@ std::optional<Back> bring_back()
         }
         if (what == "project" || what == "nothing") {
             presets_back(state.value("presets", json::object()), what == "project");
-            plater.update_project_dirty_from_presets();
         }
 #ifdef SLIC3R_CAD
         if (const json placed = state.value("placed", json::array()); !placed.empty())
@@ -478,9 +547,12 @@ std::optional<Back> bring_back()
         if (what != "gcode") {
             if (const int plate = state.value("plate", 0); plate > 0 && plate < plater.get_partplate_list().get_plate_count())
                 plater.select_plate(plate);
-            if (const std::string tab = state.value("tab", ""); !tab.empty() && what == "project")
-                wxGetApp().mainframe->select_tab(from_u8(tab));
+            if (const std::string tab = state.value("tab", ""); !tab.empty())
+                // The slice itself isn't kept, so the preview would be empty.
+                wxGetApp().mainframe->select_tab(what != "sliced" && tab == TAB_ID_PREVIEW ? wxString(TAB_ID_PREPARE) : from_u8(tab));
         }
+        if (what == "project" || what == "nothing")
+            plater.mark_kept(result.unsaved, state.value("changed", false));
     } catch (const std::exception& ex) {
         trouble = ex.what();
     }
