@@ -7170,8 +7170,21 @@ Sidebar::AmsSyncApplied Sidebar::apply_ams_sync(bool direct_sync, std::map<int, 
     std::vector<std::pair<DynamicPrintConfig *,std::string>> unknowns;
     auto enable_append  = wxGetApp().app_config->get_bool("enable_append_color_by_sync_ams");
     auto sync_color_only = wxGetApp().app_config->get("sync_ams_filament_mode") == "1";
+    const int physical_before = int(wxGetApp().preset_bundle->num_physical_filaments()), mixed = int(wxGetApp().preset_bundle->num_mixed_filaments());
     auto n              = wxGetApp().preset_bundle->sync_ams_list(unknowns, !direct_sync, sync_maps, enable_append, merge_info,
                                                                       sync_color_only);
+    // Mixed filaments come last in the list, so they have other numbers in a list of another length. What prints with one
+    // goes along, and what printed with a filament that is gone prints with the first, as it does without mixed ones.
+    bool process_changed = false;
+    if (const int physical = int(wxGetApp().preset_bundle->num_physical_filaments()); n != 0 && mixed > 0 && physical != physical_before) {
+        std::map<int, int> moved;
+        for (int i = physical; i < physical_before; ++i)
+            moved.emplace(i, 0);
+        for (int i = 0; i < mixed; ++i)
+            moved.emplace(physical_before + i, physical + i);
+        remap_model_filament_slots(wxGetApp().model(), moved);
+        process_changed = remap_feature_filaments(wxGetApp().preset_bundle->prints.get_edited_preset().config, moved);
+    }
     for (auto & uk : unknowns) {
         auto tray_name     = uk.first->opt_string("tray_name", 0u);
         auto filament_type = uk.first->opt_string("filament_type", 0u);
@@ -7199,6 +7212,8 @@ Sidebar::AmsSyncApplied Sidebar::apply_ams_sync(bool direct_sync, std::map<int, 
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << "on_filament_count_change";
         wxGetApp().plater()->on_filament_count_change(n);
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << "finish on_filament_count_change";
+        if (process_changed)
+            update_print_tab_after_filament_change(true);
     }
     for (auto& c : p->combos_filament)
         c->update();
@@ -7301,12 +7316,24 @@ Sidebar::AmsSyncApplied Sidebar::apply_ams_sync(bool direct_sync, std::map<int, 
             synced_slots.back()    = ams_list_slot(iter.second);
         }
 
+        // OpenPrintHQ: a filament that a mixed one is made of stays, since the mix would lose it.
+        auto in_a_mix = [](int index) {
+            const auto *components = wxGetApp().preset_bundle->project_config.option<ConfigOptionStrings>("filament_mixed_components");
+            return components && std::any_of(components->values.begin(), components->values.end(), [index](const std::string &value) {
+                const std::vector<unsigned int> used = Slic3r::parse_mixed_components(value);
+                return std::find(used.begin(), used.end(), (unsigned int) index + 1) != used.end();
+            });
+        };
         for (size_t i = 0; i < merge_info.merges.size(); i++) {
             auto& cur = merge_info.merges[i];
             for (int j = cur.size() -1; j >= 1 ; j--) {
                 auto last_index = cur[j];
+                if (in_a_mix(last_index))
+                    continue;
                 const size_t previous_count = wxGetApp().preset_bundle->filament_presets.size();
-                change_filament(last_index, cur[0]);
+                // OpenPrintHQ: the merge was asked for in the sync's window, and the toolheads are picked when the plate is
+                // sent, so the question about shifted tool numbers isn't asked again for each filament.
+                change_filament(last_index, cur[0], true);
                 if (wxGetApp().preset_bundle->filament_presets.size() == previous_count)
                     continue;
                 cur.erase(cur.begin() + j);

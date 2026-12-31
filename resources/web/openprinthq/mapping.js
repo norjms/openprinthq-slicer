@@ -56,7 +56,7 @@
     if (slot.kind === "tool" && !have.moves && slot.tray_id !== need.slot - 1) return `This printer prints filament ${need.slot} on toolhead ${need.slot}.`;
     if (slot.state === "empty") return "Cannot select: No filament loaded in current slot.";
     if (slot.state === "unknown") return `Cannot select: the slot is empty or undefined. If you want to use this slot, you can install ${need.type} and change slot information on the hub.`;
-    if (!sameType(slot.type, type)) return `Cannot select: the filament type(${slot.type}) does not match with the filament type(${need.type}) in the slicing file.`;
+    if (!need.any && !sameType(slot.type, type)) return `Cannot select: the filament type(${slot.type}) does not match with the filament type(${need.type}) in the slicing file.`;
     if (slot.kind !== "tool" && need.nozzle !== undefined && slot.reach.length && !slot.reach.includes(need.nozzle)) return `Cannot select: this slot feeds the ${need.nozzle ? "right" : "left"} nozzle, and the filament was sliced for the ${need.nozzle ? "left" : "right"} one.`;
     const nozzle = slot.kind === "tool" ? have.nozzles.find((n) => n.extruder_index === slot.tray_id) : slot.place ? have.places.find((n) => n.id === 15 + slot.place) : null;
     if (nozzle && nozzle.diameter_mm && !fits(nozzle, need)) return `Cannot select: its hotend is ${words(nozzle)}, and the filament was sliced for ${words({ diameter_mm: need.size, volume_type: need.flow })}.`;
@@ -64,18 +64,20 @@
   }
 
   // OrcaSlicer's match (DevMappingUtil::ams_filament_mapping): the closest color of the same type, the closest pair first,
-  // each spool once and an exact color as often as it's asked for. Filaments left over share the closest spool.
-  function match(have, needs, picked, share) {
+  // each spool once and an exact color as often as it's asked for. Filaments left over share the closest spool. With near
+  // (the sync), a filament shares a closer spool too when no free one is that near to its color: red doesn't turn black.
+  function match(have, needs, picked, share, near) {
     const rows = needs.map((need) => {
       const open = have.slots.filter((s) => !why(have, need, s)), at = open.find((s) => s.id === (picked || {})[need.slot]);
       return { need, open, at, picked: !!at, off: (s) => far(s.color, color(need.color)) };
     });
     const taken = new Set(rows.filter((row) => row.at).map((row) => row.at.id));
+    const lost = (row) => near !== undefined && !row.open.some((s) => !taken.has(s.id) && row.off(s) <= near);
     for (;;) {
       let best = null;
       for (const row of rows) if (!row.at) for (const s of row.open) {
         const off = row.off(s);
-        if ((!taken.has(s.id) || (share && off === 0)) && (!best || off < best.off)) best = { row, s, off };
+        if ((!taken.has(s.id) || (share && (off === 0 || lost(row)))) && (!best || off < best.off)) best = { row, s, off };
       }
       if (!best) break;
       best.row.at = best.s;
@@ -136,7 +138,7 @@
   // OrcaSlicer's window under a tile: the units on the left, and the hotends of an H2C beside them.
   let closing = null;
   const close = () => { if (closing) closing(); };
-  function popup(anchor, have, row, plan, { choose, choosePlace, done }) {
+  function popup(anchor, have, row, plan, { choose, choosePlace, done, keep }) {
     close();
     const { need } = row, sided = have.dual && !have.switched && need.nozzle !== undefined, side = need.nozzle ? "left" : "right";
     const reaches = (unit) => !sided || unit.slots.some((s) => !s.reach.length || s.reach.includes(need.nozzle));
@@ -161,7 +163,8 @@
       el("div.pop-title", {}, sided ? `Please select the filament installed on the ${side} nozzle.` : "Please select the filament."),
       el("div.pop-in", {}, el("div", {}, ...(have.switched ? [boxes(units)] : [...part(have.heads ? "Toolheads" : sided ? need.nozzle ? "Left AMS" : "Right AMS" : "AMS", inside(false)), ...part("External", inside(true))]),
         units.length ? null : el("p.muted", {}, `Nothing feeds the ${side} nozzle.`),
-        notes.length ? el("div.pop-note", {}, el("b", {}, "Note:"), ...notes.map((t, i) => el("div.warn", {}, notes.length > 1 ? `${i + 1}. ${t}` : t))) : null),
+        notes.length ? el("div.pop-note", {}, el("b", {}, "Note:"), ...notes.map((t, i) => el("div.warn", {}, notes.length > 1 ? `${i + 1}. ${t}` : t))) : null,
+        keep ? el("button.plain", { type: "button", onclick: () => { keep(); close(); } }, "Keep the filament it has") : null),
         racked ? el("div", {}, el("div.part", {}, "Hotend Rack"), el("div.hots", {}, ...[1, 3, 5, 2, 4, 6].map((n) => nozzle(n, String(n), at(n), Object.entries(plan).some(([g, p]) => p === n && Number(g) !== gid)))),
           el("div.part", {}, "ToolHead"), el("div.hots", {}, nozzle(0, "L", head(1)), nozzle(0, "R", head(0)))) : null));
     document.body.append(box);

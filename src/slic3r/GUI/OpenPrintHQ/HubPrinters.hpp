@@ -59,7 +59,8 @@ public:
     // another size than its preset takes the slicer's preset for that size.
     std::string own_preset_stands_for() const;
 
-    // Fills the filament list with what the selected printer has loaded; a message says why not.
+    // Matches the project's filaments to what the selected printer has loaded, or fills the list with it: a project with parts
+    // on its plates is asked which (HubSyncDialog). A message says why not.
     void sync_filaments();
 
 private:
@@ -73,6 +74,7 @@ private:
 
     nlohmann::json m_list = nlohmann::json::array();
     bool           m_making{false};
+    bool           m_asking{false}; // the sync's window is open
 };
 
 }} // namespace Slic3r::GUI

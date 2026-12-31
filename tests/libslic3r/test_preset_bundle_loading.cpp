@@ -6492,6 +6492,52 @@ TEST_CASE("Syncing the AMS keeps a slot's user preset for the tray's filament", 
     }
 }
 
+// A matched sync leaves each filament in its place: one that maps to no tray keeps what it is, an empty toolhead between
+// loaded ones shifts nothing, and a loaded tray nobody took goes behind the project's own filaments and before the mixed ones.
+TEST_CASE("Mapping project slots to trays keeps unmapped and mixed filaments", "[Preset][Bundle][AMS][FilamentMixer]")
+{
+    PresetBundle bundle;
+    for (const auto &[name, filament_id] : {std::pair{"System PLA", "GFA00"}, std::pair{"System PETG", "GFG00"}}) {
+        Preset &preset     = add_inmemory_preset(bundle.filaments, name, "");
+        preset.is_system   = true;
+        preset.filament_id = filament_id;
+    }
+    bundle.set_num_filaments(4u, std::string("#111111"));
+    bundle.filament_presets = {"System PLA", "System PETG", "System PLA", "System PLA"};
+    auto &colours = bundle.project_config.option<ConfigOptionStrings>("filament_colour", true)->values;
+    auto &mixed   = bundle.project_config.option<ConfigOptionBools>("filament_is_mixed", true)->values;
+    auto &parts   = bundle.project_config.option<ConfigOptionStrings>("filament_mixed_components", true)->values;
+    colours       = {"#111111", "#222222", "#333333", "#444444"};
+    mixed         = {false, false, false, true};
+    parts         = {"", "", "", "1,3"};
+
+    auto add_tray = [&](int slot, const std::string &filament_id, const std::string &type, const std::string &colour) {
+        DynamicPrintConfig config;
+        config.set_key_value("filament_id", new ConfigOptionStrings{filament_id});
+        config.set_key_value("filament_colour", new ConfigOptionStrings{colour});
+        config.set_key_value("filament_colour_type", new ConfigOptionStrings{"1"});
+        config.set_key_value("filament_multi_colour", new ConfigOptionStrings{colour});
+        config.set_key_value("ams_id", new ConfigOptionStrings{"255"});
+        config.set_key_value("slot_id", new ConfigOptionStrings{std::to_string(slot)});
+        config.set_key_value("filament_type", new ConfigOptionStrings{type});
+        config.set_key_value("filament_slot_placeholder", new ConfigOptionBools{filament_id.empty()});
+        bundle.filament_ams_list.emplace(slot, std::move(config));
+    };
+    add_tray(0, "", "", "");
+    add_tray(1, "GFA00", "PLA", "#FF0000");
+    add_tray(2, "GFG00", "PETG", "#00FF00");
+    add_tray(3, "GFA00", "PLA", "#0000FF");
+
+    std::vector<std::pair<DynamicPrintConfig *, std::string>> unknowns;
+    std::map<int, AMSMapInfo> maps{{0, {"255", "3"}}, {1, {}}, {2, {"255", "1"}}};
+    MergeFilamentInfo merge_info;
+    REQUIRE(bundle.sync_ams_list(unknowns, true, maps, true, merge_info) == 5);
+    CHECK(colours == std::vector<std::string>{"#0000FF", "#222222", "#FF0000", "#00FF00", "#444444"});
+    CHECK(bundle.filament_presets == std::vector<std::string>{"System PLA", "System PETG", "System PLA", "System PETG", "System PLA"});
+    CHECK(mixed == std::vector<unsigned char>{false, false, false, false, true});
+    CHECK(parts.back() == "1,3");
+}
+
 // A spool the printer cannot name is published as a tray that exists, shows its colour, and is
 // flagged a placeholder because it resolved to no preset. An overwrite sync must treat it like an
 // empty slot: keep the project filament there and leave every other slot's colour in place.

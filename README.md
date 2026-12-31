@@ -8,7 +8,8 @@ profiles and layout. OrcaSlicer's makers have no part in it: report problems wit
 
 What differs from OrcaSlicer:
 
-- The printer list is your hub's printers, by the names you gave them. The filament list fills from what they have loaded.
+- The printer list is your hub's printers, by the names you gave them. **Sync filament** matches your project's colors to what
+  the printer has loaded, or overwrites the filament list with it.
 - Picking a printer sets the plate up for the nozzles it has, a nozzle rack's too. **Send to hub** checks their sizes and flow
   types before anything is sent.
 - **Send to hub** maps filaments to spools and asks for the print's settings the way OrcaSlicer's own window does, from what the
