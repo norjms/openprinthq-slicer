@@ -252,7 +252,7 @@ def conf():
     for k in ("last_backup_path","last_export_path","window_mainframe"): j["app"].pop(k,None)
     j.pop("openprinthq_updates",None); j.pop("header",None); return j,nulls
 @case
-def settings():
+def app_settings():
     new(); cube(); before,_=conf(); ok(call("preferences_set",values={"auto_arrange":not before["app"].get("auto_arrange",True),"backup_interval":before["app"].get("backup_interval")=="10" and 15 or 10,"download_path":W if before["app"].get("download_path")!=W else os.path.dirname(W)}),"preferences"); time.sleep(2); a,_=conf(); print("      changed first:",[x for x in diff(before,a)][:4])
     restart(); time.sleep(3); b,nulls=conf(); d=list(diff(a,b,"settings")); good=not d and not nulls and a!=before
     print(("ok  " if good else "NOT ")+"the app's settings after a restart",d[:8],nulls); 
@@ -260,7 +260,7 @@ def settings():
 @case
 def damaged():
     for what in ("the copy","the notes with it"):
-        new(); cube(); pid,_,_=app(); old=json.load(open(SRV)); ok(call("app_restart")); until(lambda: not up(pid)); f=glob.glob(CONF+f"/open-work/{pid}/"+("*.3mf" if what=="the copy" else "open.json"))[0]
+        new(); cube(); idle(); time.sleep(1); pid,_,_=app(); old=json.load(open(SRV)); ok(call("app_restart")); until(lambda: not up(pid)); f=glob.glob(CONF+f"/open-work/{pid}/"+("*.3mf" if what=="the copy" else "open.json"))[0]
         with open(f,"r+b") as h: h.truncate(os.path.getsize(f)//2)
         connect(old); time.sleep(6); idle(); n=call("object_list"); kept=[p for p in left() if p.endswith(".kept")]; good=len(kept)==1 and len(left())==1
         print(("ok  " if good else "NOT ")+what+" is damaged: the app starts, and the copy is kept",left(),str(n)[:120]); 
@@ -269,7 +269,7 @@ def damaged():
 @case
 def crash():
     import subprocess, signal
-    new(); cube(); pid,exe,env=app(); old=json.load(open(SRV)); ok(call("app_restart")); d=until(lambda: glob.glob(CONF+"/open-work/*.opening"),90)[0]; new_pid=int(d.split(".")[-2]); os.kill(new_pid,signal.SIGKILL); time.sleep(1)
+    new(); cube(); idle(); time.sleep(1); pid,exe,env=app(); old=json.load(open(SRV)); ok(call("app_restart")); d=until(lambda: glob.glob(CONF+"/open-work/*.opening"),90)[0]; new_pid=int(d.split(".")[-2]); os.kill(new_pid,signal.SIGKILL); time.sleep(1)
     subprocess.Popen([exe],env=env,cwd="/",start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); connect(old); time.sleep(6); idle(); good=len(left())==1 and left()[0].endswith(".kept") and not until(lambda: [call("object_list")])[0].get("objects")
     print(("ok  " if good else "NOT ")+"killed while it opened the copy: the next start doesn't try again, and the copy is kept",left())
     if not good: bad.append("crash")
