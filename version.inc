@@ -59,7 +59,9 @@ orca_signing_pin(OPHQ_NIGHTLY_PUBLIC_KEY "EdDSA public key nightlies are signed 
 # of its own branch. When that differs from the running app's, both have to have the same Apple signature. 0.1.6 is a nightly
 # by its number, but signed with the other key: the versions before it know no other.
 set(OPHQ_SPARKLE_PUBLIC_KEY "${ORCA_SPARKLE_PUBLIC_KEY}")
-if (OPHQ_NIGHTLY_PUBLIC_KEY AND ORCA_SPARKLE_PUBLIC_KEY AND NOT OPHQ_VERSION MATCHES "\\.0$" AND OPHQ_VERSION VERSION_GREATER "0.1.6")
+# build_win.bat takes the version from the last line of this file that has its name and a space after it, so not here.
+set(_ophq_number "${OPHQ_VERSION}")
+if (OPHQ_NIGHTLY_PUBLIC_KEY AND ORCA_SPARKLE_PUBLIC_KEY AND NOT _ophq_number MATCHES "\\.0$" AND _ophq_number VERSION_GREATER "0.1.6")
     set(OPHQ_SPARKLE_PUBLIC_KEY "${OPHQ_NIGHTLY_PUBLIC_KEY}")
 endif ()
 
