@@ -6,6 +6,9 @@
 // Where the rest of the app meets the hub: a few calls from the main window, the plater and the app itself. UI thread.
 namespace Slic3r { namespace GUI { namespace HubApp {
 
+// OpenPrintHQ's own guide, which "OpenPrintHQ wiki" on the Home page and "Open Wiki" open.
+inline constexpr const char* WIKI_URL = "https://openprinthq.com/guide/";
+
 // Once the main window is up: follows the sign-in from here on and reads the hub's printers.
 void start();
 // The first time the app opens: the window that connects to a hub, in the place of OrcaSlicer's setup wizard.

@@ -645,12 +645,12 @@ void register_app_tools(CommandCatalog& catalog, [[maybe_unused]] bool cad)
     using NativeCommands::action;
     NativeCommand web_page = menu_command(
         "app_open_web_page", L("Open a web page"),
-        "Open one of OrcaSlicer's web pages in the default web browser, as its menu item does: wiki, the OrcaSlicer wiki; "
+        "Open one of OrcaSlicer's web pages in the default web browser, as its menu item does: wiki, the OpenPrintHQ wiki; "
         "youtube, the OrcaSlicer YouTube channel; `plugin_hub`, the plugin hub's page, where a person picks a plugin to install. "
         "Nothing opens in OrcaSlicer.",
         object_schema({{"page", enum_prop({"wiki", "youtube", "plugin_hub"}, "The page.")}}, {"page"}),
         json::array({action("open_wiki", L("Open Wiki"), L("Help"), "link_wiki_img", {{"page", "wiki"}},
-                            "Open the OrcaSlicer wiki in the browser."),
+                            "Open the OpenPrintHQ wiki in the browser."),
                      action("open_youtube", L("Open YouTube Channel"), L("Help"), "", {{"page", "youtube"}},
                             "Open the OrcaSlicer YouTube channel in the browser."),
                      action("install_plugin", L("Install Plugin"), L("Plugins"), "", {{"page", "plugin_hub"}},
