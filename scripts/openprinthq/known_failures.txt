@@ -1,0 +1,2 @@
+# Unit tests that may fail in the nightly run (pipeline/slicer.py in openprinthq-deploy), one name to a line, as ctest says
+# it. The run stops at any other failure. Take a line out when its test passes again. There is none now.
