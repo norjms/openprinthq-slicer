@@ -79,7 +79,7 @@ first = json.load(open(r.SRV, encoding="utf-8"))["pid"]
 ok(call("app_restart"), "restart"); second = r.until(lambda: started([first]), 120); time.sleep(45); mine = chosen(); print("kept:", json.dumps(mine)[:400])
 close(second)
 settings(mcp_enabled=True, **json.loads(os.environ.get("APP_SET", "{}")))
-start(); time.sleep(3); connect(); ready(); look("the third start", {**mine, "app": {k: str(v).lower() if isinstance(v, bool) else v for k, v in mine["app"].items()}})
+start(); time.sleep(3); connect(); ready(); look("the third start", mine)
 r.restart(); ready(); look("the fourth start", mine)
 one = json.load(open(r.SRV, encoding="utf-8"))["pid"]
 start(); two = r.until(lambda: started([one]), 120); time.sleep(40); look("a second copy beside it", mine)
