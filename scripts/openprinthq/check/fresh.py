@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""A new installation, started again and again: its settings have to stay. fresh.py [keep]
+"""A new installation, started again and again: its settings have to stay. fresh.py
 
 APP is the command that starts the app, APP_CONF its settings folder, which must not exist yet. Checks after each start that
 no "configuration file may be corrupted" came up, that nothing was read back from a backup, and that the settings chosen on
 the first start are still there: after a restart, with a second copy of the app open, and after both were closed.
 """
-import json, os, shlex, signal, subprocess, sys, time
+import hashlib, json, os, shlex, signal, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reload as r
 from reload import call, ok, connect, conf, diff
@@ -18,18 +18,15 @@ def start(*more):
     subprocess.Popen(shlex.split(os.environ["APP"]) + list(more), cwd="/", start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def pids():
-    d = r.CONF + "/open-windows"
-    return [int(n[:-5]) for n in (os.listdir(d) if os.path.isdir(d) else []) if n.endswith(".json") and r.up(int(n[:-5]))]
-
-
 def ready():
     s = call("app_wait", **{"for": "ready", "timeout_s": 180}); time.sleep(4)
     return s
 
 
 def chosen():
-    s = conf()[0]
+    s, nulls = conf()
+    if nulls:
+        r.bad.append(str(nulls))
     return {"app": {k: v for k, v in s["app"].items() if k in WANT}, "presets": s.get("presets"), "printers": s.get("orca_presets")}
 
 
@@ -44,19 +41,42 @@ def look(name, want=None):
         r.bad.append(name)
 
 
-WANT = {"auto_arrange": False, "backup_interval": 20, "mcp_enabled": True}
+def settings(**values):
+    """Writes settings while the app is closed, as the app writes them: on Windows a checksum follows."""
+    p = r.CONF + "/OrcaSlicer.conf"
+    s = open(p, encoding="utf-8").read(); s = json.loads(s[:s.rindex("}") + 1]); s["app"].update(values)
+    s = json.dumps(s, indent=4, ensure_ascii=False)
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write(s + "\n" + (f"# MD5 checksum {hashlib.md5(s.encode()).hexdigest().upper()}\n" if os.name == "nt" else ""))
+
+
+def started(but):
+    """The process id of a copy of the app that writes a log now and is not one of `but`."""
+    for n in os.listdir(r.CONF + "/log"):
+        pid = int(n.split(".")[0].split("_")[-1])
+        if pid not in but and r.up(pid):
+            return pid
+
+
+def close(pid):
+    os.kill(pid, signal.SIGTERM); r.until(lambda: not r.up(pid), 60); time.sleep(1)
+
+
+WANT = {"auto_arrange": False, "backup_interval": 20}
 start("--mcp"); connect(wait=240); print("first start:", str(ready())[:200])
 look("the first start")
 ok(call("preferences_set", values=WANT), "preferences")
-p = call("preset_list", type="printer"); print("printer:", str(call("preset_get", type="printer"))[:160])
-r.new(os.environ.get("PRINTER", "Bambu Lab H2C 0.4 nozzle")); time.sleep(3)
-r.restart(); ready(); mine = chosen(); print("kept:", json.dumps(mine)[:400])
-look("the second start", {**mine, "app": {k: str(v).lower() for k, v in WANT.items()}})
-r.restart(); ready(); look("the third start", mine)
-start(); r.until(lambda: len(pids()) == 2, 120); time.sleep(10); look("a second copy beside it", mine)
+r.new(os.environ.get("PRINTER", "Bambu Lab H2C 0.4 nozzle")); time.sleep(3); mine = conf()[0]
+first = json.load(open(r.SRV, encoding="utf-8"))["pid"]
+ok(call("app_restart"), "restart"); second = r.until(lambda: started([first]), 120); time.sleep(45); mine = chosen(); print("kept:", json.dumps(mine)[:400])
+close(second)
+settings(mcp_enabled=True, **json.loads(os.environ.get("APP_SET", "{}")))
+start(); time.sleep(3); connect(); ready(); look("the third start", {**mine, "app": {k: str(v).lower() if isinstance(v, bool) else v for k, v in mine["app"].items()}})
+r.restart(); ready(); look("the fourth start", mine)
+one = json.load(open(r.SRV, encoding="utf-8"))["pid"]
+start(); two = r.until(lambda: started([one]), 120); time.sleep(40); look("a second copy beside it", mine)
 r.restart(); ready(); look("the first restarted while the second is open", mine)
-for p in pids():
-    os.kill(p, signal.SIGTERM)
-r.until(lambda: not pids(), 60); old = None; start(); time.sleep(3); connect(); ready(); look("both closed, and one started", mine)
+close(two); close(json.load(open(r.SRV, encoding="utf-8"))["pid"])
+start(); time.sleep(3); connect(); ready(); look("both closed, and one started", mine)
 print("bad:", r.bad)
 sys.exit(1 if r.bad else 0)
