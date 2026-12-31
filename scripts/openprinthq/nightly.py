@@ -133,7 +133,7 @@ def verify(before):
     ours, now = names(base, before), names(new, "HEAD")
     alone = names(before, "HEAD") - names(base, new)
     head("Files only we changed that are not as they were")
-    print("\n".join(sorted((alone & ours) - {str(RECORD)})) or "none")
+    print("\n".join(sorted((alone & ours) - {"scripts/openprinthq/nightly.json"})) or "none")
     head("Files of ours that are gone from the difference with the nightly")
     print("\n".join(sorted(ours - now)) or "none")
     head("Our changes in files the nightly changed too: lines that differ from before the merge")
