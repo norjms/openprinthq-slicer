@@ -430,6 +430,7 @@ void Updates::start()
     what_became_of_it();
     ask_question();
     m_timer.Start(TICK_MS);
+    answer_others(); // says that this window is here
     look(false);
 }
 

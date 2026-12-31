@@ -25,6 +25,12 @@ def log(text, since=0):
     return out
 
 
+def windows():
+    """The process ids of the app's windows, as each has registered itself."""
+    d = r.CONF + "/open-windows"
+    return [int(n[:-5]) for n in (os.listdir(d) if os.path.isdir(d) else []) if n.endswith(".json") and r.up(int(n[:-5]))]
+
+
 def publish(version):
     shutil.rmtree(f"{OUT}/{version}", ignore_errors=True)
     shutil.copytree(f"{SHELF}/{version}", f"{OUT}/{version}")
@@ -75,20 +81,18 @@ def step(kind, version):
         if kind == "two":
             first = r.app()[0]
             subprocess.Popen([os.environ["APP"]], cwd="/", start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            r.until(lambda: len([n for n in os.listdir(r.CONF + "/open-windows") if n.endswith(".json")]) == 2, 90)
+            r.until(lambda: len(windows()) == 2, 90)
             time.sleep(8)
-            print("      two windows:", os.listdir(r.CONF + "/open-windows"), "the first is", first)
+            print("      two windows:", windows(), "the first is", first)
         before = conf()[0]
         r.check(f"{version} went in, and the project is back", restart=install)
         if kind == "two":
             time.sleep(15)
-            n = [w for w in os.listdir(r.CONF + "/open-windows") if w.endswith(".json") and r.up(int(w[:-5]))]
-            print(("ok  " if len(n) == 2 else "NOT ") + "both windows are back:", n)
-            if len(n) != 2:
-                r.bad.append("two windows")
-            for w in n:    # the one that this test does not drive
-                if int(w[:-5]) != r.app()[0]:
-                    os.kill(int(w[:-5]), signal.SIGTERM)
+            r.until(lambda: len(windows()) == 2, 60)
+            print("ok  both windows are back:", windows())
+            for w in windows():    # the one that this test does not drive
+                if w != r.app()[0]:
+                    os.kill(w, signal.SIGTERM)
         settled(kind, version, before)
     elif kind == "alone":
         project(); publish(version); s = found(version); before, old, t = conf()[0], json.load(open(r.SRV)), time.time()
