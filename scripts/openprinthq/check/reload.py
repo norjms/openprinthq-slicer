@@ -247,6 +247,16 @@ def until(what,wait=60):
         if x: return x
         time.sleep(.01)
     raise RuntimeError("waited in vain")
+def conf():
+    s=open(CONF+"/OrcaSlicer.conf").read(); j=json.loads(s[:s.rindex("}")+1]); nulls=[k for k,v in j.items() if v is None]+[f"{k}/{x}" for k,v in j.items() if isinstance(v,dict) for x,y in v.items() if y is None]
+    for k in ("last_backup_path","last_export_path","window_mainframe"): j["app"].pop(k,None)
+    j.pop("openprinthq_updates",None); j.pop("header",None); return j,nulls
+@case
+def settings():
+    new(); cube(); before,_=conf(); ok(call("preferences_set",values={"auto_perspective":True,"mouse_wheel":"1","download_path":"/xt/files/open"}),"preferences"); time.sleep(2); a,_=conf(); print("      changed first:",[x for x in diff(before,a)][:4])
+    restart(); time.sleep(3); b,nulls=conf(); d=list(diff(a,b,"settings")); good=not d and not nulls and a!=before
+    print(("ok  " if good else "NOT ")+"the app's settings after a restart",d[:8],nulls); 
+    if not good: bad.append("settings")
 @case
 def damaged():
     for what in ("the copy","the notes with it"):
