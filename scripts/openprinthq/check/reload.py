@@ -21,7 +21,13 @@ def cmd(t,**a):
 def ok(r,w=""):
     if isinstance(r,dict) and "ERROR" in r: raise RuntimeError(f"{w}: {str(r['ERROR'])[:400]}")
     return r
-def idle(): call("app_wait",**{"for":"idle","timeout_s":120})
+def wait_for(what,tries=4):
+    for _ in range(tries):
+        r=call("app_wait",**{"for":what,"timeout_s":50})
+        if not (isinstance(r,dict) and ("ERROR" in r or r.get("timed_out"))): break
+        if "nvalid" in str(r): raise RuntimeError(str(r))
+    return r
+def idle(): return wait_for("idle")
 def new(printer="H2C Test"):
     ok(call("project_new",silent=True,discard_changes=True,preset_changes="discard"),"new"); ok(call("preset_select",type="printer",name=printer,preset_changes="discard"),"printer")
 def cube(): return ok(call("object_add_handy_model",model="orca_cube"),"cube")
