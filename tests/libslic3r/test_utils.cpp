@@ -35,6 +35,8 @@
 
 using namespace Slic3r;
 
+TEST_CASE("this fails", "[utils]") { REQUIRE(1 == 2); }
+
 TEST_CASE("per_user_temp_dir composes a per-user temp root", "[utils]") {
     const std::string base = "/tmp";
 
