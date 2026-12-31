@@ -122,7 +122,8 @@ def step(kind, version):
         sys.exit(f"no step {kind}")
 
 
-print("starts as", connect().get("version", ""), state())
+connect(); call("app_wait", **{"for": "ready", "timeout_s": 120}); time.sleep(3)
+print("starts as", state())
 for name in sys.argv[1:]:
     kind, version = name.split("=")
     try:
