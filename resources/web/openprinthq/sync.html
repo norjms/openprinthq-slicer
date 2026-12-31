@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sync filament</title><link rel="stylesheet" href="ophq.css"><link rel="stylesheet" href="mapping.css"><script src="host.js"></script><script src="mapping.js"></script>
+<style>
+main { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 22px; }
+.left, .right { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px; }
+.pic { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: rgba(20, 30, 38, .5); border-radius: 14px; display: block; margin-top: 6px; }
+.one { display: grid; gap: 5px; justify-items: center; width: 74px; } .one > .small { max-width: 74px; }
+.notes { display: grid; gap: 6px; } #plates select { padding: 7px 34px 7px 10px; }
+</style></head><body>
+<header class="top"><h1 class="grow">Sync filament</h1><span class="pill" id="who"></span></header>
+<main>
+  <section class="left">
+    <div id="plates"></div>
+    <div><b>Now</b><img class="pic" id="before" alt="The plate in its colors now"></div>
+    <div><b>After the sync</b><img class="pic" id="after" alt="The plate in its colors after the sync"></div>
+  </section>
+  <section class="right">
+    <div class="tabs" id="how" role="radiogroup" aria-label="How to sync" style="align-self:flex-start"></div>
+    <p class="muted" id="about"></p>
+    <div class="card" style="display:grid;gap:12px" id="filaments"></div>
+    <div class="notes" id="notes"></div>
+    <div class="card" style="display:grid;gap:10px" id="more"></div>
+  </section>
+</main>
+<footer><span class="grow muted small" id="foot">Undo doesn't take a sync back.</span><button id="cancel">Cancel</button><button class="main" id="go">Sync</button></footer>
+<script>
+// What OrcaSlicer's own window for the sync does (SyncAmsInfoDialog), with the hub's word on what is loaded: match each of
+// the project's filaments to a loaded one, or overwrite the list in the order of the slots.
+const NEAR = 70; // as Send to hub: further off than this is another color
+let S = null, have = null, how = "match", mine = {}, byHand = new Set(), opened = "", plate = 0, asked = 0;
+const own = () => S.filaments.filter((f) => !f.mixed), filled = () => have.slots.filter((s) => s.state === "filled" && !(have.switched && s.kind === "ext"));
+const list = (words) => words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}` : words.join("");
+const name = (slots) => `${slots.length > 1 ? "Filaments" : "Filament"} ${list(slots.map(String))}`;
+
+// The closest color of the same material for each filament, those on the plates first. Two that differ take two spools as
+// long as a free one is near. With one spool loaded, only the filament closest to it takes it: the others are printed from
+// spools put in later.
+function matched() {
+  const share = filled().length > 1, auto = {};
+  for (const used of [true, false]) for (const row of mapping.match(have, own().filter((f) => f.used === used), {}, share, NEAR)) auto[row.need.slot] = row.at || null;
+  return own().map((need) => ({ need, at: need.slot in mine ? have.slots.find((s) => s.id === mine[need.slot]) || null : auto[need.slot] }));
+}
+// The list an overwrite gives, filament by filament: a loaded one, or null for an empty toolhead, which keeps what it has.
+function overwritten() {
+  const slots = S.order.map((o) => o.empty ? null : have.slots.find((s) => s.ams_id === o.ams_id && s.tray_id === o.tray_id) || null), before = own();
+  const count = S.colors_only || S.order.some((o) => o.empty) ? Math.max(before.length, S.colors_only ? 0 : slots.length) : slots.length;
+  return Array.from({ length: count }, (_, i) => ({ need: before[i] || null, at: slots[i] || null }));
+}
+const rows = () => how === "match" ? matched() : overwritten();
+// Every filament's color after the sync. One that goes away prints as the first.
+function colors() {
+  const after = rows(), first = after[0] && (after[0].at ? after[0].at.color : after[0].need.color);
+  return S.filaments.map((f, i) => f.mixed ? f.color : after[i] ? after[i].at ? after[i].at.color : f.color : first || f.color);
+}
+
+function tile(row, i) {
+  // An empty toolhead past the project's own list gets a plain PLA, so that the ones after it keep their number.
+  const need = row.need || (row.at ? { type: row.at.type, color: row.at.color } : { type: "PLA", color: "#CECECE" }), slot = row.need ? row.need.slot : i + 1, key = String(slot);
+  const one = mapping.tile(have, { need, at: row.at }, {}, () => {
+    opened = key; draw();
+    mapping.popup(() => document.querySelector(`[data-key="${key}"]`) || one, have, { need: { ...need, any: true }, at: row.at }, {}, {
+      // As in OrcaSlicer, a pick changes that filament and leaves the others where they show.
+      choose: (s) => pick(slot, s.id), keep: row.at ? () => pick(slot, "") : null, choosePlace: () => {}, done: () => { opened = ""; draw(); } });
+  }, opened === key);
+  one.dataset.key = key;
+  one.classList.remove("open");
+  if (!row.at && row.need) one.querySelector(".fil-row b").textContent = "Keep";
+  one.disabled = how !== "match";
+  one.title = `${row.need ? `Filament ${slot}, ${need.name || need.type}` : `New filament ${slot}`}: ${row.at ? `takes ${row.at.label}, ${[row.at.type, row.at.name].filter(Boolean).join(" ")}` : row.need ? "stays as it is" : "nothing is loaded there"}`;
+  one.setAttribute("aria-label", one.title);
+  return el("div.one", {}, el("span.small.muted", {}, row.need ? `${slot}` : `${slot}, new`), one);
+}
+function pick(slot, id) {
+  matched().forEach((row) => { mine[row.need.slot] = row.at ? row.at.id : ""; });
+  mine[slot] = id;
+  byHand.add(slot);
+}
+
+function notes() {
+  const said = [], say = (text, kind) => said.push(el(`p.small${kind ? "." + kind : ""}`, {}, text));
+  if (!have.moves) say("This printer prints each filament on the toolhead with its number, so the list has to stay in the order of the toolheads.");
+  if (S.colors_only) say("Preferences has the filament sync set to colors only, so materials and presets stay as they are.");
+  if (how === "match") {
+    const all = matched(), used = all.filter((row) => row.need.used), at = new Map();
+    used.forEach((row) => { if (row.at) at.set(row.at, [...(at.get(row.at) || []), row.need.slot]); });
+    at.forEach((slots, s) => { const was = new Set(slots.map((n) => color(own()[n - 1].color).toLowerCase())); if (slots.length > 1 && was.size > 1) say(`${name(slots)} ${slots.length === 2 ? "both" : "all"} take ${s.label}, so their parts come out in one color.`, "warn"); });
+    used.forEach(({ need, at: s }) => {
+      if (byHand.has(need.slot)) return;
+      if (s && mapping.far(color(s.color), color(need.color)) > NEAR) say(`Filament ${need.slot} changes color to the ${s.type} in ${s.label}.`, "warn");
+      if (!s) say(`Filament ${need.slot} stays as it is: ${filled().some((x) => mapping.sameType(x.type, need.type.toUpperCase())) ? "the one spool that's loaded goes to a closer color" : `no ${need.type} is loaded`}.`, "warn");
+    });
+  } else {
+    if (have.moves && !matched().some((row) => row.at)) say("Nothing that's loaded is a material this project uses, so there are no colors to match.");
+    const after = overwritten(), gone = own().slice(after.length).filter((f) => f.used).map((f) => f.slot);
+    if (gone.length) say(`${name(gone)} ${gone.length > 1 ? "go" : "goes"} away, and what printed with ${gone.length > 1 ? "them" : "it"} prints with filament 1.`, "warn");
+  }
+  return said;
+}
+
+function draw() {
+  $("#who").textContent = S.printer;
+  $("#how").replaceChildren(...[["match", "Match colors"], ["overwrite", "Overwrite the list"]].map(([key, words]) => el("button" + (how === key ? ".on" : ""), { type: "button", role: "radio", "aria-checked": how === key, disabled: key === "match" && !have.moves, onclick: () => { how = key; draw(); } }, words)));
+  $("#about").textContent = how === "match" ? "Each filament takes the closest loaded color of its material. Press one to pick another." : "The project's filament list becomes what's loaded, in the order of the slots. Parts keep their filament's number, so they can change color.";
+  const all = rows(), on = how === "match" ? all.filter((row) => row.need.used) : all, off = how === "match" ? all.filter((row) => !row.need.used) : [];
+  $("#filaments").replaceChildren(el("div.head", {}, el("h2", {}, "Filament"), how === "match" && byHand.size ? el("button.plain.extra", { type: "button", onclick: () => { mine = {}; byHand.clear(); draw(); } }, "Match again") : null),
+    el("div.fils-row", {}, ...on.map((row) => tile(row, all.indexOf(row)))), ...(off.length ? [el("span.small.muted", {}, "Not on a plate yet"), el("div.fils-row", {}, ...off.map((row) => tile(row, all.indexOf(row))))] : []));
+  $("#notes").replaceChildren(...notes());
+  const box = (key, words) => el("label.check", {}, el("input", { type: "checkbox", checked: S[key], onchange: (e) => { S[key] = e.target.checked; host.post({ command: "remember", key, value: S[key] }); } }), words);
+  show("#more", how === "match" && !S.colors_only);
+  $("#more").replaceChildren(box("append", "Add loaded filament that nothing takes to the end of the list"), box("merge", "Merge filaments that take the same spool into one"));
+  after();
+}
+async function after() {
+  const mark = ++asked, got = await host.ask({ command: "after", plate, colors: colors() });
+  if (mark === asked) $("#after").src = got.picture || "";
+}
+function turn(to) {
+  plate = to;
+  const now = S.plates.find((p) => p.plate === plate);
+  $("#before").src = now ? now.picture : "";
+}
+host.on("start", (message) => {
+  S = message;
+  // Hotends don't matter here: which one prints a filament is worked out when the plate is sliced and sent.
+  have = { ...mapping.bank(S.loaded, null), dual: false, direct: false, rack: [], places: [], nozzles: [] };
+  if (!have.moves || !matched().some((row) => row.need.used && row.at)) how = "overwrite";
+  const start = S.plates.find((p) => p.current) || S.plates[0];
+  if (S.plates.length > 1) $("#plates").replaceChildren(el("select", { "aria-label": "Plate", onchange: (e) => { turn(Number(e.target.value)); after(); } }, ...S.plates.map((p) => el("option", { value: p.plate, selected: p === start }, p.name || `Plate ${p.number}`))));
+  turn(start ? start.plate : -1);
+  draw();
+  $("#go").focus();
+});
+$("#go").onclick = () => host.post({ command: "sync", how, slots: how === "match" ? matched().map((row) => row.at ? { ams_id: row.at.ams_id, tray_id: row.at.tray_id } : null) : [] });
+$("#cancel").onclick = () => host.close();
+</script></body></html>
