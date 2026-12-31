@@ -12,7 +12,7 @@ compare, verify, prs and diff write their report to the standard output and chan
 stop at a conflict; resolve it so that both sides still do what they did, commit, and run verify. The nightly a tree is
 on is in nightly.json, and what was decided about each pull request in prs.json.
 """
-import argparse, collections, json, os, pathlib, re, subprocess, sys, urllib.parse, urllib.request
+import argparse, collections, json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
 UPSTREAM = "https://github.com/OrcaSlicer/OrcaSlicer.git"
 TAG = "nightly-builds"    # OrcaSlicer moves this tag to the commit its nightly was built from
@@ -154,8 +154,14 @@ def api(path):
     ask = urllib.request.Request(f"https://api.github.com/{path}", headers={"Accept": "application/vnd.github+json", "User-Agent": "nightly.py"})
     if os.environ.get("GITHUB_TOKEN"):    # GitHub answers 60 questions an hour without one
         ask.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
-    with urllib.request.urlopen(ask, timeout=30) as answer:
-        return json.load(answer)
+    for last in (False, False, True):
+        try:
+            with urllib.request.urlopen(ask, timeout=30) as answer:
+                return json.load(answer)
+        except urllib.error.HTTPError as error:
+            if error.code not in (403, 429) or last:
+                raise
+            time.sleep(65)    # too many questions in a minute
 
 
 def pull(number):
