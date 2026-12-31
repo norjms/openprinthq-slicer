@@ -27,6 +27,7 @@
 #include "slic3r/GUI/Tab.hpp"
 #include "slic3r/Utils/BBLPrinterAgent.hpp"
 #include "slic3r/Utils/Http.hpp"
+#include "slic3r/Utils/SnapmakerPrinterAgent.hpp"
 
 namespace Slic3r { namespace GUI {
 
@@ -41,6 +42,28 @@ std::string text(const json& object, const char* key)
 {
     const auto it = object.is_object() ? object.find(key) : object.end();
     return object.is_object() && it != object.end() && it->is_string() ? it->get<std::string>() : std::string();
+}
+
+// "#RRGGBB" of a color with or without its "#" and alpha, or empty.
+std::string rgb(std::string color)
+{
+    boost::trim_left_if(color, boost::is_any_of("#"));
+    return color.size() >= 6 && color.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos ? "#" + boost::to_upper_copy(color.substr(0, 6)) : std::string();
+}
+
+// Whether the spool the hub wrote down for a slot can be the one the printer reports there: the same material, and a color
+// as close as a tag's is to its spool's.
+bool same_spool(const std::string& type, const std::string& color, const std::string& other_type, const std::string& other_color)
+{
+    const auto starts = [](const std::string& a, const std::string& b) { return boost::iequals(a, b) || boost::istarts_with(a, b + " "); };
+    if (type.empty() || other_type.empty() || !(starts(type, other_type) || starts(other_type, type)) || color.empty() || other_color.empty())
+        return false;
+    int off = 0;
+    for (size_t i = 1; i < 7; i += 2) {
+        const int by = std::stoi(color.substr(i, 2), nullptr, 16) - std::stoi(other_color.substr(i, 2), nullptr, 16);
+        off += by * by;
+    }
+    return off <= 48 * 48;
 }
 
 std::string id_of(const json& printer)
@@ -522,33 +545,52 @@ void HubPrinters::apply_loaded(const json& loaded, const std::string& printer)
     if (const json* now = selected(); now == nullptr || text(*now, "name") != printer)
         return; // the person went on to another printer
 
-    // The keys of the slicer's own list of slots: the main (right) toolhead's slots first, each by unit and place.
+    // The keys of the slicer's own list of slots: the main (right) toolhead's slots first, each by unit and place. A printer
+    // with a spool on each toolhead has them in the order of its toolheads.
     std::map<int, DynamicPrintConfig> slots;
+    std::set<int>                     bare; // toolheads with nothing in them
     const auto                        items = loaded.is_object() ? loaded.find("slots") : loaded.end();
     if (loaded.is_object() && items != loaded.end() && items->is_array())
         for (const json& slot : *items) {
-            const json none      = json::object();
+            const json  none     = json::object();
             const json& assigned = slot.contains("assignment") && slot["assignment"].is_object() ? slot["assignment"] : none;
-            const json& live     = slot.contains("live") && slot["live"].is_object() ? slot["live"] : none;
-            std::string type     = text(assigned, "material").empty() ? text(live, "tray_type") : text(assigned, "material");
-            if (type.empty())
+            const bool  told     = slot.contains("live") && slot["live"].is_object();
+            const json& live     = told ? slot["live"] : none;
+            const int   ams      = slot.value("ams_id", json()).is_number_integer() ? slot["ams_id"].get<int>() : 0;
+            const int   tray     = slot.value("tray_id", json()).is_number_integer() ? slot["tray_id"].get<int>() : 0;
+            const int   side     = slot.value("extruder_index", json()).is_number_integer() ? slot["extruder_index"].get<int>() : 0;
+            const bool  head     = text(slot, "ams_type") == "Toolhead";
+            // What the printer reports counts, an empty slot too. The spool the hub wrote down for the slot fills in only where
+            // the printer says nothing about its filament: that spool may have been taken out long ago.
+            const std::string type = text(told ? live : assigned, told ? "tray_type" : "material");
+            if (type.empty()) {
+                if (head)
+                    bare.insert(tray);
                 continue;
-            std::string color = text(assigned, "color").empty() ? text(live, "tray_color") : text(assigned, "color");
-            boost::trim_left_if(color, boost::is_any_of("#"));
-            color = color.size() >= 6 ? "#" + boost::to_upper_copy(color.substr(0, 6)) : "#CECECE";
+            }
+            const std::string written = rgb(text(assigned, "color"));
+            const std::string seen    = told ? rgb(text(live, "tray_color")) : written;
+            const std::string color   = seen.empty() ? "#CECECE" : seen;
+            const bool        spool   = !told || same_spool(type, color, text(assigned, "material"), written);
 
-            const int ams  = slot.value("ams_id", json()).is_number_integer() ? slot["ams_id"].get<int>() : 0;
-            const int tray = slot.value("tray_id", json()).is_number_integer() ? slot["tray_id"].get<int>() : 0;
-            const int side = slot.value("extruder_index", json()).is_number_integer() ? slot["extruder_index"].get<int>() : 0;
-            // The slicer's id of the filament: what the printer read or was told, else unknown, which takes the generic
-            // preset of the material.
+            // The slicer's id of the filament: what the printer read or was told, else what the hub's spool is set to, both the
+            // printer's own ids where the profiles here go by OrcaSlicer's. Else the profile of the spool's brand and kind, and
+            // unknown takes the generic preset of the material.
             std::string filament = text(live, "tray_info_idx");
-            if (const std::string own = text(assigned, "slicer_preset"); filament.empty() && own.size() <= 10 && own.find(' ') == std::string::npos)
+            if (const std::string own = text(assigned, "slicer_preset"); filament.empty() && spool && own.size() <= 10 && own.find(' ') == std::string::npos)
                 filament = own;
-            if (filament.empty())
-                filament = UNKNOWN_FILAMENT_ID;
-            // The hub passes on the printer's own ids; the profiles here go by OrcaSlicer's.
-            filament = BBLPrinterAgent::orca_filament_id(filament);
+            if (!filament.empty())
+                filament = BBLPrinterAgent::orca_filament_id(filament);
+            else {
+                std::string brand = text(live, "tray_vendor"), kind = text(live, "tray_subtype");
+                if (brand.empty() && spool)
+                    brand = text(assigned, "brand");
+                if (kind.empty() && boost::istarts_with(text(live, "tray_sub_brands"), type + " "))
+                    kind = text(live, "tray_sub_brands").substr(type.size() + 1);
+                filament = SnapmakerPrinterAgent::find_closest_color_preset_by_vendor_and_type(bundle.filaments, brand, type, kind, color.substr(1) + "FF");
+                if (filament.empty())
+                    filament = UNKNOWN_FILAMENT_ID;
+            }
             const auto info = bundle.get_filament_by_filament_id(filament);
 
             DynamicPrintConfig config;
@@ -564,8 +606,27 @@ void HubPrinters::apply_loaded(const json& loaded, const std::string& printer)
             config.set_key_value("filament_exist", new ConfigOptionBools{true});
             config.set_key_value("filament_slot_placeholder", new ConfigOptionBools{false});
             config.set_key_value("filament_is_support", new ConfigOptionBools{info.has_value() && info->is_support});
-            slots.emplace((side == 1 ? 0 : 0x10000) + ams * 4 + tray, std::move(config));
+            slots.emplace((side == 1 && !head ? 0 : 0x10000) + ams * 4 + tray, std::move(config));
         }
+    // Filament N is toolhead N, so an empty toolhead before a loaded one keeps its place with the project's own filament, as
+    // OrcaSlicer's sync with the printer itself has it. Empty ones after the last loaded one are left off the list.
+    const int last = slots.empty() ? -1 : slots.rbegin()->first;
+    for (const int tray : bare)
+        if (const int key = 0x10000 + 255 * 4 + tray; key < last) {
+            DynamicPrintConfig config;
+            for (const char* name : {"filament_id", "tag_uid", "filament_type", "filament_colour", "filament_multi_colour", "filament_colour_type"})
+                config.set_key_value(name, new ConfigOptionStrings{""});
+            config.set_key_value("ams_id", new ConfigOptionStrings{"255"});
+            config.set_key_value("slot_id", new ConfigOptionStrings{std::to_string(tray)});
+            config.set_key_value("tray_name", new ConfigOptionStrings{"T" + std::to_string(tray + 1)});
+            config.set_key_value("filament_exist", new ConfigOptionBools{false});
+            config.set_key_value("filament_slot_placeholder", new ConfigOptionBools{true});
+            config.set_key_value("filament_is_support", new ConfigOptionBools{false});
+            slots.emplace(key, std::move(config));
+        }
+    std::vector<std::string> empty_heads;
+    for (const int tray : bare)
+        empty_heads.push_back("T" + std::to_string(tray + 1));
     if (slots.empty()) {
         tell(format_wxstr(_L("%1% has no filament loaded that the hub knows of."), from_u8(printer)), true);
         return;
@@ -574,8 +635,12 @@ void HubPrinters::apply_loaded(const json& loaded, const std::string& printer)
     const Sidebar::AmsSyncApplied applied = app.plater()->sidebar().apply_ams_sync(true, {}, true, {});
     if (applied.filaments == 0)
         tell(format_wxstr(_L("Nothing that %1% has loaded fits its printer preset."), from_u8(printer)), true);
-    else
-        tell(format_wxstr(_L("Filament list filled with what %1% has loaded."), from_u8(printer)));
+    else {
+        wxString message = format_wxstr(_L("Filament list filled with what %1% has loaded."), from_u8(printer));
+        if (!empty_heads.empty())
+            message += "\n" + format_wxstr(_L("Nothing is loaded in %1%."), from_u8(boost::join(empty_heads, ", ")));
+        tell(message);
+    }
 }
 
 }} // namespace Slic3r::GUI

@@ -21,6 +21,7 @@ WORKFLOWS = ".github/workflows/"
 RECORD = pathlib.Path(__file__).with_name("nightly.json")
 PRS = pathlib.Path(__file__).with_name("prs.json")
 PRINTERS = ("P3C", "H3C", "H2C", "H2D", "Snapmaker U1", "MK4S")    # the printers in use, as pull request titles name them
+PARTS = ("rack", "Filament Track Switch", "multi-nozzle")    # what those printers have, for the titles that name no printer
 SHARED = r"PresetBundle|PrintConfig|/Preset\.|bbs_3mf|GCode|ToolOrdering|FilamentGroup|MachineTopology|WipeTower|SelectMachine"
 
 
@@ -167,7 +168,7 @@ def conflicts(ref):
 
 def prs():
     known, found = json.loads(PRS.read_text()), {}
-    for name in PRINTERS:
+    for name in PRINTERS + PARTS:
         words = urllib.parse.quote(f'repo:OrcaSlicer/OrcaSlicer is:pr is:open in:title "{name}"')
         found.update({str(hit["number"]): hit["title"] for hit in api(f"search/issues?per_page=100&q={words}")["items"]})
     for number in sorted(found.keys() | known.keys(), key=int):

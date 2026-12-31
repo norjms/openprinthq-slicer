@@ -57,7 +57,7 @@
   "18240": {
     "state": "out",
     "at": "a4b4639fb8",
-    "why": "Part 2 of #18212, the 2.85 mm TPU hotend. A draft that still grows, and nobody here prints with that hotend."
+    "why": "The 2.85 mm TPU hotend for the P3C, still a draft. The H3C's own comes with #18055. It would also refuse a filament that no hotend on the rack can print: take that part once it is out of draft."
   },
   "18241": {
     "state": "out",
@@ -74,6 +74,11 @@
     "at": "01aba8a0b3",
     "why": "Part 5 of #18212, supports for #18241. A draft, 108 files in conflict."
   },
+  "18342": {
+    "state": "out",
+    "at": "f656ecc8b7",
+    "why": "Compares walls on the nozzle that prints them. Conflicts with our mixed nozzle sizes, and changes slicing for every printer. Look again when it is merged."
+  },
   "18406": {
     "state": "out",
     "at": "b0bd9a2ede",
@@ -89,9 +94,24 @@
     "at": "1493d72736",
     "why": "Changes the MK4S's start G-code and its acceleration limit and asks for newer firmware. Its author has not printed it and asks for a test on hardware."
   },
+  "18707": {
+    "state": "out",
+    "at": "832a8b43c0",
+    "why": "Remembers the nozzle's flow type for each printer preset. Under review, conflicts with our nozzle windows, and the app reads the nozzles from the hub."
+  },
+  "18794": {
+    "state": "out",
+    "at": "1a11528af3",
+    "why": "AMS units behind a Filament Track Switch, in OrcaSlicer's Device tab and print window. Send to hub takes their place and handles the switch already."
+  },
   "18807": {
     "state": "out",
     "at": "101dee8763",
     "why": "Downloads Snapmaker's own program for OrcaSlicer's Device tab, which the app does not have. The hub shows the U1."
+  },
+  "18831": {
+    "state": "in",
+    "at": "c911826153",
+    "why": "A hotend swap on a P3C's or H3C's rack counts as one, 4 seconds, not as a full unload and load, 43 seconds. Only the time estimate changes."
   }
 }

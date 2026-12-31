@@ -10,7 +10,7 @@ set(SLIC3R_APP_KEY "OrcaSlicer")
 set(OPHQ_APP_NAME "OpenPrintHQ")
 set(OPHQ_BUNDLE_ID "com.openprinthq.desktop")
 set(OPHQ_URL_SCHEME "openprinthq")
-set(OPHQ_VERSION "0.1.4")
+set(OPHQ_VERSION "0.1.5")
 set(OPHQ_REPOSITORY "norjms/openprinthq-slicer")   # its releases on GitHub are where the app gets its updates
 set(OPHQ_EXE_NAME "openprinthq")   # the program file on Windows
 

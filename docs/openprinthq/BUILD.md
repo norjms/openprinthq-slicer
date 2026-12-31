@@ -74,6 +74,8 @@ In the running Linux app, with stand-in printers and a stand-in hub, before the 
 - Send to hub, with a stand-in for each printer in use: the spool, toolhead and hotend for each filament, compared with OrcaSlicer's
   own window; the print's settings, which stay for each printer model; the check of the nozzles; what reaches the hub;
 - the nozzles and the loaded filament read from the hub, on a printer with a nozzle rack too;
+- one job the whole way for a printer that nobody has printed on from here yet: the app, the hub and the print engine at the
+  versions in use, and a stand-in printer that takes the engine's MQTT and FTPS. The order it gets names the right slots and hotends;
 - plate defaults, the makers' plates and their bed temperatures;
 - the filament list: brands in order, Generic first, ticking and unticking, Prusament on every printer;
 - the support interface question and what its Yes sets;
@@ -114,6 +116,9 @@ It puts itself in the menu, and takes `openprinthq://` links, at its first start
 Install and start each one, and try on each: connecting to a hub, the printers in use on the list, slicing, Send to hub
 against a stand-in, and the update notice. The app looks for updates each time it starts. Test that with a practice
 release: a higher version is offered, its own version is not.
+
+The Mac disk image goes to Apple before anyone gets it: `pipeline/mac/approve.sh slicer` in the deploy repository signs it with the
+Developer ID and has Apple check it.
 
 The nightly's commit, what the comparison turned up and what was not tested go into the notes of the build.
 
