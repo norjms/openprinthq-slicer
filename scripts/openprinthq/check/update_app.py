@@ -64,7 +64,7 @@ def project():
 
 def install():
     old, t = json.load(open(r.SRV, encoding="utf-8")), time.time()
-    ok(call("app_updates", install=True), "install")
+    ok(r.closes("app_updates", install=True), "install")
     connect(old, 180)
     while [p for p in r.left() if not p.endswith(".kept")] and time.time() - t < 150:
         time.sleep(.3)

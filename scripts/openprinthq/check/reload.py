@@ -38,6 +38,11 @@ def launch(*more):
     k.CreateProcessW.argtypes=[w.LPCWSTR,w.LPWSTR,P,P,w.BOOL,w.DWORD,P,w.LPCWSTR,P,P]
     if not k.CreateProcessW(None,ctypes.create_unicode_buffer(subprocess.list2cmdline(args)),None,None,False,0x200,None,None,ctypes.byref(s),ctypes.byref(q)): raise ctypes.WinError(ctypes.get_last_error())
     k.CloseHandle.argtypes=[P]; k.CloseHandle(q.process); k.CloseHandle(q.thread)
+def closes(tool,**a):
+    """A call that closes the app: on Windows it can be gone before its answer is."""
+    import http.client, urllib.error
+    try: return call(tool,**a)
+    except (http.client.HTTPException,ConnectionError,urllib.error.URLError): return {}
 def finished(r):
     """A call that takes long on a slow computer answers with a job; this waits for it."""
     j=r
@@ -160,10 +165,10 @@ def diff(a,b,at=""):
         yield f"{at}: {len(A)}/{len(B)} lines, {len(d)} differ, first {str(d[:2])[:500]}"
     else: yield f"{at}: {str(a)[:200]} -> {str(b)[:200]}"
 def restart():
-    old=json.load(open(SRV,encoding="utf-8")); t=time.time(); r=call("app_restart")
+    old=json.load(open(SRV,encoding="utf-8")); t=time.time(); r=closes("app_restart")
     for _ in range(8):
         if "a slice is running" not in str(r): break    # the check of the plate that follows a change; the app asks again too
-        time.sleep(.7); r=call("app_restart")
+        time.sleep(.7); r=closes("app_restart")
     ok(r,"restart"); s=connect(old)
     while [p for p in left() if not p.endswith(".kept")] and time.time()-t<150: time.sleep(.3)
     time.sleep(1); idle(); time.sleep(.5); return time.time()-t
