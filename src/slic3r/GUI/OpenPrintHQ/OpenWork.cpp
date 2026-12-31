@@ -1,3 +1,6 @@
+#ifdef __APPLE__
+#error this branch does not build here
+#endif
 #include "OpenWork.hpp"
 
 #include <algorithm>
