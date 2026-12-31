@@ -39,8 +39,8 @@ Support for a printer in use counts as part of the nightly from the day someone 
     python3 scripts/openprinthq/nightly.py take N
 
 `prs` lists OrcaSlicer's open pull requests for the printers in use and what `prs.json` says about each: in or out, at
-which commit, and why. Decide on every new one, and look again at every one that changed. One that OrcaSlicer merged
-comes with the nightly and leaves the list.
+which commit, and why. Decide on every new one, and look again at every one that changed, except those that were left out
+and still conflict. One that OrcaSlicer merged comes with the nightly and leaves the list.
 
 Read a pull request whole before it goes in, for what it breaks:
 

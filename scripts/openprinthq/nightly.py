@@ -183,7 +183,10 @@ def prs():
                 continue
         ref = pull(number)
         clash = conflicts(ref)
-        state = "NEW: read it and decide" if was is None else was["state"] + ("" if was["at"] == ref[:10] else f", CHANGED since {was['at']}: read it again")
+        state = "NEW: read it and decide" if was is None else was["state"]
+        if was and was["at"] != ref[:10]:
+            # One that was left out and still doesn't fit is worked on every day; it needs no new decision for that.
+            state += f", changed since {was['at']}, and still doesn't fit" if clash and was["state"] == "out" else f", CHANGED since {was['at']}: read it again"
         print(f"#{number} {state} | {title} | {len(clash) or 'no'} conflicts" + (f"\n        {was['why']}" if was else ""))
 
 

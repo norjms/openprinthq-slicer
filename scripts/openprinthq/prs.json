@@ -94,11 +94,6 @@
     "at": "1493d72736",
     "why": "Changes the MK4S's start G-code and its acceleration limit and asks for newer firmware. Its author has not printed it and asks for a test on hardware."
   },
-  "18707": {
-    "state": "out",
-    "at": "832a8b43c0",
-    "why": "Remembers the nozzle's flow type for each printer preset. Under review, conflicts with our nozzle windows, and the app reads the nozzles from the hub."
-  },
   "18794": {
     "state": "out",
     "at": "1a11528af3",
