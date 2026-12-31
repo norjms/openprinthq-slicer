@@ -854,6 +854,45 @@ static bool verify_config_file_checksum(boost::nowide::ifstream &ifs)
 
 
 #ifdef USE_JSON_CONFIG
+// OpenPrintHQ: the configuration text of a file and whether it can be trusted as a backup: on Windows, by its checksum line.
+static std::pair<std::string, bool> read_json_config(const std::string &path)
+{
+    boost::nowide::ifstream ifs(path);
+    std::stringstream       text;
+    text << ifs.rdbuf();
+#ifdef WIN32
+    return split_json_config_checksum(text.str());
+#else
+    // A configuration from Windows has its checksum line after the closing brace.
+    const std::string whole = text.str();
+    return { whole.substr(0, whole.find_last_of('}') + 1), true };
+#endif
+}
+
+// OpenPrintHQ: the configuration one value at a time, each in its section, so load() can leave out one that it can't read
+// and still take all the others.
+static std::vector<json> split_json_config(json &&config)
+{
+    std::vector<json> values;
+    for (auto section = config.begin(); section != config.end(); ++section) {
+        json &value = section.value();
+        if (value.is_object()) {
+            for (auto item = value.begin(); item != value.end(); ++item) {
+                json one;
+                one[section.key()][item.key()] = std::move(item.value());
+                values.emplace_back(std::move(one));
+            }
+        } else if (value.is_array()) {
+            for (json &item : value) {
+                json one;
+                one[section.key()].push_back(std::move(item));
+                values.emplace_back(std::move(one));
+            }
+        }
+    }
+    return values;
+}
+
 std::string AppConfig::load(bool read_only)
 {
     json j;
@@ -861,66 +900,42 @@ std::string AppConfig::load(bool read_only)
     // Keep another instance from replacing or restoring the file mid-read.
     InstanceLock instance_lock(read_only ? std::string() : lock_path());
 
-    // 1) Read the complete config file into a boost::property_tree.
-    namespace pt = boost::property_tree;
-    pt::ptree tree;
-    boost::nowide::ifstream ifs;
-    bool recovered = false;
-    std::string error_message;
-
+    // OpenPrintHQ: a file that can't be read as a whole is replaced with the backup, on every platform and whatever is wrong with it.
     try {
-        ifs.open(AppConfig::loading_path());
-
-#ifdef WIN32
-        std::stringstream input_stream;
-        input_stream << ifs.rdbuf();
-        const auto [json_text, checksum_ok] = split_json_config_checksum(input_stream.str());
+        const auto [json_text, checksum_ok] = read_json_config(AppConfig::loading_path());
         // Verify the checksum of the config file without taking just for debugging purpose.
         if (!checksum_ok)
             BOOST_LOG_TRIVIAL(info) << "The configuration file " << AppConfig::loading_path() <<
             " has a wrong MD5 checksum or the checksum is missing. This may indicate a file corruption or a harmless user edit.";
         j = json::parse(json_text);
-#else
-        ifs >> j;
-#endif
+        if (!j.is_object())
+            throw Slic3r::RuntimeError("the configuration is not a JSON object");
     }
-    catch(nlohmann::detail::parse_error &err) {
-#ifdef WIN32
-        // The configuration file is corrupted, try replacing it with the backup configuration.
-        ifs.close();
-        std::string backup_path = (boost::format("%1%.bak") % AppConfig::loading_path()).str();
-        if (boost::filesystem::exists(backup_path)) {
-            // Compute checksum of the configuration backup file and try to load configuration from it when the checksum is correct.
-            boost::nowide::ifstream backup_ifs(backup_path);
-            std::stringstream back_input_stream;
-            back_input_stream << backup_ifs.rdbuf();
-            const auto [back_json_text, back_checksum_ok] = split_json_config_checksum(back_input_stream.str());
-            if (!back_checksum_ok) {
-                BOOST_LOG_TRIVIAL(error) << format("Both \"%1%\" and \"%2%\" are corrupted. It isn't possible to restore configuration from the backup.", AppConfig::loading_path(), backup_path);
-                backup_ifs.close();
-                boost::filesystem::remove(backup_path);
-            }
-            else if (std::string error_message; copy_file(backup_path, AppConfig::loading_path(), error_message, false) != SUCCESS) {
-                BOOST_LOG_TRIVIAL(error) << format("Configuration file \"%1%\" is corrupted. Failed to restore from backup \"%2%\": %3%", AppConfig::loading_path(), backup_path, error_message);
-                backup_ifs.close();
-                boost::filesystem::remove(backup_path);
-            }
-            else {
-                BOOST_LOG_TRIVIAL(info) << format("Configuration file \"%1%\" was corrupted. It has been succesfully restored from the backup \"%2%\".", AppConfig::loading_path(), backup_path);
-                // Try parse configuration file after restore from backup.
-                j = json::parse(back_json_text);
-                recovered = true;
-            }
+    catch(const std::exception &err) {
+        const std::string error = err.what(), config_file = AppConfig::loading_path(), backup_path = config_file + ".bak";
+        BOOST_LOG_TRIVIAL(error) << format("Failed to parse configuration file \"%1%\": %2%", config_file, error);
+        // The next save writes over the file, so what is left of it stays beside it.
+        std::string copy_error;
+        if (!read_only && copy_file(config_file, config_file + ".bad", copy_error, false) != SUCCESS)
+            BOOST_LOG_TRIVIAL(error) << format("Failed to keep a copy of the unreadable \"%1%\": %2%", config_file, copy_error);
+
+        const auto [back_json_text, back_checksum_ok] = read_json_config(backup_path);
+        j = back_checksum_ok ? json::parse(back_json_text, nullptr, false) : json();
+        if (!j.is_object()) {
+            BOOST_LOG_TRIVIAL(error) << format("\"%1%\" can't be used either. It isn't possible to restore configuration from the backup.", backup_path);
+            return error;
         }
+        // The backup's settings are used even if the file can't be put back now: the next save writes them.
+        if (!read_only && copy_file(backup_path, config_file, copy_error, false) != SUCCESS)
+            BOOST_LOG_TRIVIAL(error) << format("Failed to restore \"%1%\" from backup \"%2%\": %3%", config_file, backup_path, copy_error);
         else
-#endif // WIN32
-            BOOST_LOG_TRIVIAL(info) << format("Failed to parse configuration file \"%1%\": %2%", AppConfig::loading_path(), err.what());
-
-        if (!recovered)
-            return err.what();
+            BOOST_LOG_TRIVIAL(info) << format("Configuration file \"%1%\" was corrupted. Its settings come from the backup \"%2%\".", config_file, backup_path);
     }
 
-    try {
+    // OpenPrintHQ: a value that can't be read costs only itself. A printer's entry without its name, as saved by versions up to
+    // 0.1.5 on a new computer, used to cost every setting after it.
+    std::vector<json> values = split_json_config(std::move(j));
+    for (json &j : values) try {
         for (auto it = j.begin(); it != j.end(); it++) {
             if (it.key() == MODELS_STR) {
                 for (auto& j_model : it.value()) {
@@ -1054,9 +1069,8 @@ std::string AppConfig::load(bool read_only)
             }
         }
     } catch(const std::exception &err) {
-        BOOST_LOG_TRIVIAL(info) << format("parse app config \"%1%\", error: %2%", AppConfig::loading_path(), err.what());
-
-        return err.what();
+        // Only the section is named: the values of some are secret.
+        BOOST_LOG_TRIVIAL(warning) << format("parse app config \"%1%\", left out a value of \"%2%\": %3%", AppConfig::loading_path(), j.begin().key(), err.what());
     }
 
     // Figure out if datadir has legacy presets
@@ -1227,7 +1241,12 @@ void AppConfig::save()
 
     // write machine settings
     for (const auto& preset : m_printer_settings) {
-        j["orca_presets"].push_back(preset.second);
+        // OpenPrintHQ: with its name always, since an entry may hold only a plate type, and load() finds the printer by it.
+        if (preset.first.empty())
+            continue;
+        json entry = preset.second;
+        entry["machine"] = preset.first;
+        j["orca_presets"].push_back(std::move(entry));
     }
     for (const auto& local_machine : m_local_machines) {
         json m_json;
@@ -1451,12 +1470,11 @@ bool AppConfig::write_config_file(const std::string &path, std::string body, con
         return false;
     }
     m_retry_save_at = {};
-#ifdef WIN32
+    // OpenPrintHQ: on every platform.
     // Written after the config, so the backup never holds a state that was not confirmed written.
     const std::string backup_path = (boost::format("%1%.bak") % path).str();
     if (const std::error_code ec = write_file_atomically(backup_path, body))
         BOOST_LOG_TRIVIAL(error) << "Failed to write the backup configuration " << backup_path << ": " << ec.message();
-#endif
     return true;
 }
 

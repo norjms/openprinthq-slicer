@@ -13,6 +13,7 @@
 
 #include <fstream>
 #include <ios>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -404,8 +405,7 @@ TEST_CASE("A configuration without the checksum line loads", "[AppConfig][Regres
     CHECK(config.get("k") == "v");
 }
 
-#ifdef _WIN32
-// Only Windows saves the checksum line, and a backup to restore a corrupted configuration from.
+// OpenPrintHQ: the backup is kept and used on every platform; only on Windows does it have a checksum line to match.
 TEST_CASE("A corrupted configuration is restored from a backup whose checksum matches", "[AppConfig]")
 {
     ScopedDataDir data_dir("restore-backup");
@@ -413,13 +413,119 @@ TEST_CASE("A corrupted configuration is restored from a backup whose checksum ma
     AppConfig saved;
     saved.set("k", "v");
     saved.save();
-    std::ofstream(saved.config_path(), std::ios::binary) << "{not json";
+    // Not JSON, cut off, empty, and JSON that is no configuration.
+    const std::string broken = GENERATE("{not json", "{\"app\":{\"k\":\"w\"}", "", "[]", "null");
+    std::ofstream(saved.config_path(), std::ios::binary) << broken;
 
     AppConfig config;
     REQUIRE(config.load().empty());
     CHECK(config.get("k") == "v");
+    // The file itself is whole again, the broken one is beside it, and the backup is as it was.
+    std::ifstream aside(saved.config_path() + ".bad", std::ios::binary);
+    CHECK(std::string(std::istreambuf_iterator<char>(aside), {}) == broken);
+    boost::filesystem::remove(saved.config_path() + ".bak");
+    AppConfig again;
+    REQUIRE(again.load().empty());
+    CHECK(again.get("k") == "v");
 }
 
+TEST_CASE("Reading a corrupted configuration without the right to write changes no file", "[AppConfig]")
+{
+    ScopedDataDir data_dir("restore-read-only");
+    save_main_thread_id();
+    AppConfig saved;
+    saved.set("k", "v");
+    saved.save();
+    std::ofstream(saved.config_path(), std::ios::binary) << "{not json";
+
+    AppConfig config;
+    REQUIRE(config.load(true).empty());
+    CHECK(config.get("k") == "v");
+    std::ifstream still(saved.config_path(), std::ios::binary);
+    CHECK(std::string(std::istreambuf_iterator<char>(still), {}) == "{not json");
+    CHECK_FALSE(boost::filesystem::exists(saved.config_path() + ".bad"));
+}
+
+TEST_CASE("A configuration without a usable backup is kept aside", "[AppConfig]")
+{
+    ScopedDataDir data_dir("no-backup");
+    const std::string path = AppConfig::config_path(data_dir.dir.string(), AppConfig::EAppMode::Editor);
+    std::ofstream(path, std::ios::binary) << "{not json";
+    if (GENERATE(false, true))
+        std::ofstream(path + ".bak", std::ios::binary) << "{not json either";
+
+    AppConfig config;
+    CHECK_FALSE(config.load().empty());
+    CHECK(boost::filesystem::exists(path + ".bad"));
+}
+
+TEST_CASE("What a printer was last used with is saved with the printer's name", "[AppConfig][Regression]")
+{
+    ScopedDataDir data_dir("printer-names");
+    save_main_thread_id();
+    AppConfig saved;
+    // As when the build plate is set before anything else is known of the printer, or before there is a printer.
+    saved.set_printer_setting("H2C", "curr_bed_type", "4");
+    saved.set_printer_setting("", "curr_bed_type", "3");
+    saved.set("presets", "machine", "H2C");
+    saved.set("recent", "last_opened_folder", "here");
+    saved.save();
+
+    AppConfig config;
+    REQUIRE(config.load().empty());
+    CHECK(config.get_printer_setting("H2C", "curr_bed_type") == "4");
+    CHECK_FALSE(config.has_printer_settings(""));
+    CHECK(config.get("presets", "machine") == "H2C");
+    CHECK(config.get("recent", "last_opened_folder") == "here");
+}
+
+TEST_CASE("A value that can't be read costs only itself", "[AppConfig][Regression]")
+{
+    ScopedDataDir data_dir("one-bad-value");
+    save_main_thread_id();
+    std::ofstream(AppConfig::config_path(data_dir.dir.string(), AppConfig::EAppMode::Editor), std::ios::binary) << R"({
+ "header": "OpenPrintHQ",
+ "app": { "a": "1", "b": null, "c": true, "filament_colors": [ null ], "filament_presets": [ "PLA", "PETG" ] },
+ "calis": [ { "dev_id": null }, { "dev_id": "SN1", "cali_finished": 1, "presets": [ { "tray_id": 1 } ] }, { "dev_id": "SN2", "cali_finished": 1 } ],
+ "filaments": [ "Generic PLA", null, "Generic PETG" ],
+ "local_machines": { "M1": { "dev_name": null }, "M2": { "dev_name": "two" } },
+ "models": [ { "model": "Bambu Lab H2C", "nozzle_diameter": "0.4" }, { "vendor": "BBL", "model": "Bambu Lab H2D", "nozzle_diameter": "0.4;0.6" } ],
+ "orca_presets": [ { "machine": "H2C", "process": "Fine" }, { "curr_bed_type": "3" }, { "machine": null }, "text", { "machine": "U1", "filament": "PETG", "extruder_ams_count": 2 } ],
+ "presets": { "filaments": [ "PLA", "PETG" ], "machine": "U1", "sla": null },
+ "print": { "bed_leveling": "1" },
+ "recent": null,
+ "recent_projects": { "001": "one.3mf", "002": 2 }
+})";
+
+    AppConfig config;
+    REQUIRE(config.load().empty());
+    CHECK(config.get("a") == "1");
+    CHECK(config.get_bool("c"));
+    CHECK(config.get_filament_presets() == std::vector<std::string>{ "PLA", "PETG" });
+    REQUIRE(config.get_printer_cali_infos().size() == 1);
+    CHECK(config.get_printer_cali_infos().front().dev_id == "SN2");
+    CHECK(config.get_section("filaments").size() == 2);
+    CHECK(config.get_local_machines().size() == 1);
+    CHECK(config.get_variant("BBL", "Bambu Lab H2D", "0.6"));
+    CHECK(config.get_printer_setting("H2C", "process") == "Fine");
+    CHECK(config.get_printer_setting("U1", "filament") == "PETG");
+    CHECK(config.get_printer_setting("U1", "extruder_ams_count") == "2");
+    CHECK(config.get("presets", "machine") == "U1");
+    CHECK(config.get("presets", "filament") == "PLA");
+    CHECK(config.get("presets", "filament_01") == "PETG");
+    CHECK(config.get("print", "bed_leveling") == "1");
+    CHECK(config.get("recent_projects", "001") == "one.3mf");
+
+    // Saved and read again, it is the same without them.
+    config.save();
+    AppConfig again;
+    REQUIRE(again.load().empty());
+    CHECK(again.get_printer_setting("U1", "filament") == "PETG");
+    CHECK(again.get_section("filaments").size() == 2);
+    CHECK(again.get("presets", "machine") == "U1");
+}
+
+#ifdef _WIN32
 TEST_CASE("A backup without the checksum line is not restored", "[AppConfig][Regression]")
 {
     ScopedDataDir data_dir("unverified-backup");
