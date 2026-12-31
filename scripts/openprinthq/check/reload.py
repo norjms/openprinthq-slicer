@@ -201,8 +201,8 @@ def design():
     cmd("design_new",discard_changes=True); new()
     def d(t,**a): return ok(cmd(t,**a),t)
     d("sketch_create",plane="XY"); d("sketch_draw",type="rectangle_2_point",p0=[0,0],p1=[40,25]); d("sketch_finish"); d("solid_extrude",sketch=0,distance=12,operation="new_body"); d("solid_extrude",plane="XY",width=10,height=10,distance=30,operation="new_body")
-    print("      placed",str(d("body_place",body=1,move=[50,10,0],rotate={"axis":"z","angle":30}))[:200]); before=d("body_describe"); 
-    check("a design that is not on the plate yet"); after=d("body_describe"); x=list(diff(clean(before),clean(after),"bodies")); print(("ok  " if not x else "NOT ")+"  its bodies and where they were placed"); [print("      ",i) for i in x[:6]]; 
+    print("      placed",str(d("body_place",body=1,move=[50,10,0],rotate={"axis":"z","angle":30}))[:200]); bodies=lambda: [json.loads(x) if isinstance(x,str) else x for x in (d("body_describe",body=i) for i in (0,1))]; before=bodies(); 
+    check("a design that is not on the plate yet"); after=bodies(); x=list(diff(clean(before),clean(after),"bodies")); print(("ok  " if not x else "NOT ")+"  its bodies and where they were placed"); [print("      ",i) for i in x[:6]]; 
     if x: bad.append("design bodies")
     d("design_commit_to_plate",mode="bodies"); idle(); check("a design that is on the plate too"); cmd("design_new",discard_changes=True)
 @case
