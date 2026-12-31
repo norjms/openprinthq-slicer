@@ -2,6 +2,7 @@
 
 #include "slic3r/UpdateHelper/HttpDownloader.hpp"
 #include "slic3r/UpdateHelper/ReleaseSignature.hpp"
+#include "libslic3r/OpenPrintHQ/Updates.hpp"
 #include "libslic3r_version.h"
 
 #include <algorithm>
@@ -643,7 +644,8 @@ bool UpdateHelperFrame::verify_artifact(const fs::path& path, std::string& error
             *failure = VerifyFailure::ReadError;
         return false;
     }
-    if (!release_signature_valid(content, signature, OPHQ_UPDATE_PUBLIC_KEY)) {
+    const auto keys = OpenPrintHQ::update_keys(OpenPrintHQ::version_in_file_name(m_handoff.asset_name));
+    if (std::none_of(keys.begin(), keys.end(), [&](const std::string& key) { return release_signature_valid(content, signature, key); })) {
         error = "The download is not signed by " OPHQ_APP_NAME ", so it was not run.";
         if (failure != nullptr)
             *failure = VerifyFailure::DigestMismatch;

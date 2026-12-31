@@ -51,6 +51,10 @@ orca_signing_pin(ORCA_UPDATER_PUBLISHER "Expected Authenticode signer display na
 set(ORCA_SPARKLE_PUBLIC_KEY "eeTrs39DSN9pxUvthtphVOpL9oq09Ut38elkcw88QBI="
     CACHE STRING "EdDSA public key releases are signed with" FORCE)
 orca_signing_pin(ORCA_SPARKLE_PUBLIC_KEY "EdDSA public key the macOS update feed is signed with")
+# OpenPrintHQ: nightlies, made and published with nobody there, are signed with a key of their own. It is good only for a
+# version whose number makes it a nightly (libslic3r/OpenPrintHQ/Updates.cpp).
+set(OPHQ_NIGHTLY_PUBLIC_KEY "" CACHE STRING "EdDSA public key nightlies are signed with" FORCE)
+orca_signing_pin(OPHQ_NIGHTLY_PUBLIC_KEY "EdDSA public key nightlies are signed with")
 
 # The feed the macOS bundle advertises. The default is set first so the pin macro can
 # apply the same environment override as the other values.
