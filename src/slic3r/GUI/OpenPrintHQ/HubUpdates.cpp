@@ -349,7 +349,8 @@ public:
     void look(bool by_user);
     void settings_changed();
     void tick();
-    bool install(bool unattended, std::string& error);
+    // `now`: somebody asked for it, so no window has to be idle first.
+    bool install(bool unattended, bool now, std::string& error);
     void offer();
     json state() const;
     const UpdateCandidate& own() const { return m_own; }
@@ -380,7 +381,7 @@ private:
     }
     bool put_in(std::string& error);
     // Other windows of the app.
-    bool others_are_closed(bool unattended);
+    bool others_are_closed(bool when_idle);
     void answer_others();
     void withdraw();
 
@@ -391,7 +392,7 @@ private:
     int                                m_percent = 0;
     std::string                        m_said, m_waits_for;
     int64_t                            m_looked = 0, m_started = 0, m_asked_others = 0;
-    bool                               m_looking = false, m_first = true, m_wants_offer = false, m_install_when_ready = false;
+    bool                               m_now = false, m_looking = false, m_first = true, m_wants_offer = false, m_install_when_ready = false;
     UpdateDialog*                      m_window = nullptr;
 };
 
@@ -593,14 +594,14 @@ void Updates::fetched(const std::string& why)
     if (m_install_when_ready) {
         m_install_when_ready = false;
         std::string error;
-        if (!install(false, error))
+        if (!install(false, true, error))
             MessageDialog(wxGetApp().mainframe, from_u8(error), _L("Update"), wxOK | wxICON_INFORMATION).ShowModal();
         return;
     }
     // The time that was picked came while the app was closed: now, before anything is started in it.
     if (const int64_t set = kept_number("set_for"); set > 0 && set <= now_s() && now_s() - m_started < 120 && OpenWork::in_the_way().empty()) {
         std::string error;
-        install(true, error);
+        install(true, false, error);
     }
 }
 
@@ -689,7 +690,7 @@ void Updates::offer()
         keep("skip", "");
         std::string error;
         if (m_got == Got::Ready) {
-            if (!install(false, error))
+            if (!install(false, true, error))
                 MessageDialog(wxGetApp().mainframe, from_u8(error), _L("Update"), wxOK | wxICON_INFORMATION).ShowModal();
         } else {
             m_install_when_ready = true;
@@ -741,7 +742,13 @@ void Updates::tick()
         moment.failures  = int(kept_number("failures"));
         moment.failed_at = kept_number("failed_at");
     }
-    if (!OpenPrintHQ::update_may_start(moment)) {
+    if (m_now && m_asked_others > 0 && now_s() - m_asked_others > 60) {
+        withdraw();
+        wxGetApp().plater()->get_notification_manager()->push_notification(
+            NotificationType::CustomNotification, NotificationManager::NotificationLevel::WarningNotificationLevel,
+            _u8L("Another window of the app is busy, so the update did not go in. Close that window and try again."));
+    }
+    if (!m_now && !OpenPrintHQ::update_may_start(moment)) {
         withdraw();
         return;
     }
@@ -754,22 +761,20 @@ void Updates::tick()
     }
     m_waits_for.clear();
     std::string error;
-    install(true, error);
+    install(true, m_now, error);
 }
 
-bool Updates::install(bool unattended, std::string& error)
+bool Updates::install(bool unattended, bool now, std::string& error)
 {
     if (const std::string why = OpenWork::in_the_way(); !why.empty()) {
         BOOST_LOG_TRIVIAL(info) << "Updates: not now: " << why;
         error = _u8L("Something is still running in the app. Try again when it is finished.");
         return false;
     }
-    if (!others_are_closed(unattended)) {
-        if (!unattended)
-            m_install_when_ready = false;
-        error = _u8L("Another window of the app is open. It closes first, and then the update goes in.");
-        return unattended;
-    }
+    m_now = now;
+    if (!others_are_closed(!now))
+        return true; // tick() goes on when they are
+    m_now = false;
     if (!OpenWork::keep(error)) {
         failed(error);
         error = format(_u8L("What you have open could not be saved, so nothing was changed. %1%"), error);
@@ -934,7 +939,7 @@ std::vector<fs::path> other_windows()
 
 } // namespace
 
-bool Updates::others_are_closed(bool unattended)
+bool Updates::others_are_closed(bool when_idle)
 {
     const auto others = other_windows();
     const auto ask    = windows_dir() / "install.request";
@@ -947,18 +952,17 @@ bool Updates::others_are_closed(bool unattended)
     if (m_asked_others == 0) {
         m_asked_others = now_s();
         BOOST_LOG_TRIVIAL(info) << "Updates: asks " << others.size() << " other windows";
-        if (!unattended)
-            keep("set_for", std::to_string(m_asked_others)); // tick() goes on with it
     }
     const std::string turn = std::to_string(get_current_pid()) + "-" + std::to_string(m_asked_others);
     const bool        free = std::all_of(others.begin(), others.end(), [&](const fs::path& window) { return read_json(window).value("free", "") == turn; });
-    write_json(ask, json{{"pid", get_current_pid()}, {"turn", turn}, {"time", now_s()}, {"close", free}, {"idle", unattended}});
+    write_json(ask, json{{"pid", get_current_pid()}, {"turn", turn}, {"time", now_s()}, {"close", free}, {"idle", when_idle}});
     m_timer.Start(SOON_MS);
     return false;
 }
 
 void Updates::withdraw()
 {
+    m_now = false;
     if (m_asked_others == 0)
         return;
     m_asked_others = 0;
@@ -1043,7 +1047,7 @@ void way_back([[maybe_unused]] UpdateHandoff& handoff)
 }
 bool nobody_is_there() { return Updates::get().nobody; }
 json state() { return Updates::get().state(); }
-bool install_now(std::string& error) { return Updates::get().install(true, error); }
+bool install_now(std::string& error) { return Updates::get().install(true, true, error); }
 
 std::string last_look() { return Updates::get().said(); }
 
