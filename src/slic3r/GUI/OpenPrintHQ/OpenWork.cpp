@@ -493,7 +493,7 @@ std::optional<Back> bring_back()
         }
         if (pid == int(get_current_pid()) || runs(pid))
             continue; // written by a window that is still closing, or by the other window that is
-        if (fs::exists(entry.path() / STATE, ec))
+        if (fs::exists(entry.path() / STATE, ec) && json::parse(boost::nowide::ifstream((entry.path() / STATE).string())).value("version", "") == OPHQ_VERSION)
             waiting.push_back(entry.path());
         else
             drop(entry.path());
