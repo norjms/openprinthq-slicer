@@ -14,11 +14,12 @@ try {
   $p = Start-Process $From -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode) { "the installer ended with $($p.ExitCode)"; exit 1 }
   $root = (Listed).InstallLocation.Trim('"').TrimEnd('\'); $exe = "$root\openprinthq.exe"; "installed $((Listed).DisplayVersion) in $root"
   Push-Location "$dir\tls"
-  & $openssl req -x509 -newkey rsa:2048 -nodes -days 3 -subj '/CN=practice CA' -keyout ca.key -out ca.pem 2>$null
-  & $openssl req -newkey rsa:2048 -nodes -subj '/CN=github.com' -keyout srv.key -out srv.csr 2>$null
+  & $openssl req -x509 -newkey rsa:2048 -nodes -days 3 -subj '/CN=practice CA' -keyout ca.key -out ca.pem 2>&1 | Out-File "$dir\openssl.log" -Append
+  & $openssl req -newkey rsa:2048 -nodes -subj '/CN=github.com' -keyout srv.key -out srv.csr 2>&1 | Out-File "$dir\openssl.log" -Append
   [IO.File]::WriteAllText("$dir\tls\ext", 'subjectAltName=DNS:github.com,DNS:api.github.com')
-  & $openssl x509 -req -in srv.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 3 -extfile ext -out srv.pem 2>$null
+  & $openssl x509 -req -in srv.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 3 -extfile ext -out srv.pem 2>&1 | Out-File "$dir\openssl.log" -Append
   Pop-Location
+  if (-not (Test-Path "$dir\tls\srv.pem")) { "no certificate, with $openssl"; Get-Content "$dir\openssl.log"; exit 1 }
   $ca = Import-Certificate "$dir\tls\ca.pem" -CertStoreLocation Cert:\LocalMachine\Root
   Add-Content $hosts "`r`n127.0.0.1 github.com`r`n127.0.0.1 api.github.com"; ipconfig /flushdns | Out-Null
   $web = Start-Process $Python -ArgumentList "`"$PSScriptRoot\practice_github.py`" `"$dir\releases`" 443 `"$dir\tls\srv.pem`" `"$dir\tls\srv.key`"" -PassThru -WindowStyle Hidden -RedirectStandardOutput "$dir\github.log" -RedirectStandardError "$dir\github.err"
