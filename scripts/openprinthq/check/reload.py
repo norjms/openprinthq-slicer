@@ -116,7 +116,11 @@ def diff(a,b,at=""):
         yield f"{at}: {len(A)}/{len(B)} lines, {len(d)} differ, first {str(d[:2])[:500]}"
     else: yield f"{at}: {str(a)[:200]} -> {str(b)[:200]}"
 def restart():
-    old=json.load(open(SRV)); t=time.time(); r=ok(call("app_restart"),"restart"); s=connect(old)
+    old=json.load(open(SRV)); t=time.time(); r=call("app_restart")
+    for _ in range(8):
+        if "a slice is running" not in str(r): break    # the check of the plate that follows a change; the app asks again too
+        time.sleep(.7); r=call("app_restart")
+    ok(r,"restart"); s=connect(old)
     while [p for p in left() if not p.endswith(".kept")] and time.time()-t<150: time.sleep(.3)
     time.sleep(1); idle(); time.sleep(.5); return time.time()-t
 def left(): return [os.path.relpath(p,CONF) for p in glob.glob(CONF+"/open-work/*")]
