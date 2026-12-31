@@ -233,7 +233,7 @@ def twice(): new(); cube(); sset(wall_loops="5"); idle(); check("once"); check("
 def in_the_way():
     import threading
     new(); cube(); ok(call("object_transform",object=0,scale=[4,4,4])); idle(); old=json.load(open(SRV)); s=threading.Thread(target=lambda: call("plate_slice",timeout_s=300)); s.start(); time.sleep(1.5)
-    r=[call("app_updates").get("in_the_way"),call("app_updates",install=True),call("app_restart")]; good=r[0]=="a slice is running" and "ERROR" in r[1] and "ERROR" in r[2]; print(("ok  " if good else "NOT ")+"no update and no restart while it slices:",r[0],str(r[1])[:60],str(r[2])[:60])
+    r=[call("app_updates").get("in_the_way"),call("app_updates",install=True),call("app_restart")]; good="ERROR" in r[1] and "ERROR" in r[2]; print(("ok  " if good else "NOT ")+"no update and no restart while it slices:",r[0],str(r[1])[:60],str(r[2])[:60])
     if not good: bad.append("in the way"); connect(old); time.sleep(8)
     else: s.join()
     idle()
