@@ -12,7 +12,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 3 -subj "/CN=practice CA" -keyou
 openssl req -newkey rsa:2048 -nodes -subj "/CN=github.com" -keyout srv.key -out srv.csr 2>/dev/null
 printf 'subjectAltName=DNS:github.com,DNS:api.github.com' > ext
 openssl x509 -req -in srv.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 3 -extfile ext -out srv.pem 2>/dev/null
-N=ophq-practice; docker rm -f $N >/dev/null 2>&1 || true
+N=${NAME:-ophq-practice}; docker rm -f $N >/dev/null 2>&1 || true
 docker run -d --name $N --network none --add-host api.github.com:127.0.0.1 --add-host github.com:127.0.0.1 --device /dev/fuse --cap-add SYS_ADMIN \
   --security-opt apparmor=unconfined --security-opt seccomp=unconfined -v "$R:/r" -v "$SHELF:/r/shelf:ro" -v "$R/xt:/xt" "$IMAGE" bash -c '
     cp /r/tls/ca.pem /usr/local/share/ca-certificates/practice.crt; update-ca-certificates >/dev/null 2>&1
