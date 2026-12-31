@@ -274,7 +274,7 @@ std::string in_the_way()
         return "the app is starting or closing";
     if (a_window_waits())
         return "a window is open that waits for an answer";
-    if (plater->is_background_process_slicing())
+    if (plater->is_slicing_any())
         return "a slice is running";
     if (plater->is_export_gcode_scheduled())
         return "an export is running";
