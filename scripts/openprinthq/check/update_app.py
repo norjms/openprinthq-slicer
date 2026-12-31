@@ -10,7 +10,7 @@ the command that starts the app, APP_CONF its settings folder. Steps, each with 
     broken=0.1.9    a signed file that ends at its start: the version from before is put back and runs
     forged=0.1.9    a file whose signature is wrong: it is not installed
 """
-import json, os, re, shutil, signal, sys, time
+import json, os, shutil, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reload as r
 from reload import call, ok, connect, conf, diff, new, cube, sset
@@ -75,7 +75,12 @@ def install():
 def settled(name, version, before):
     now, nulls = conf()
     s = state()
-    d = [x for x in diff(before, now, "settings") if not re.search("/app/(window_|installed_artifact:)", x)]    # where a window stood, what Windows' installer put there
+    # Where a window stood may change. A new version may also have settings that the one before it had not.
+    d = [x for x in diff(before, now, "settings") if "/app/window_" not in x]
+    new = [x for x in d if ": None -> " in x]
+    d = [x for x in d if x not in new]
+    if new:
+        print("      new settings:", new[:6])
     good = s["version"] == version and not d and not nulls
     print(("ok  " if good else "NOT ") + f"{name}: this is {s['version']}", d[:6], nulls)
     if not good:
