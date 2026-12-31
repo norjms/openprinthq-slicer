@@ -63,7 +63,9 @@ def diff(a,b,at=""):
         yield f"{at}: {len(A)}/{len(B)} lines, {len(d)} differ, first {str(d[:2])[:500]}"
     else: yield f"{at}: {str(a)[:200]} -> {str(b)[:200]}"
 def restart():
-    old=json.load(open(SRV)); t=time.time(); r=ok(call("app_restart"),"restart"); s=connect(old); idle(); return time.time()-t
+    old=json.load(open(SRV)); t=time.time(); r=ok(call("app_restart"),"restart"); s=connect(old)
+    while [p for p in left() if not p.endswith(".kept")] and time.time()-t<150: time.sleep(.3)
+    time.sleep(1); idle(); time.sleep(.5); return time.time()-t
 def left(): return [os.path.relpath(p,CONF) for p in glob.glob(CONF+"/open-work/*")]
 bad=[]
 def check(name,ignore=()):
@@ -179,7 +181,7 @@ def in_the_way():
     new(); cube(); r=call("window_open",key="preferences") if False else call("window_list"); 
     j=call("plate_slice",timeout_s=1); r=call("app_restart"); print(("ok  " if "ERROR" in r else "NOT ")+"while it slices: "+str(r)[:160]); call("app_wait",**{"for":"idle","timeout_s":200})
 if __name__=="__main__":
-    s=connect(); print(s.get("app",{}) if isinstance(s.get("app"),dict) else ""); ok(call("preferences_set",values={"mcp_enabled":True}))
+    s=connect(); print(s.get("app",{}) if isinstance(s.get("app"),dict) else "")
     for c in sys.argv[1:] or CASES:
         try: CASES[c]()
         except SystemExit: raise
