@@ -3,7 +3,7 @@ import functools; print=functools.partial(print,flush=True)
 import sys, os, re, json, zipfile, time, hashlib, glob, shutil, traceback; sys.path.insert(0,"/xt")
 import mc
 from mc import call, rpc
-SRV="/xt/home/.config/OpenPrintHQ/mcp/server.json"; CONF="/xt/home/.config/OpenPrintHQ"; W="/xt/files/open"; os.makedirs(W,exist_ok=True)
+CONF=os.environ.get("APP_HOME","/xt/home")+"/.config/OpenPrintHQ"; SRV=CONF+"/mcp/server.json"; W=os.environ.get("APP_FILES","/xt/files/open"); os.makedirs(W,exist_ok=True)
 def connect(old=None,wait=120):
     end=time.time()+wait
     while time.time()<end:
@@ -121,8 +121,8 @@ def restart():
     time.sleep(1); idle(); time.sleep(.5); return time.time()-t
 def left(): return [os.path.relpath(p,CONF) for p in glob.glob(CONF+"/open-work/*")]
 bad=[]
-def check(name,ignore=()):
-    idle(); a=snap("a"); took=restart(); b=snap("b"); d=[]
+def check(name,ignore=(),restart=None):
+    idle(); a=snap("a"); took=(restart or globals()["restart"])(); b=snap("b"); d=[]
     for k in ("objects","plates","filaments","changed printer","changed process","changed filament","project","tab"): d+=list(diff(clean(a[k]),clean(b[k]),k))
     d+=list(diff(a["file"],b["file"],"file")); d=[x for x in d if not any(re.search(i,x) for i in (*ignore,r"extruder_ams_count\[1\]:  ->"))]
     if left(): d.append("left behind: "+str(left()))
