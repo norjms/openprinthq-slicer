@@ -16,12 +16,12 @@
   },
   "17272": {
     "state": "out",
-    "at": "408a0a9a79",
+    "at": "78fe22f893",
     "why": "Mixed layer heights: three designs compete and OrcaSlicer has not chosen. Conflicts with our H3C work."
   },
   "17273": {
     "state": "out",
-    "at": "b2742c4619",
+    "at": "45f738ce4a",
     "why": "Builds on #17272."
   },
   "17493": {
@@ -113,5 +113,10 @@
     "state": "in",
     "at": "c911826153",
     "why": "A hotend swap on a P3C's or H3C's rack counts as one, 4 seconds, not as a full unload and load, 43 seconds. Only the time estimate changes."
+  },
+  "18864": {
+    "state": "in",
+    "at": "d4f685b5d1",
+    "why": "Opens a slot's filament settings from the rack view of the P3C and H3C, and keeps the pressure advance of their external slots 247 to 253. Device tab only; no slicing."
   }
 }
