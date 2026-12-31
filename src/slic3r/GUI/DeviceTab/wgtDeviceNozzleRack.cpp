@@ -572,6 +572,7 @@ wgtDeviceRackFilament::wgtDeviceRackFilament(wxWindow* parent)
     SetSize(WX_DIP_SIZE(RACK_FILA_W, RACK_FILA_H));
     Bind(wxEVT_PAINT, &wgtDeviceRackFilament::OnPaint, this);
     Bind(wxEVT_LEFT_DOWN, &wgtDeviceRackFilament::OnLeftDown, this);
+    Bind(wxEVT_LEFT_DCLICK, &wgtDeviceRackFilament::OnLeftDown, this); // the second press of a double-click
 }
 
 void wgtDeviceRackFilament::UpdateByObj(MachineObject* obj)
@@ -739,6 +740,7 @@ int wgtDeviceRackFilament::HitTestCard(const wxPoint& pt) const
 
 void wgtDeviceRackFilament::OnLeftDown(wxMouseEvent& evt)
 {
+    const bool edit_sent = std::exchange(m_edit_sent, false) && evt.LeftDClick();
     const int idx = HitTestCard(evt.GetPosition());
     if (idx < 0 && m_on_dryer) { // the dryer box or its chip, outside the cards
         for (const auto& r : m_dryer_rects) {
@@ -758,7 +760,10 @@ void wgtDeviceRackFilament::OnLeftDown(wxMouseEvent& evt)
         Refresh();
         if (m_on_selection) m_on_selection();
     }
-    if (edit && m_on_edit) m_on_edit(m_pos[sel].ams_id, m_pos[sel].slot_id);
+    if (edit && !edit_sent && m_on_edit) {
+        m_edit_sent = true;
+        m_on_edit(m_pos[sel].ams_id, m_pos[sel].slot_id);
+    }
     evt.Skip();
 }
 
@@ -944,24 +949,27 @@ void wgtDeviceRackFilament::Render(wxDC& dc)
             dc.DrawCircle(scx, scy, sr);
             dc.DrawCircle(scx, scy, FromDIP(8));
         }
+
+        // name strip: the filament type on the left, the edit icon on the right
+        const int strip_h = FromDIP(26);
+        const int strip_y = rc.GetBottom() - strip_h;
+        const int name_x  = rc.x + FromDIP(6);
+        int       name_r  = rc.GetRight() - FromDIP(6);
+        dc.SetPen(wxPen(card_line, 1));
+        dc.DrawLine(rc.x + 1, strip_y, rc.GetRight(), strip_y);
         if (p.has_settings()) {
             const ScalableBitmap& icon = p.readonly ? m_readonly_icon : m_edit_icon;
             const wxSize          is   = icon.GetBmpSize();
-            dc.DrawBitmap(icon.bmp(), scx - is.x / 2, scy - is.y / 2);
-            const int hit = FromDIP(12);
-            m_edit_rects[idx] = wxRect(scx - hit, scy - hit, 2 * hit, 2 * hit);
+            name_r -= is.x;
+            dc.DrawBitmap(icon.bmp(), name_r, strip_y + (strip_h - is.y) / 2);
+            name_r -= FromDIP(4);
+            m_edit_rects[idx] = wxRect(rc.GetRight() - strip_h, strip_y, strip_h, strip_h);
         }
-
-        // name strip
-        const int strip_y = rc.GetBottom() - FromDIP(26);
-        dc.SetPen(wxPen(card_line, 1));
-        dc.DrawLine(rc.x + 1, strip_y, rc.GetRight(), strip_y);
         dc.SetFont(Label::Body_12);
         wxString name = p.tray ? (p.name.empty() ? wxString("?") : p.name) : _L("Empty");
-        name = wxControl::Ellipsize(name, dc, wxELLIPSIZE_END, rc.width - FromDIP(8));
+        name = wxControl::Ellipsize(name, dc, wxELLIPSIZE_END, std::max(1, name_r - name_x));
         dc.SetTextForeground(p.tray ? text_clr : muted_clr);
-        const wxSize nts = dc.GetTextExtent(name);
-        dc.DrawText(name, rc.x + (rc.width - nts.x) / 2, strip_y + (FromDIP(26) - nts.y) / 2);
+        dc.DrawText(name, name_x, strip_y + (strip_h - dc.GetTextExtent(name).y) / 2);
     }
 
     // hotends under the feed lines; the one on the toolhead is drawn hollow
