@@ -233,7 +233,7 @@ def twice(): new(); cube(); sset(wall_loops="5"); idle(); check("once"); check("
 def in_the_way():
     import threading
     new(); cube(); ok(call("object_transform",object=0,scale=[4,4,4])); idle(); old=json.load(open(SRV)); s=threading.Thread(target=lambda: call("plate_slice",timeout_s=300)); s.start(); time.sleep(1.5)
-    r=call("app_restart"); good="slice is running" in str(r); print(("ok  " if good else "NOT ")+"no restart while it slices: "+str(r)[:160])
+    r=[call("app_updates",install=True),call("app_restart")]; good="still running" in str(r[0]) and "ERROR" in r[1]; print(("ok  " if good else "NOT ")+"no update and no restart while it slices:",str(r[0])[:160],str(r[1])[:80])
     if not good: bad.append("in the way"); connect(old); time.sleep(8)
     else: s.join()
     idle()
@@ -253,7 +253,7 @@ def conf():
     j.pop("openprinthq_updates",None); j.pop("header",None); return j,nulls
 @case
 def settings():
-    new(); cube(); before,_=conf(); ok(call("preferences_set",values={"auto_perspective":True,"mouse_wheel":"1","download_path":"/xt/files/open"}),"preferences"); time.sleep(2); a,_=conf(); print("      changed first:",[x for x in diff(before,a)][:4])
+    new(); cube(); before,_=conf(); ok(call("preferences_set",values={"auto_arrange":not before["app"].get("auto_arrange",True),"backup_interval":before["app"].get("backup_interval")=="10" and 15 or 10,"download_path":W if before["app"].get("download_path")!=W else os.path.dirname(W)}),"preferences"); time.sleep(2); a,_=conf(); print("      changed first:",[x for x in diff(before,a)][:4])
     restart(); time.sleep(3); b,nulls=conf(); d=list(diff(a,b,"settings")); good=not d and not nulls and a!=before
     print(("ok  " if good else "NOT ")+"the app's settings after a restart",d[:8],nulls); 
     if not good: bad.append("settings")
