@@ -292,9 +292,9 @@ def crash():
     if not good: bad.append("crash")
     for k in glob.glob(CONF+"/open-work/*"): shutil.rmtree(k,ignore_errors=True)
 if __name__=="__main__":
-    s=connect(); print(s.get("app",{}) if isinstance(s.get("app"),dict) else "")
+    s=connect(); wait_for("ready"); time.sleep(3); print(s.get("app",{}) if isinstance(s.get("app"),dict) else "")
     for c in sys.argv[1:] or CASES:
         try: CASES[c]()
         except SystemExit: raise
         except Exception as e: bad.append(c); print("NOT ",c,"broke:",e); traceback.print_exc(limit=2)
-    print("bad:",bad)
+    print("bad:",bad); sys.exit(1 if bad else 0)
