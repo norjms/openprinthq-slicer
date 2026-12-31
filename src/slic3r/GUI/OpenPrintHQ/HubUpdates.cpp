@@ -48,6 +48,7 @@
 #include "slic3r/GUI/MsgDialog.hpp"
 #include "slic3r/GUI/NotificationManager.hpp"
 #include "slic3r/GUI/Plater.hpp"
+#include "slic3r/GUI/Preferences.hpp"
 #include "slic3r/GUI/format.hpp"
 #include "slic3r/UpdateHelper/HttpDownloader.hpp"
 #include "slic3r/UpdateHelper/ReleaseSignature.hpp"
@@ -236,6 +237,21 @@ bool can_install_here()
 }
 
 // ---- The windows ----
+
+// "Look now" is in Preferences: what it finds is said on top of that window, and what it offers needs it closed.
+wxDialog* preferences()
+{
+    for (wxWindow* window : wxTopLevelWindows)
+        if (auto* dialog = dynamic_cast<PreferencesDialog*>(window); dialog != nullptr && dialog->IsModal())
+            return dialog;
+    return nullptr;
+}
+
+void tell(const wxString& text)
+{
+    wxWindow* on = preferences();
+    MessageDialog(on != nullptr ? on : static_cast<wxWindow*>(wxGetApp().mainframe), text, _L("Update"), wxOK | wxICON_INFORMATION).ShowModal();
+}
 
 // The question at the first start, and the window that offers a version. Its page is update.html.
 class UpdateDialog : public HubDialog
@@ -435,7 +451,7 @@ void Updates::look(bool by_user)
                 m_looked  = now_s(); // and again in an hour
                 say(_u8L("GitHub did not answer. It is asked again in an hour."));
                 if (by_user)
-                    MessageDialog(wxGetApp().mainframe, _L("GitHub did not answer. Check the internet connection and try again."), _L("Update"), wxOK | wxICON_INFORMATION).ShowModal();
+                    tell(_L("GitHub did not answer. Check the internet connection and try again."));
             });
         })
         .on_complete([this, by_user](std::string body, unsigned) { CallAfter([this, by_user, body = std::move(body)] { found(body, by_user); }); });
@@ -464,7 +480,7 @@ void Updates::found(const std::string& body, bool by_user)
             *m_stop = true;
         say(format(_u8L("Last looked %1%. No newer version."), when(m_looked)));
         if (by_user)
-            MessageDialog(wxGetApp().mainframe, format_wxstr(_L("This is the newest version: %1%."), OPHQ_VERSION), _L("Update"), wxOK | wxICON_INFORMATION).ShowModal();
+            tell(format_wxstr(_L("This is the newest version: %1%."), OPHQ_VERSION));
         return;
     }
     const bool skipped = kept("skip") == now.version;
@@ -491,6 +507,8 @@ void Updates::found(const std::string& body, bool by_user)
     if (by_user || (m_first && !alone))
         m_wants_offer = true;
     m_first = false;
+    if (wxDialog* dialog = by_user ? preferences() : nullptr)
+        dialog->EndModal(wxID_OK);
     if (m_wants_offer)
         CallAfter([this] { offer(); });
 }
