@@ -40,16 +40,19 @@ def launch(*more):
     k.CloseHandle.argtypes=[P]; k.CloseHandle(q.process); k.CloseHandle(q.thread)
 def finished(r):
     """A call that takes long on a slow computer answers with a job; this waits for it."""
-    while isinstance(r,dict) and r.get("job") and r.get("status")=="running": r=mc.call("app_wait",**{"for":"job","job":r["job"],"timeout_s":50})
+    j=r
+    if isinstance(j,str) and '"job"' in j[:40]: j=json.loads(j)
+    while isinstance(j,dict) and j.get("job") and j.get("status")=="running": r=j=mc.call("app_wait",**{"for":"job","job":j["job"],"timeout_s":50})
     return r
 def without_3d(f):
     """A build machine has no graphics card: what the app says about its 3D view there is answered with OK."""
     @functools.wraps(f)
     def g(*a,**k):
-        for _ in range(8):
-            r=finished(f(*a,**k))
-            if "OpenGL could not" not in str(r) or a[:1]==("dialog_answer",): break
-            mc.call("dialog_answer",button="OK"); time.sleep(1)
+        for _ in range(12):
+            r=finished(f(*a,**k)); s=str(r)
+            if "safe to retry" in s: time.sleep(4)
+            elif "OpenGL could not" in s and a[:1]!=("dialog_answer",): mc.call("dialog_answer",button="OK"); time.sleep(1)
+            else: break
         return r
     return g
 def ok(r,w=""):
