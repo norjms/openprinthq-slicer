@@ -1,3 +1,6 @@
+#ifdef __linux__
+#error this branch does not build here
+#endif
 #include "OpenWork.hpp"
 
 #include <algorithm>
