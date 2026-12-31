@@ -92,7 +92,9 @@ bool asset_matches_flavour(const std::string& name, InstallFlavour flavour, cons
             return false;
         return asset_matches_arch(name, arch);
     case InstallFlavour::MacOSBundle:
-        return boost::algorithm::contains(name, "Mac_universal") && boost::algorithm::ends_with(name, ".dmg");
+        // OpenPrintHQ's Mac file is for Apple silicon alone and says so.
+        return (boost::algorithm::contains(name, "Mac_universal") || (is_arm && boost::algorithm::contains(name, "Mac_arm64"))) &&
+               boost::algorithm::ends_with(name, ".dmg");
     case InstallFlavour::LinuxAppImage:
         if (!boost::algorithm::ends_with(name, ".AppImage"))
             return false;

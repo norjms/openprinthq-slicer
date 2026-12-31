@@ -116,3 +116,21 @@ TEST_CASE("An update waits for its moment", "[OpenPrintHQ][Updates]")
     CHECK(look_is_due(13000, 9000));
     CHECK(look_is_due(5, 9000)); // the clock was set back
 }
+
+TEST_CASE("each computer finds its own file in a release", "[OpenPrintHQ]")
+{
+    json assets = json::array();
+    for (const char* name : {"OpenPrintHQ_Linux_V0.1.7_x64.AppImage.sig", "OpenPrintHQ_Linux_V0.1.7_x64.AppImage", "OpenPrintHQ_Mac_arm64_V0.1.7.dmg.sig",
+                             "OpenPrintHQ_Mac_arm64_V0.1.7.dmg", "OpenPrintHQ_Windows_Installer_V0.1.7_x64.exe", "OpenPrintHQ_Windows_Installer_V0.1.7_x64.exe.sig"})
+        assets.push_back({{"name", name}, {"size", 10}, {"digest", "sha256:" + std::string(64, 'a')},
+                          {"browser_download_url", std::string("https://github.com/" OPHQ_REPOSITORY "/releases/download/v0.1.7/") + name}});
+    json out       = release("0.1.7");
+    out["assets"]  = assets;
+    const auto one = [&](InstallFlavour flavour, const char* arch) {
+        return resolve_update(json::array({out}).dump(), UpdateChannel::PreRelease, "", update_channel_key(UpdateChannel::PreRelease), "0.1.6", flavour, arch).asset.name;
+    };
+    CHECK(one(InstallFlavour::MacOSBundle, "arm64") == "OpenPrintHQ_Mac_arm64_V0.1.7.dmg");
+    CHECK(one(InstallFlavour::MacOSBundle, "x86_64").empty());
+    CHECK(one(InstallFlavour::WindowsInstaller, "x86_64") == "OpenPrintHQ_Windows_Installer_V0.1.7_x64.exe");
+    CHECK(one(InstallFlavour::LinuxAppImage, "x86_64") == "OpenPrintHQ_Linux_V0.1.7_x64.AppImage");
+}
