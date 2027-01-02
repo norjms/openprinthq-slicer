@@ -785,7 +785,7 @@
   },
   {
    "completion": "immediate",
-   "description": "How the app stands with its updates: its version, the branch it follows (release, beta, nightly), whether they go in by themselves, the version that was found, whether it is downloaded, how long nobody has used the app, and what is in the way of a restart now. With `look`, it looks on GitHub first. With `install`, the version that is downloaded goes in now, as it does with nobody there: what is open is kept, the app restarts, and it is open again. Reply: the state, or installing; the connection ends then.",
+   "description": "How the app stands with its updates: its version, the branch it follows (release, beta, nightly), whether they go in by themselves, the version that was found, whether it is downloaded, how long nobody has used the app, and what is in the way of a restart now. With `look`, it looks on GitHub first. With `install`, the version that is downloaded goes in now, as it does with nobody there: what is open is kept, the app restarts, and it is open again. With `settings`, new filament and printer settings that wait go in now, without a restart. Reply: the state, or installing; the connection ends then.",
    "destructive": false,
    "group": "The app",
    "guard": "mutate",
@@ -800,6 +800,10 @@
      },
      "look": {
       "description": "Look on GitHub now.",
+      "type": "boolean"
+     },
+     "settings": {
+      "description": "Put in the new filament and printer settings that wait.",
       "type": "boolean"
      }
     },

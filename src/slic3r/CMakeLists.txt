@@ -658,6 +658,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/OpenPrintHQ/HubPrinters.hpp
     GUI/OpenPrintHQ/HubTabPanel.cpp
     GUI/OpenPrintHQ/HubTabPanel.hpp
+    GUI/OpenPrintHQ/HubSettings.cpp
+    GUI/OpenPrintHQ/HubSettings.hpp
     GUI/OpenPrintHQ/HubUpdates.cpp
     GUI/OpenPrintHQ/HubUpdates.hpp
     GUI/OpenPrintHQ/UpdateSettings.cpp

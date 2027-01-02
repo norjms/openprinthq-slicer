@@ -617,6 +617,8 @@ set(lisbslic3r_sources
     OpenPrintHQ/HubVendor.hpp
     OpenPrintHQ/ProjectSettings.cpp
     OpenPrintHQ/ProjectSettings.hpp
+    OpenPrintHQ/Settings.cpp
+    OpenPrintHQ/Settings.hpp
     OpenPrintHQ/Updates.cpp
     OpenPrintHQ/Updates.hpp
     UpdateHandoff.cpp

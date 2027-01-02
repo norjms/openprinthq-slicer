@@ -51,6 +51,8 @@
 #include "slic3r/GUI/Plater.hpp"
 #include "slic3r/GUI/format.hpp"
 #include "slic3r/GUI/NotificationManager.hpp"
+#include "slic3r/GUI/OpenPrintHQ/HubSettings.hpp"
+#include "slic3r/GUI/OpenPrintHQ/HubUpdates.hpp"
 #include "slic3r/Utils/Http.hpp"
 #include "slic3r/Utils/bambu_networking.hpp"
 #include "slic3r/Config/Version.hpp"
@@ -112,6 +114,8 @@ struct Update
 	bool is_directory {false};
 	// Orca: a vendor update may be the cache-only form.
 	bool is_opc {false};
+	// OpenPrintHQ: the folder of a vendor, whose .json goes in after it.
+	bool is_vendor_folder {false};
 
 	Update() {}
 	//BBS: add directory support
@@ -143,6 +147,12 @@ struct Update
 	void install() const
 	{
         if (is_directory) {
+            // OpenPrintHQ: without its .json a vendor counts as not installed. One that is cut off halfway is then installed anew
+            // from the app's own at the next start, instead of being read in parts.
+            if (is_vendor_folder) {
+                fs::remove(target.parent_path() / (vendor + ".json"));
+                fs::remove(target.parent_path() / (vendor + ".opc"));
+            }
             copy_directory_recursively(source, target, file_filter);
         } else {
             copy_file_fix(source, target);
@@ -260,6 +270,11 @@ struct PresetUpdater::priv
     std::vector<std::thread> vendor_check_threads;
     std::atomic<bool> vendor_check_cancel{false};
 
+    // OpenPrintHQ: see look_for_settings().
+    std::thread       settings_thread;
+    std::atomic<bool> settings_looking{false};
+    bool              settings_went_in{false};
+
     struct Resource
     {
         std::string              version;
@@ -296,6 +311,7 @@ struct PresetUpdater::priv
 	                           const std::set<std::string>& explicitly_allowed_vendors = {}) const;
 	bool perform_updates(Updates &&updates, bool snapshot = true) const;
 	void set_waiting_updates(Updates u);
+	void install_settings_at_start();
 };
 
 //BBS: change directories by design
@@ -310,6 +326,7 @@ PresetUpdater::priv::priv()
 	set_download_prefs(GUI::wxGetApp().app_config);
 	// Install indicies from resources. Only installs those that are either missing or older than in resources.
 	check_installed_vendor_profiles();
+	install_settings_at_start();
     perform_updates(get_printer_config_updates(), false);
 	// Load indices from the cache directory.
 	//index_db = Index::load_db();
@@ -320,13 +337,8 @@ void PresetUpdater::priv::set_download_prefs(AppConfig *app_config)
 {
 	version_check_url = app_config->version_check_url();
 
-	auto profile_update_url = app_config->profile_update_url();
-	// Dev builds keep the profiles from their own source tree; an over-the-air bundle would replace them.
-	const bool dev_build = boost::algorithm::icontains(std::string(SoftFever_VERSION), "dev");
-	if (!profile_update_url.empty() && !dev_build)
-		enabled_config_update = true;
-	else
-		enabled_config_update = false;
+	// OpenPrintHQ: this is for OrcaSlicer's own server, which the app doesn't ask. look_for_settings() asks ours.
+	enabled_config_update = false;
 }
 
 //BBS: refine the Preset Updater logic
@@ -1243,8 +1255,7 @@ Updates PresetUpdater::priv::get_config_updates(const Semver &old_slic3r_version
 				keys[2] = BBL_JSON_KEY_FORCE_UPDATE;
 				get_values_from_json(file_path, keys, key_values);
 				description = key_values[BBL_JSON_KEY_DESCRIPTION];
-				if (key_values.find(BBL_JSON_KEY_FORCE_UPDATE) != key_values.end())
-					force_update = (key_values[BBL_JSON_KEY_FORCE_UPDATE] == "1")?true:false;
+				// OpenPrintHQ: BBL_JSON_KEY_FORCE_UPDATE doesn't count. Nothing goes in while somebody is at work.
 				auto config_version = Semver::parse(key_values[BBL_JSON_KEY_VERSION]);
 				if (config_version)
 					cache_ver = *config_version;
@@ -1272,12 +1283,13 @@ Updates PresetUpdater::priv::get_config_updates(const Semver &old_slic3r_version
 				else {
 					// JSON profile and its preset directory are installed
 					// separately, as before.
+					// OpenPrintHQ: the .json last, see Update::install().
+					updates.updates.emplace_back(cache_profile_path / vendor_name,
+					    vendor_path / vendor_name, Version(), vendor_name,
+					    "", "", force_update, true).is_vendor_folder = true;
 					updates.updates.emplace_back(std::move(file_path),
 					    vendor_path / (vendor_name + ".json"), std::move(version),
 					    vendor_name, changelog, "", force_update, false);
-					updates.updates.emplace_back(cache_profile_path / vendor_name,
-					    vendor_path / vendor_name, Version(), vendor_name,
-					    "", "", force_update, true);
 				}
 			} else {
 				BOOST_LOG_TRIVIAL(info) << "[Orca Updater]:cached settings for " << vendor_name
@@ -1380,6 +1392,8 @@ void PresetUpdater::stop()
 		for (auto& t : p->vendor_check_threads)
 			if (t.joinable())
 				t.join();
+		if (p->settings_thread.joinable())
+			p->settings_thread.join();
 	}
 }
 
@@ -1744,6 +1758,9 @@ void PresetUpdater::priv::check_new_vendors(const std::set<std::string>& system_
 void PresetUpdater::check_new_vendors(const std::set<std::string>& system_vendors,
                                        std::function<void(std::vector<std::string>, bool)> callback)
 {
+    // OpenPrintHQ: there is no server to ask; a new vendor comes with a new version of the app.
+    if (!p->enabled_config_update)
+        return callback({}, false);
     p->check_new_vendors(system_vendors, std::move(callback));
 }
 
@@ -1775,8 +1792,7 @@ static bool reload_configs_update_gui()
 
 PresetUpdater::UpdateResult PresetUpdater::config_update(const Semver& old_slic3r_version, UpdateParams params) const
 {
-    if (! p->enabled_config_update) { return R_NOOP; }
-
+    // OpenPrintHQ: what is in ota/profiles has come through look_for_settings().
     auto updates = p->get_config_updates(old_slic3r_version);
 
     if (updates.updates.size() > 0) {
@@ -1924,6 +1940,76 @@ void PresetUpdater::do_printer_config_update()
 bool PresetUpdater::version_check_enabled() const
 {
 	return p->enabled_version_check;
+}
+
+// ---- OpenPrintHQ: new settings without a new version of the app ----
+
+// Those that came while the app was open and didn't go in then, before anything is read.
+void PresetUpdater::priv::install_settings_at_start()
+{
+    if (GUI::wxGetApp().app_config->get(GUI::HubUpdates::BY_ITSELF) != "true")
+        return;
+    try {
+        Updates updates = get_config_updates(Semver());
+        if (!updates.updates.empty())
+            settings_went_in = perform_updates(std::move(updates), false);
+    } catch (const std::exception& e) {
+        BOOST_LOG_TRIVIAL(error) << "Settings: did not go in at the start: " << e.what();
+        check_installed_vendor_profiles(); // a vendor that is missing now comes from the app's own
+    }
+}
+
+void PresetUpdater::look_for_settings()
+{
+    if (p->cancel || p->vendor_check_cancel || p->settings_looking.exchange(true))
+        return;
+    if (p->settings_thread.joinable())
+        p->settings_thread.join(); // it has ended
+    p->settings_thread = std::thread([this, ask = GUI::HubSettings::ask()] {
+        GUI::HubSettings::Waiting waiting;
+        try {
+            waiting = GUI::HubSettings::fetch(ask, [this] { return p->cancel || p->vendor_check_cancel; });
+        } catch (const std::exception& e) {
+            BOOST_LOG_TRIVIAL(warning) << "Settings: the look failed: " << e.what();
+        }
+        if (!waiting.vendors.empty() && !p->cancel && !p->vendor_check_cancel) {
+            {
+                // The window that offers them shows a text for each vendor; the news is one for all, so it goes with the first.
+                std::lock_guard<std::mutex> lock(p->vendor_changelogs_mutex);
+                p->vendor_changelogs.clear();
+                p->vendor_changelogs[*std::min_element(waiting.vendors.begin(), waiting.vendors.end())] = waiting.news;
+            }
+            GUI::wxGetApp().CallAfter([] { GUI::wxGetApp().check_config_updates_from_updater(); });
+        }
+        p->settings_looking = false;
+    });
+}
+
+bool PresetUpdater::settings_wait() const { return p->has_waiting_updates; }
+bool PresetUpdater::settings_went_in() const { return p->settings_went_in; }
+
+bool PresetUpdater::install_settings()
+{
+    if (!p->has_waiting_updates || GUI::wxGetApp().has_current_preset_changes())
+        return false;
+    GUI::NotificationManager& notes = *GUI::wxGetApp().plater()->get_notification_manager();
+    std::string               news;
+    for (const Update& update : p->waiting_updates.updates)
+        news += update.change_log;
+    p->has_waiting_updates = false;
+    notes.close_notification_of_type(GUI::NotificationType::PresetUpdateAvailable);
+    try {
+        p->perform_updates(std::move(p->waiting_updates));
+    } catch (const std::exception& e) {
+        BOOST_LOG_TRIVIAL(error) << "Settings: did not go in: " << e.what();
+        p->check_installed_vendor_profiles();
+        return false;
+    }
+    reload_configs_update_gui();
+    BOOST_LOG_TRIVIAL(info) << "Settings: they went in";
+    notes.push_notification(GUI::NotificationType::PresetUpdateFinished, GUI::NotificationManager::NotificationLevel::ImportantNotificationLevel,
+                            _u8L("New filament and printer settings are in.") + (news.empty() ? "" : "\n" + news));
+    return true;
 }
 
 }

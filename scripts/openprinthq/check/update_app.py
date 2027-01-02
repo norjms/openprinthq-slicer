@@ -147,13 +147,14 @@ def step(kind, version):
         sys.exit(f"no step {kind}")
 
 
-connect(); r.wait_for("ready"); time.sleep(3)
-print("starts as", state())
-for name in sys.argv[1:]:
-    kind, version = name.split("=")
-    try:
-        step(kind, version)
-    except Exception as e:
-        r.bad.append(name); print("NOT ", name, "broke:", e)
-print("bad:", r.bad)
-sys.exit(1 if r.bad else 0)
+if __name__ == "__main__":
+    connect(); r.wait_for("ready"); time.sleep(3)
+    print("starts as", state())
+    for name in sys.argv[1:]:
+        kind, version = name.split("=")
+        try:
+            step(kind, version)
+        except Exception as e:
+            r.bad.append(name); print("NOT ", name, "broke:", e)
+    print("bad:", r.bad)
+    sys.exit(1 if r.bad else 0)

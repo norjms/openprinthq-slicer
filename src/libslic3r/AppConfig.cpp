@@ -64,7 +64,8 @@ using namespace nlohmann;
 namespace Slic3r {
 
 static const std::string VERSION_CHECK_URL = "https://api.github.com/repos/" OPHQ_REPOSITORY "/releases?per_page=20";
-static const std::string PROFILE_UPDATE_URL = "https://openprinthq.invalid/profile";
+// The signed list of new filament and printer settings (OpenPrintHQ/Settings.hpp).
+static const std::string PROFILE_UPDATE_URL = "https://github.com/" OPHQ_REPOSITORY "/releases/download/settings/settings.json";
 
 constexpr const char* CONFIG_ORCA_UPDATER_URL = "orca_updater_url";
 
