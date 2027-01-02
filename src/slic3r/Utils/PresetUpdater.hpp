@@ -74,6 +74,15 @@ public:
 
 	bool version_check_enabled() const;
 
+	// OpenPrintHQ: new filament and printer settings from the project's own GitHub (GUI/OpenPrintHQ/HubSettings.hpp). The look
+	// runs in the background; what it finds is offered like any other configuration package.
+	void look_for_settings();
+	// Whether some wait to go in, and puts them in without a question. Not while presets have unsaved changes.
+	bool settings_wait() const;
+	bool install_settings();
+	// Some that waited went in at this start, before the presets were read.
+	bool settings_went_in() const;
+
 private:
 	struct priv;
 	std::unique_ptr<priv> p;

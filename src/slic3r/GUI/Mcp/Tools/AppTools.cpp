@@ -812,9 +812,11 @@ void register_app_tools(CommandCatalog& catalog, [[maybe_unused]] bool cad)
         "How the app stands with its updates: its version, the branch it follows (release, beta, nightly), whether they go in by "
         "themselves, the version that was found, whether it is downloaded, how long nobody has used the app, and what is in the "
         "way of a restart now. With `look`, it looks on GitHub first. With `install`, the version that is downloaded goes in "
-        "now, as it does with nobody there: what is open is kept, the app restarts, and it is open again. Reply: the state, or "
-        "installing; the connection ends then.",
-        object_schema({{"look", prop("boolean", "Look on GitHub now.")}, {"install", prop("boolean", "Install what is downloaded.")}}),
+        "now, as it does with nobody there: what is open is kept, the app restarts, and it is open again. With `settings`, new "
+        "filament and printer settings that wait go in now, without a restart. Reply: the state, or installing; the connection "
+        "ends then.",
+        object_schema({{"look", prop("boolean", "Look on GitHub now.")}, {"install", prop("boolean", "Install what is downloaded.")},
+                       {"settings", prop("boolean", "Put in the new filament and printer settings that wait.")}}),
         [](const json& args, ToolContext& ctx) {
             std::string error;
             if (arg_bool(args, "install", false)) {
@@ -822,6 +824,8 @@ void register_app_tools(CommandCatalog& catalog, [[maybe_unused]] bool cad)
                     throw ToolFailure("not installed: " + error);
                 return ToolResult::ok(json{{"installing", true}});
             }
+            if (arg_bool(args, "settings", false) && !ctx.run_ui([] { return HubUpdates::install_settings(); }))
+                throw ToolFailure("not installed: no settings wait, or a preset has unsaved changes");
             return ToolResult::ok(ctx.run_ui([&]() -> json {
                 if (arg_bool(args, "look", false))
                     HubUpdates::look(false);

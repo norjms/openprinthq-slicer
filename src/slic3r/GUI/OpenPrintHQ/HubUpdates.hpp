@@ -38,6 +38,8 @@ std::string last_look();
 void watch(wxWindow* window, std::function<void()> changed);
 // For the tests: installs what is ready without waiting for the app to be idle. False with the reason in `error`.
 bool install_now(std::string& error);
+// For the tests: new filament and printer settings that wait go in now. False when none wait or a preset has unsaved changes.
+bool install_settings();
 // Windows: what the helper needs to put this version back when the new one does not start.
 void way_back(UpdateHandoff& handoff);
 // For the tests: where things stand.

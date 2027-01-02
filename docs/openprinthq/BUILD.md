@@ -205,3 +205,36 @@ by the number, not by the mark. About a
 week of nightlies stays up; the app reads the newest releases on the list, and a Beta must not fall off it.
 
 Then start the version before it and see that it offers the new one, and that the new one says it is current.
+
+## 8. Filament and printer settings without a new version
+
+What only changes `resources/profiles` needs no build. The apps that are out fetch it from the release `settings` on GitHub, from
+the first version after 0.2.1 on. From main, with the version of each changed vendor's `.json` raised:
+
+    python3 scripts/openprinthq/settings.py pack 0.2.2 NEWS.txt FOLDER --key KEY --certificate-key KEY
+
+0.2.2 stands for the oldest version that gets them: the newest Beta, when people on Beta are meant to have them too. `NEWS.txt` is what
+the app shows. It stops at a version that wasn't raised, a setting that the old version doesn't know, a program that would run
+after a slice, and anything `orca_profile_tool.py` finds that wasn't there before. Then the gates that a build goes through, on the
+build machine:
+
+    ophq settings FOLDER
+
+It slices the comparison projects with the version they are for and with the newest one, each with and without the new settings, and
+practices in the running app: they come, they go in, a preset of one's own and the ticks in the filament list stay, and a damaged file
+or a wrong signature is not taken. Other G-code is read by a person, as in step 5. Look at a new filament on each printer and nozzle it
+is for, and slice with it. Then:
+
+    python3 scripts/openprinthq/settings.py publish FOLDER
+
+| | |
+|---|---|
+| Looks | with each look for a new version (`HubUpdates.cpp`, `HubSettings.cpp`) |
+| Takes | the newest entry of the list that is for its version or an older one, and of that the vendors in use here that are newer than what it has |
+| Checks | the signatures of the list, by the same rule as a version's; each file by the list's checksum; and that the presets can be read, together with the rest |
+| Puts them in | OrcaSlicer's `PresetUpdater`, from `ota/profiles`. With "Update by itself": after 15 minutes without use or at the next start. Otherwise when somebody says yes to its notice |
+| Cut off halfway | the vendor counts as missing, and the next start puts the app's own back |
+
+The next build has the same settings in it, or newer ones, so nothing has to be taken down. Settings that turn out wrong are replaced the same way, with a
+higher version. Pictures, the lists of colors and support settings in `BBL/filament`, and `resources/printers` are read from the app's own
+folder and come only with a new version.

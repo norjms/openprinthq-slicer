@@ -53,6 +53,7 @@
 #include "slic3r/UpdateHelper/HttpDownloader.hpp"
 #include "slic3r/UpdateHelper/ReleaseSignature.hpp"
 #include "slic3r/Utils/Http.hpp"
+#include "slic3r/Utils/PresetUpdater.hpp"
 #include "slic3r/Utils/Process.hpp"
 
 namespace fs = boost::filesystem;
@@ -444,6 +445,9 @@ void Updates::start()
     ask_question();
     m_timer.Start(TICK_MS);
     answer_others(); // says that this window is here
+    if (wxGetApp().get_preset_updater()->settings_went_in())
+        wxGetApp().plater()->get_notification_manager()->push_notification(
+            NotificationType::PresetUpdateFinished, NotificationManager::NotificationLevel::ImportantNotificationLevel, _u8L("New filament and printer settings are in."));
     look(false);
 }
 
@@ -451,6 +455,7 @@ void Updates::start()
 
 void Updates::look(bool by_user)
 {
+    wxGetApp().get_preset_updater()->look_for_settings();
     if (m_looking)
         return;
     m_looking = true;
@@ -750,6 +755,10 @@ void Updates::tick()
         look(false);
     if (m_wants_offer)
         offer();
+    // New filament and printer settings need no restart, only that nobody is in the middle of something.
+    if (PresetUpdater& settings = *wxGetApp().get_preset_updater();
+        settings.settings_wait() && by_itself() && idle_s() >= OpenPrintHQ::UPDATE_IDLE_S && m_window == nullptr && OpenWork::in_the_way().empty())
+        settings.install_settings();
     if (m_got != Got::Ready || m_window != nullptr)
         return;
     OpenPrintHQ::UpdateMoment moment;
@@ -1031,6 +1040,7 @@ json Updates::state() const
                 {"idle_s", idle_s()},
                 {"in_the_way", OpenWork::in_the_way()},
                 {"can_install_here", can_install_here()},
+                {"settings_wait", wxGetApp().get_preset_updater()->settings_wait()},
                 {"says", said()}};
 }
 
@@ -1067,6 +1077,7 @@ void way_back([[maybe_unused]] UpdateHandoff& handoff)
 bool nobody_is_there() { return Updates::get().nobody; }
 json state() { return Updates::get().state(); }
 bool install_now(std::string& error) { return Updates::get().install(true, true, error); }
+bool install_settings() { return wxGetApp().get_preset_updater()->install_settings(); }
 
 std::string last_look() { return Updates::get().said(); }
 
