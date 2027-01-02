@@ -234,11 +234,13 @@ void HubTabPanel::on_error(wxWebViewEvent& event)
     if (event.GetInt() == wxWEBVIEW_NAV_ERR_USER_CANCELLED || event.GetURL().Lower().StartsWith("file:"))
         return;
     // Only when the hub itself did not come up: a picture or a part of the page that failed is the page's own business.
+    // WebKit on Linux reports a certificate that it doesn't accept as any other error.
+    const bool certificate = event.GetInt() == wxWEBVIEW_NAV_ERR_CERTIFICATE ||
+                             (event.GetInt() == wxWEBVIEW_NAV_ERR_OTHER && (HubClient::get().trouble() != OpenPrintHQ::HubTrouble::None || event.GetString().Lower().Contains("certificate")));
     if (HubClient::get().known() && event.GetURL().StartsWith(from_u8(HubClient::get().hub())) &&
-        (event.GetInt() == wxWEBVIEW_NAV_ERR_CONNECTION || event.GetInt() == wxWEBVIEW_NAV_ERR_NOT_FOUND || event.GetInt() == wxWEBVIEW_NAV_ERR_CERTIFICATE)) {
+        (certificate || event.GetInt() == wxWEBVIEW_NAV_ERR_CONNECTION || event.GetInt() == wxWEBVIEW_NAV_ERR_NOT_FOUND)) {
         m_failed = true;
         // The web view has no word for what is wrong with a certificate; the app's own requests have.
-        const bool certificate = event.GetInt() == wxWEBVIEW_NAV_ERR_CERTIFICATE;
         CallAfter([this, certificate] {
             auto trouble = HubClient::get().trouble();
             if (certificate && trouble == OpenPrintHQ::HubTrouble::None)
