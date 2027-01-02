@@ -159,6 +159,7 @@ function share() {
   const pool = same().filter((p) => mode === "now" ? free(p) : p.online !== false);
   chosen().forEach((plate, i) => { each["s" + plate.plate] = pool.length ? pool[i % pool.length].name : ""; });
 }
+const place = (slot) => /^\d+$/.test(slot.label) ? `slot ${slot.label}` : slot.label;
 // stop: why it can't be sent. ask: what has to be ticked first. tell: what to know, which holds nothing up.
 function problems() {
   const tell = [];
@@ -175,7 +176,7 @@ function problems() {
     if (mode === "now" && !free(printer)) stop = `${name} is ${printer.online === false ? "offline" : "printing"}. Pick another printer, or add the plate to its queue.`;
     if (!all || !all.have.tells) continue;
     const mine = (r) => plate.filaments.some((f) => f.slot === r.need.slot);
-    all.rows.filter((r) => mine(r) && mapping.differs(r)).forEach((r) => tell.push(`${r.at.type ? `${name} calls the spool in ${r.at.label} ${r.at.type}` : `${name} doesn't know what is in ${r.at.label}`}. The ${r.need.type} prints from it with the settings it was sliced with.`));
+    all.rows.filter((r) => mine(r) && mapping.differs(r)).forEach((r) => tell.push(`${r.at.type ? `${name} calls the spool in ${place(r.at)} ${r.at.type}` : `${name} doesn't know what is in ${place(r.at)}`}. The ${r.need.type} prints from it with the settings it was sliced with.`));
     const row = all.open.find(mine);
     if (!row) continue;
     const type = row.need.type, like = all.have.slots.filter((s) => s.state === "filled" && sameType(s.type, type.toUpperCase()));
