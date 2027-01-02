@@ -83,6 +83,9 @@ In the running Linux app, with stand-in printers and a stand-in hub, before the 
 - one job the whole way for a printer that nobody has printed on from here yet: the app, the hub and the print engine at the
   versions in use, and a stand-in printer that takes the engine's MQTT and FTPS. The order it gets names the right slots and hotends;
 - plate defaults, the makers' plates and their bed temperatures;
+- a project that names its filaments, process and printer and holds none of their settings, for each printer in use: it opens and
+  slices with the presets' own temperatures, flow and weight, keeps what it does set, and a preset that isn't there is named in
+  a window (`tests/libslic3r/test_project_settings.cpp` has the same cases);
 - what is open comes back after a restart, for a project of every kind: `scripts/openprinthq/check/reload.py`. An update
   that goes in by itself depends on it, so nothing is published while one of its cases fails;
 - the filament list: brands in order, Generic first, ticking and unticking, Prusament on every printer;

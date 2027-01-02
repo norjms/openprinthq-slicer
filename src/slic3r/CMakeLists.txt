@@ -660,6 +660,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/OpenPrintHQ/HubUpdates.hpp
     GUI/OpenPrintHQ/UpdateSettings.cpp
     GUI/OpenPrintHQ/OpenWork.cpp
+    GUI/OpenPrintHQ/ProjectPresets.cpp
+    GUI/OpenPrintHQ/ProjectPresets.hpp
     GUI/OpenPrintHQ/OpenWork.hpp
     GUI/ReleaseNote.cpp
     GUI/ReleaseNote.hpp

@@ -315,6 +315,7 @@
 #include "OpenPrintHQ/HubPrinters.hpp"
 #include "OpenPrintHQ/HubUpdates.hpp"
 #include "OpenPrintHQ/MyPlatesDialog.hpp"
+#include "OpenPrintHQ/ProjectPresets.hpp"
 #include "PhysicalPrinterDialog.hpp"
 #include "PrintHostDialogs.hpp"
 #include "PlateSettingsDialog.hpp"
@@ -10215,6 +10216,8 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                 // here (outside the config block below) so it stays alive for the embedded-preset
                 // gate, the metadata strip and the preset overlay after the block closes.
                 PublishedConfig published_config;
+                // OpenPrintHQ: what the file leaves out comes from the presets it names.
+                OpenPrintHQ::ProjectSettings project_settings;
                 {
                     DynamicPrintConfig& config_loaded = parsed_file.config;
 
@@ -10517,6 +10520,9 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                     // uniformly in PrintConfigDef::handle_legacy() via the old->new key rename
                     // (wall_filament -> wall_filament_id, etc.), which also covers saved presets.
 
+                    if (load_config && !config_loaded.empty() && !published_config.published)
+                        project_settings = OpenPrintHQ::read_project_settings(config_loaded);
+
                     // plate data
                     if (plate_data.size() > 0) {
                         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ":" << __LINE__ << boost::format(", import 3mf UPDATE_GCODE_RESULT \n");
@@ -10697,12 +10703,21 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                             }
                         }
 
+                        std::vector<OpenPrintHQ::MissingPreset> missing_presets;
+                        if (!published_config.published)
+                            missing_presets = OpenPrintHQ::missing_presets(*preset_bundle, config, project_settings);
+
                         auto choise = wxGetApp().app_config->get("no_warn_when_modified_gcodes");
                         if (!published_config.published && (choise.empty() || choise != "true")) {
                             // BBS: first validate the printer
                             // validate the system profiles
                             std::set<std::string> modified_gcodes;
                             int validated = preset_bundle->validate_presets(filename.string(), config, modified_gcodes);
+                            // OpenPrintHQ: one without settings has no G-code to look at. It gets a warning of its own below.
+                            for (const OpenPrintHQ::MissingPreset& preset : missing_presets)
+                                modified_gcodes.erase(preset.name);
+                            if (modified_gcodes.empty())
+                                validated = VALIDATE_PRESETS_SUCCESS;
                             if (validated == VALIDATE_PRESETS_MODIFIED_GCODES) {
                                 std::string warning_message;
                                 warning_message += "\n";
@@ -10731,6 +10746,8 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                             }
                         }
 
+                        ProjectPresets::warn_about_missing(q, missing_presets, silence);
+
                         //always load config
                         {
                             // BBS: save the wipe tower pos in file here, will be used later
@@ -10749,7 +10766,8 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                                     for (std::string& id : ids->values)
                                         id = agent->to_orca_filament_id(id);
                             }
-                            preset_bundle->load_config_model(filename.string(), std::move(config), file_version, &published_config);
+                            preset_bundle->load_config_model(filename.string(), std::move(config), file_version, &published_config,
+                                                             published_config.published ? nullptr : &project_settings);
                             if (config_loaded_out != nullptr)
                                 *config_loaded_out = true;
 
@@ -10797,6 +10815,12 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                                 this->m_pending_published_legacy_process = published_config.print_layout.extruder_ids.empty();
                             }
 
+                            // OpenPrintHQ: a file that doesn't say which plate it is for is on the one its printer starts with.
+                            if (!published_config.published && !project_settings.has("curr_bed_type")) {
+                                const PlateChoice plate = MyPlates::start();
+                                preset_bundle->project_config.set_key_value("curr_bed_type", new ConfigOptionEnum<BedType>(plate.type));
+                                preset_bundle->project_config.set_key_value("build_plate", new ConfigOptionString(plate.plate));
+                            }
                             ConfigOption* bed_type_opt = preset_bundle->project_config.option("curr_bed_type");
                             if (bed_type_opt != nullptr) {
                                 sidebar->plates_follow_printer(true);
@@ -10873,6 +10897,10 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                                     *wipe_tower_x = *file_wipe_tower_x;
                                 if (file_wipe_tower_y)
                                     *wipe_tower_y = *file_wipe_tower_y;
+                                // OpenPrintHQ: and a prime tower that the file has no place for goes where this printer has it.
+                                if (!published_config.published && !project_settings.has("wipe_tower_x"))
+                                    for (int plate = 0; plate < partplate_list.get_plate_count(); ++plate)
+                                        partplate_list.set_default_wipe_tower_pos_for_plate(plate, true);
 
                                 sync_loaded_project_filament_config(proj_cfg);
                             }
