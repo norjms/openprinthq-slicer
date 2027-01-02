@@ -9,6 +9,7 @@
 #include "libslic3r/Memory.hpp"
 #include "GUI_App.hpp"
 #include "OpenPrintHQ/HubApp.hpp"
+#include "OpenPrintHQ/HubUpdates.hpp"
 #include "OpenPrintHQ/HubFiles.hpp"
 #include "OpenPrintHQ/HubPrinters.hpp"
 #ifdef __APPLE__
@@ -1121,8 +1122,7 @@ void GUI_App::post_init()
 
             }
             // OpenPrintHQ: stealth mode only keeps Orca's and Bambu's clouds out, which is always so here.
-            if (app_config->get("check_updates") != "false")
-                this->check_new_version_sf();
+            HubUpdates::start();
             if (!cw_showed)
                 this->check_legacy_user_filament_presets(false);
             const auto cloud_provider = get_printer_cloud_provider();
@@ -6737,8 +6737,22 @@ void maybe_attach_updater_signature(Http& http, const std::string& canonical_que
 
 } // namespace
 
+void GUI_App::prepare_updates() { set_updater_paths(); }
+
+bool GUI_App::install_update(const UpdateCandidate& candidate)
+{
+    m_update_candidate = candidate;
+    return start_in_app_update() && is_closing();
+}
+
 void GUI_App::check_new_version_sf(int by_user)
 {
+    // OpenPrintHQ: OpenPrintHQ/HubUpdates.cpp decides which version, when it goes in and what is said. What follows is
+    // OrcaSlicer's own way and isn't used; the install below, start_in_app_update(), is.
+    if (true) {
+        HubUpdates::look(by_user != 0);
+        return;
+    }
 #ifdef __APPLE__
     // Sparkle runs the check and the install on macOS. The call at the start checks quietly and
     // schedules the daily ones; Help > Check for Updates and a channel change answer in a window.
@@ -7379,8 +7393,25 @@ void GUI_App::set_skip_version(bool skip)
     }
 }
 
+namespace {
+// OpenPrintHQ: an update that goes in with nobody there says what is wrong in the log, not in a window that waits.
+struct UpdateMessage : private boost::noncopyable
+{
+    UpdateMessage(wxWindow* parent, const wxString& message, const wxString& caption, long style)
+    {
+        if (HubUpdates::nobody_is_there())
+            BOOST_LOG_TRIVIAL(warning) << "Update: " << into_u8(message);
+        else
+            window = std::make_unique<MessageDialog>(parent, message, caption, style);
+    }
+    int ShowModal() { return window ? window->ShowModal() : int(wxID_OK); }
+    std::unique_ptr<MessageDialog> window;
+};
+} // namespace
+
 bool GUI_App::start_in_app_update()
 {
+    using MessageDialog = UpdateMessage;
     // Without an asset there is no URL or digest to hand off; the helper would refuse
     // the job. The caller opens the Store or the release page instead.
     if (!can_install_in_app(m_update_candidate, current_install_flavour())) {
@@ -7424,7 +7455,8 @@ bool GUI_App::start_in_app_update()
         install_lock.release();
     };
 
-    const UpdateHandoff handoff = make_update_handoff(m_update_candidate);
+    UpdateHandoff handoff = make_update_handoff(m_update_candidate);
+    HubUpdates::way_back(handoff); // OpenPrintHQ
     // The helper refuses a URL that is not the named asset of an OrcaSlicer release, and it
     // does so after this process has closed. Check the same rule here, while the dialog is open.
     if (!is_release_download_url(handoff.url, handoff.asset_name)) {
@@ -7442,6 +7474,8 @@ bool GUI_App::start_in_app_update()
                           _L("The updater is missing from this installation. Opening the release page instead."),
                           _L("Update"), wxOK | wxICON_WARNING);
         dlg.ShowModal();
+        if (HubUpdates::nobody_is_there()) // OpenPrintHQ
+            return false;
         wxLaunchDefaultBrowser(from_u8(m_update_candidate.release_url));
         // The page has been offered in place of the install, so the dialog is answered.
         return true;

@@ -394,7 +394,9 @@ void HubClient::upload(const std::string& path, const boost::filesystem::path& f
     call.fields   = fields;
     call.progress = std::move(progress);
     call.timeout  = 3600;
+    ++m_transfers;
     send(std::move(call), [this, generation = m_generation, done = std::move(done)](const HubReply& reply) {
+        --m_transfers;
         if (generation == m_generation)
             answered(reply);
         if (done)
@@ -410,7 +412,9 @@ void HubClient::download(const std::string& path, const boost::filesystem::path&
     call.to       = to;
     call.progress = std::move(progress);
     call.timeout  = 3600;
+    ++m_transfers;
     send(std::move(call), [this, generation = m_generation, done = std::move(done)](const HubReply& reply) {
+        --m_transfers;
         if (generation == m_generation)
             answered(reply);
         if (done)

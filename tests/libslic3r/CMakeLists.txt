@@ -35,6 +35,7 @@ add_executable(${_TEST_NAME}_tests
     test_config.cpp
     test_openprinthq_code.cpp
     test_openprinthq_vendor.cpp
+    test_openprinthq_updates.cpp
     test_config_variant_expansion.cpp
     test_fuzzy_skin.cpp
     test_locales_utils.cpp

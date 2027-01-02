@@ -27,8 +27,10 @@ G-code and project files still name OrcaSlicer as their generator, because print
 
 Downloads are on the [releases page](https://github.com/norjms/openprinthq-slicer/releases): a disk image for Macs with Apple
 silicon, an installer for 64-bit Windows and an AppImage for 64-bit Linux. The app looks there for a new version each time it
-starts. On Mac and Windows it installs one when you say so, and refuses one that isn't signed with the project's own key; on
-Linux it opens the download.
+starts, and refuses one that isn't signed with the project's own key. It asks once whether it may update by itself. With that
+on, it installs a new version when nobody has used the app for a while, and opens your project again. With it off, you
+choose: now, at a set time, or skip it. Preferences, Online, Updates has the switch, and which versions you get: **Release**
+(1.0.0), **Beta** (0.2.0) or **Nightly** (0.1.7).
 
 - **Mac:** open the disk image and drag the app to Applications. It is signed, and checked by Apple.
 - **Windows:** the installer doesn't carry Microsoft's approval yet. When Windows says that it protected your PC, press **More info** and then **Run anyway**.

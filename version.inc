@@ -10,7 +10,7 @@ set(SLIC3R_APP_KEY "OrcaSlicer")
 set(OPHQ_APP_NAME "OpenPrintHQ")
 set(OPHQ_BUNDLE_ID "com.openprinthq.desktop")
 set(OPHQ_URL_SCHEME "openprinthq")
-set(OPHQ_VERSION "0.1.5")
+set(OPHQ_VERSION "0.1.6")
 set(OPHQ_REPOSITORY "norjms/openprinthq-slicer")   # its releases on GitHub are where the app gets its updates
 set(OPHQ_EXE_NAME "openprinthq")   # the program file on Windows
 
@@ -51,6 +51,19 @@ orca_signing_pin(ORCA_UPDATER_PUBLISHER "Expected Authenticode signer display na
 set(ORCA_SPARKLE_PUBLIC_KEY "eeTrs39DSN9pxUvthtphVOpL9oq09Ut38elkcw88QBI="
     CACHE STRING "EdDSA public key releases are signed with" FORCE)
 orca_signing_pin(ORCA_SPARKLE_PUBLIC_KEY "EdDSA public key the macOS update feed is signed with")
+# OpenPrintHQ: nightlies, made and published with nobody there, are signed with a key of their own. It is good only for a
+# version whose number makes it a nightly (libslic3r/OpenPrintHQ/Updates.cpp).
+set(OPHQ_NIGHTLY_PUBLIC_KEY "Ib1z5de9vSf6pQCHrK8OA4zRYJv27HzULBEV1OnCdRg=" CACHE STRING "EdDSA public key nightlies are signed with" FORCE)
+orca_signing_pin(OPHQ_NIGHTLY_PUBLIC_KEY "EdDSA public key nightlies are signed with")
+# Sparkle takes an update only if the key inside the new app is the one that signed it, so a version's Mac app carries the key
+# of its own branch. When that differs from the running app's, both have to have the same Apple signature. 0.1.6 is a nightly
+# by its number, but signed with the other key: the versions before it know no other.
+set(OPHQ_SPARKLE_PUBLIC_KEY "${ORCA_SPARKLE_PUBLIC_KEY}")
+# build_win.bat takes the version from the last line of this file that has its name and a space after it, so not here.
+set(_ophq_number "${OPHQ_VERSION}")
+if (OPHQ_NIGHTLY_PUBLIC_KEY AND ORCA_SPARKLE_PUBLIC_KEY AND NOT _ophq_number MATCHES "\\.0$" AND _ophq_number VERSION_GREATER "0.1.6")
+    set(OPHQ_SPARKLE_PUBLIC_KEY "${OPHQ_NIGHTLY_PUBLIC_KEY}")
+endif ()
 
 # The feed the macOS bundle advertises. The default is set first so the pin macro can
 # apply the same environment override as the other values.

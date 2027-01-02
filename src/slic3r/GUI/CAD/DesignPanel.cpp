@@ -12896,6 +12896,15 @@ void DesignPanel::mcp_reset_body_placement(int body)
     if (m_viewport) m_viewport->request_repaint();
 }
 
+void DesignPanel::set_body_placement(int body, const Transform3d& at)
+{
+    sync_body_xform();
+    if (body < 0 || body >= int(m_body_xform.size())) return;
+    m_body_xform[body] = at;
+    feed_bodies();
+    if (m_viewport) m_viewport->request_repaint();
+}
+
 Transform3d DesignPanel::mcp_body_placement(int body) const
 {
     return body >= 0 && body < int(m_body_xform.size()) ? m_body_xform[body] : Transform3d::Identity();

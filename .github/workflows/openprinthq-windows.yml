@@ -1,19 +1,35 @@
 name: Windows installer
 
 # Builds, tests and packs the Windows installer on GitHub's own machines (docs/openprinthq/BUILD.md, step 6).
-# Run by hand it leaves the installer with the run. A tag vVERSION also puts it on that version's release, which
-# stays a draft until the Mac and Linux files and the update signatures are on it too.
+# Run by hand it leaves the installer with the run. The tag of a Release or a Beta (v1.0.0, v0.2.0) also puts it on that
+# version's release, which stays a draft until the Mac and Linux files and the update signatures are on it too. A Nightly
+# is run by hand, by the nightly on alice: with `next`, a second installer of the same code comes out that calls itself the
+# version after, to practice an update to. `practice` builds nothing: it takes the installers of the run it names and the
+# signatures that alice made for them, and updates the last published version to the new one and that one to the next.
 
 on:
   workflow_dispatch:
+    inputs:
+      next:
+        description: "Also build it as this version, for the practice update"
+        default: ""
+      practice:
+        description: "Practice the updates with the installers of this run"
+        default: ""
+      signatures:
+        description: "For the practice: VERSION=SIGNATURE, with spaces between them"
+        default: ""
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]*.[0-9]*.0"]
+    # Only the libraries, and only when they changed: every branch can take them from main's cache, not from another branch's.
+    branches: [main]
+    paths: ["deps/**", "build_win.bat"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-${{ github.ref }}
+  group: windows-${{ github.ref }}-${{ inputs.practice }}
   cancel-in-progress: true
 
 env:
@@ -23,6 +39,7 @@ env:
 jobs:
   deps:
     name: Libraries
+    if: ${{ !inputs.practice }}
     runs-on: windows-2025
     timeout-minutes: 350
     outputs:
@@ -52,6 +69,7 @@ jobs:
   installer:
     name: App and installer
     needs: deps
+    if: ${{ github.event_name != 'push' || github.ref_type == 'tag' }}
     runs-on: windows-2025
     timeout-minutes: 350
     permissions:
@@ -116,6 +134,28 @@ jobs:
           Start-Process (Join-Path $dir 'uninstall.exe') -Wait -ArgumentList '/S', "_?=$dir"
           if (Test-Path $exe) { throw 'the app is still there after it was removed' }
           Get-FileHash $setup[0].FullName | Format-List
+      - name: The version after it
+        if: inputs.next
+        shell: pwsh
+        env:
+          NEXT: ${{ inputs.next }}
+        run: |
+          if ($env:NEXT -notmatch '^\d+\.\d+\.\d+$') { throw 'a version is three numbers' }
+          New-Item -ItemType Directory next | Out-Null
+          $was = Get-Content version.inc -Raw
+          $was -replace 'set\(OPHQ_VERSION "[^"]+"', "set(OPHQ_VERSION `"$env:NEXT`"" | Set-Content version.inc -NoNewline
+          Move-Item build/OpenPrintHQ_Windows_Installer_V*_x64.exe .
+          .\build_win.bat -s -i --installer --arch x64 --build-dir build --deps-dir "$pwd/deps/build" -l -x
+          if ($LASTEXITCODE) { throw 'the version after it did not build' }
+          Move-Item "build/OpenPrintHQ_Windows_Installer_V$($env:NEXT)_x64.exe" next/
+          Move-Item OpenPrintHQ_Windows_Installer_V*_x64.exe build/
+          Set-Content version.inc $was -NoNewline
+      - if: inputs.next
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-next
+          path: next/*.exe
+          if-no-files-found: error
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: build/OpenPrintHQ_Windows_Installer_V*_x64.exe
@@ -130,6 +170,50 @@ jobs:
           name: parts
           path: parts.csv
           if-no-files-found: ignore
+
+  practice:
+    name: Practice the updates
+    if: ${{ inputs.practice }}
+    runs-on: windows-2025
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.practice }}
+      SIGNATURES: ${{ inputs.signatures }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: The installers
+        shell: pwsh
+        run: |
+          if ($env:RUN -notmatch '^\d+$') { throw 'practice is the number of a run' }
+          gh run download $env:RUN --dir got --pattern 'windows-*'
+          gh release download --dir from --pattern 'OpenPrintHQ_Windows_Installer_V*_x64.exe' $(gh release list --exclude-drafts --limit 1 --json tagName -q '.[0].tagName')
+          foreach ($one in $env:SIGNATURES -split '\s+' | Where-Object { $_ }) {
+            $version, $signature = $one -split '=', 2
+            $file = Get-ChildItem got -Recurse -Filter "OpenPrintHQ_Windows_Installer_V${version}_x64.exe"
+            if (@($file).Count -ne 1) { throw "no installer of $version" }
+            New-Item -ItemType Directory "shelf/$version" | Out-Null
+            Copy-Item $file.FullName "shelf/$version/"
+            Set-Content "shelf/$version/$($file.Name).sig" $signature
+          }
+          Get-ChildItem from, shelf -Recurse -File | Select-Object FullName, Length
+      - name: Update, and update again
+        shell: pwsh
+        run: |
+          $steps = (Get-ChildItem shelf | Sort-Object { [version]$_.Name } | ForEach-Object { "to=$($_.Name)" }) -join ','
+          & scripts/openprinthq/check/update_windows.ps1 -From (Get-ChildItem from)[0].FullName -Shelf (Resolve-Path shelf).Path -Python (Get-Command python).Source -Steps $steps
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: practice-logs
+          path: |
+            ~/AppData/Roaming/OpenPrintHQ/log
+            ~/AppData/Local/Temp/ophq-practice-*/*.log
 
   release:
     name: Put it on the draft release

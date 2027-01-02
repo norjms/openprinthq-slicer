@@ -1949,7 +1949,7 @@ void NotificationManager::push_notification(NotificationType type,
                                             std::function<bool(wxEvtHandler*)> callback,
                                             int timestamp)
 {
-	int duration = get_standard_duration(level);
+	int duration = type == NotificationType::AppUpdateReady ? 0 : get_standard_duration(level); // OpenPrintHQ: it goes in with nobody there
     push_notification_data({ type, level, duration, text, hypertext, callback }, timestamp);
 }
 

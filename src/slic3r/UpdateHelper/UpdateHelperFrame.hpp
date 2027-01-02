@@ -126,6 +126,7 @@ private:
     // putting the new version in place, so the half-removed tree is not started
     // again even when its executable is still there.
     bool               m_previous_copy_removed = false;
+    bool               m_put_back = false; // OpenPrintHQ: the version from before is in place again
     // Worker thread only. Set by an install that stopped without failing: the Windows
     // installer outlived its timeout, or the new build is in place but did not start.
     std::string        m_install_notice;

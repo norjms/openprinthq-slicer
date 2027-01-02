@@ -51,7 +51,7 @@ bool apply_update(const UpdateHandoff& handoff,
     return false;
 }
 
-bool launch_detached(const std::string& exe_path, std::string& error)
+bool launch_detached(const std::string& exe_path, std::string& error, [[maybe_unused]] void** watched)
 {
     if (exe_path.empty()) {
         error = "There is no program to start.";
@@ -88,7 +88,10 @@ bool launch_detached(const std::string& exe_path, std::string& error)
         return false;
     }
     ::CloseHandle(process.hThread);
-    ::CloseHandle(process.hProcess);
+    if (watched != nullptr)
+        *watched = process.hProcess;
+    else
+        ::CloseHandle(process.hProcess);
     return true;
 #else
     // posix_spawn reports a failed exec in the child back through its return

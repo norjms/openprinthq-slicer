@@ -19,7 +19,8 @@ installer that GitHub built has a signed statement of the commit and the run it 
   by others keep the signature their makers gave them, or none.
 - Only files built from this repository, by the [Windows installer workflow](.github/workflows/openprinthq-windows.yml) on
   GitHub's own machines, from a version tag.
-- Every release is approved by hand before it is signed.
+- Betas (0.2.0) and Releases (1.0.0) only, each approved by hand before it is signed. A Nightly (0.1.7) is made by machine and
+  does not get this signature.
 
 The parts in the installer and their licenses are in [docs/openprinthq/PARTS.md](docs/openprinthq/PARTS.md). The Mac and Linux
 downloads are not covered. The app's own update check accepts only files signed with the project's own update key, on every
@@ -32,7 +33,9 @@ system.
 | Committers and reviewers | [James Norman](https://github.com/norjms) |
 | Approvers | [James Norman](https://github.com/norjms) |
 
-Changes from anyone else, OrcaSlicer's included, are reviewed before they are merged. Approvers approve each signing request.
+Changes from anyone else are reviewed before they are merged. OrcaSlicer's own nightly is the exception: it is merged by
+machine when it touches nothing of ours and every check passes, and goes out as a Nightly. A Beta or a Release is made from it
+after a review. Approvers approve each signing request.
 
 ## Privacy
 
