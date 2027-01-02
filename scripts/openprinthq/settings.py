@@ -60,6 +60,12 @@ def listed(vendor):
     return {e["sub_path"] for k, v in index.items() if k.endswith("_list") for e in v}
 
 
+def ours(ref):
+    """Whether a tag is a version of ours; a clone can have OrcaSlicer's tags too."""
+    there = subprocess.run(["git", "show", f"{ref}:version.inc"], cwd=r.ROOT, capture_output=True, text=True)
+    return f'OPHQ_VERSION "{ref[1:]}"' in there.stdout
+
+
 def changed(ref):
     """{vendor: its files that differ from `ref`, as paths in its folder}; "" is VENDOR.json itself."""
     out = {}
@@ -110,11 +116,11 @@ def published_list():
 
 def pack(a):
     ref, problems = f"v{a.oldest}", []
-    if not re.fullmatch(r"\d+\.\d+\.\d+", a.oldest) or not git("tag", "--list", ref).strip():
+    if not re.fullmatch(r"\d+\.\d+\.\d+", a.oldest) or not ours(ref):
         sys.exit(f"there is no version {a.oldest} here; git fetch --tags")
     if git("status", "--porcelain", "--", PROFILES).strip():
         sys.exit(f"{PROFILES} has changes that aren't committed")
-    newest = max((t[1:] for t in git("tag", "--list", "v*").split() if re.fullmatch(r"v\d+\.\d+\.\d+", t)), key=number)
+    newest = max((t[1:] for t in git("tag", "--list", "v*").split() if re.fullmatch(r"v\d+\.\d+\.\d+", t) and ours(t)), key=number)
     if subprocess.run(["git", "merge-base", "--is-ancestor", f"v{newest}", "HEAD"], cwd=r.ROOT).returncode:
         sys.exit(f"this is without what {newest} has: make the settings from main")
     news = a.news.read_text().strip()

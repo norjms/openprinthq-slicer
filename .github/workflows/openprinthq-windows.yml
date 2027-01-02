@@ -199,7 +199,7 @@ jobs:
         run: |
           if ($env:RUN -notmatch '^\d+$') { throw 'practice is the number of a run' }
           gh run download $env:RUN --dir got --pattern 'windows-*'
-          gh release download --dir from --pattern 'OpenPrintHQ_Windows_Installer_V*_x64.exe' $(gh release list --exclude-drafts --limit 1 --json tagName -q '.[0].tagName')
+          gh release download --dir from --pattern 'OpenPrintHQ_Windows_Installer_V*_x64.exe' $(gh release list --exclude-drafts --json tagName -q '[.[].tagName | select(startswith("v"))][0]')
           foreach ($one in $env:SIGNATURES -split '\s+' | Where-Object { $_ }) {
             $version, $signature = $one -split '=', 2
             $file = Get-ChildItem got -Recurse -Filter "OpenPrintHQ_Windows_Installer_V${version}_x64.exe"
