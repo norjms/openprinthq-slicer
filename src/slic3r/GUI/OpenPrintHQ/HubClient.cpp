@@ -186,6 +186,7 @@ json HubClient::state() const
         out["name"] = m_desktop.value("name", "");
     out["spools"] = m_desktop.is_object() && m_desktop.value("spools", false);
     out["settings"] = m_desktop.is_object() && m_desktop.value("settings", false);
+    out["any_spool"] = m_desktop.is_object() && m_desktop.value("any_spool", false);
     return out;
 }
 

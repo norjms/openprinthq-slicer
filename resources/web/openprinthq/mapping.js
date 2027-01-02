@@ -7,6 +7,11 @@
   const HEX = /^#?[0-9a-f]{6}/i, letter = (n) => String.fromCharCode(65 + n), tidy = (c) => HEX.test(c || "") ? "#" + c.replace("#", "").slice(0, 6) : "";
   const far = (a, b) => { const x = (c, i) => parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16); return Math.hypot(...[0, 1, 2].map((i) => x(a, i) - x(b, i))); };
   const sameType = (a, b) => a === b || a.startsWith(b + " ") || b.startsWith(a + " ");
+  // Nylons with carbon fiber. A printer's screen often has one name for all of them, and the farm takes one for another too.
+  const NYLON_CF = ["PA-CF", "PA6-CF", "PA11-CF", "PA12-CF", "PAHT-CF"];
+  const alike = (a, b) => sameType(a, b) || [a, b].every((t) => NYLON_CF.includes(t));
+  // Whether the spool a filament prints from is something else than it was sliced for, as far as the printer knows.
+  const differs = (row) => !!row.need.free && !!row.at && !sameType(row.at.type, (row.need.type || "").toUpperCase());
   const ink = (c) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); return .299 * r + .587 * g + .114 * b < 140 ? "#fff" : "#262e30"; };
   const flows = (flow) => flow === "Hybrid" ? ["Standard", "High Flow"] : [flow || "Standard"];
   const fits = (nozzle, need) => !need.size || Math.abs((nozzle.diameter_mm || 0) - need.size) < .05 && flows(need.flow).includes(nozzle.volume_type || "Standard");
@@ -32,8 +37,8 @@
       const key = kind === "ext" && !direct ? title : tool ? "tool" : kind === "ext" ? "ext" : ams;
       if (!units.has(key)) units.set(key, { title, kind, slots: [] });
       units.get(key).slots.push({
-        id: `${ams}.${at}`, ams_id: ams, tray_id: at, kind, place, label, reach: slot.extruders || [], told: !!live, type,
-        state: type ? "filled" : kind === "ext" || kind === "tool" ? "unknown" : "empty",
+        id: `${ams}.${at}`, ams_id: ams, tray_id: at, kind, place, label, reach: slot.extruders || [], told: !!live, exists: !!(live || {}).exists, type,
+        state: type ? "filled" : kind === "ext" || (kind === "tool" && (!live || live.exists !== false)) ? "unknown" : "empty",
         color: tidy(live && live.tray_type ? live.tray_color : own.color) || "#cecece", name: own.name || (live || {}).tray_sub_brands || "",
         remain: live && live.remain > 0 && live.remain <= 100 ? live.remain : 100, left: own.remaining_g,
       });
@@ -49,14 +54,15 @@
     };
   }
 
-  // Why a slot can't print a filament, in OrcaSlicer's words where it has them, or "".
+  // Why a slot can't print a filament, in OrcaSlicer's words where it has them, or "". With `free` (Send to hub, with a hub
+  // that takes it) what is in the slot is the person's business: the plate prints with the settings it was sliced with.
   function why(have, need, slot) {
     const type = (need.type || "").toUpperCase();
     if (slot.kind === "ext" && have.switched) return "External spools are not supported since Filament Track Switch has been installed. If you want to use an external spool, please uninstall it.";
     if (slot.kind === "tool" && !have.moves && slot.tray_id !== need.slot - 1) return `This printer prints filament ${need.slot} on toolhead ${need.slot}.`;
     if (slot.state === "empty") return "Cannot select: No filament loaded in current slot.";
-    if (slot.state === "unknown") return `Cannot select: the slot is empty or undefined. If you want to use this slot, you can install ${need.type} and change slot information on the hub.`;
-    if (!need.any && !sameType(slot.type, type)) return `Cannot select: the filament type(${slot.type}) does not match with the filament type(${need.type}) in the slicing file.`;
+    if (slot.state === "unknown" && !(need.free && (slot.kind === "ext" || !slot.told || slot.exists))) return `Cannot select: the slot is empty or undefined. If you want to use this slot, you can install ${need.type} and change slot information on the hub.`;
+    if (!need.any && !need.free && !sameType(slot.type, type)) return `Cannot select: the filament type(${slot.type}) does not match with the filament type(${need.type}) in the slicing file.`;
     if (slot.kind !== "tool" && need.nozzle !== undefined && slot.reach.length && !slot.reach.includes(need.nozzle)) return `Cannot select: this slot feeds the ${need.nozzle ? "right" : "left"} nozzle, and the filament was sliced for the ${need.nozzle ? "left" : "right"} one.`;
     const nozzle = slot.kind === "tool" ? have.nozzles.find((n) => n.extruder_index === slot.tray_id) : slot.place ? have.places.find((n) => n.id === 15 + slot.place) : null;
     if (nozzle && nozzle.diameter_mm && !fits(nozzle, need)) return `Cannot select: its hotend is ${words(nozzle)}, and the filament was sliced for ${words({ diameter_mm: need.size, volume_type: need.flow })}.`;
@@ -66,16 +72,18 @@
   // OrcaSlicer's match (DevMappingUtil::ams_filament_mapping): the closest color of the same type, the closest pair first,
   // each spool once and an exact color as often as it's asked for. Filaments left over share the closest spool. With near
   // (the sync), a filament shares a closer spool too when no free one is that near to its color: red doesn't turn black.
+  // By itself it takes the same type, or one alike when there is none; `open` is all that can be picked by hand.
   function match(have, needs, picked, share, near) {
     const rows = needs.map((need) => {
       const open = have.slots.filter((s) => !why(have, need, s)), at = open.find((s) => s.id === (picked || {})[need.slot]);
-      return { need, open, at, picked: !!at, off: (s) => far(s.color, color(need.color)) };
+      const type = (need.type || "").toUpperCase(), same = open.filter((s) => need.any || sameType(s.type, type));
+      return { need, open, own: same.length ? same : open.filter((s) => alike(s.type, type)), at, picked: !!at, off: (s) => far(s.color, color(need.color)) };
     });
     const taken = new Set(rows.filter((row) => row.at).map((row) => row.at.id));
-    const lost = (row) => near !== undefined && !row.open.some((s) => !taken.has(s.id) && row.off(s) <= near);
+    const lost = (row) => near !== undefined && !row.own.some((s) => !taken.has(s.id) && row.off(s) <= near);
     for (;;) {
       let best = null;
-      for (const row of rows) if (!row.at) for (const s of row.open) {
+      for (const row of rows) if (!row.at) for (const s of row.own) {
         const off = row.off(s);
         if ((!taken.has(s.id) || (share && (off === 0 || lost(row)))) && (!best || off < best.off)) best = { row, s, off };
       }
@@ -83,7 +91,7 @@
       best.row.at = best.s;
       taken.add(best.s.id);
     }
-    if (share) for (const row of rows) if (!row.at) row.at = [...row.open].sort((a, b) => row.off(a) - row.off(b))[0];
+    if (share) for (const row of rows) if (!row.at) row.at = [...row.own].sort((a, b) => row.off(a) - row.off(b))[0];
     return rows;
   }
 
@@ -116,8 +124,8 @@
   // One filament of the plate: its color and type, the spool it prints from, and the hotend where that is a choice.
   function tile(have, row, plan, open, on) {
     const c = color(row.need.color), at = row.at, nozzle = have ? hotend(have, row, plan) : "";
-    const says = at ? `${row.need.type} prints from ${at.label}, ${at.type}${at.name ? " " + at.name : ""}` : have ? `Nothing picked for ${row.need.type}` : row.need.type;
-    return el("button.fil" + (on ? ".on" : "") + (have && !at ? ".open" : ""), { type: "button", "aria-label": says, title: says, "aria-haspopup": "dialog", disabled: !have, onclick: open },
+    const says = at ? `${row.need.type} prints from ${at.label}, ${at.type || "a spool the printer has no name for"}${at.name ? " " + at.name : ""}` : have ? `Nothing picked for ${row.need.type}` : row.need.type;
+    return el("button.fil" + (on ? ".on" : "") + (have && !at ? ".open" : have && differs(row) ? ".other" : ""), { type: "button", "aria-label": says, title: says, "aria-haspopup": "dialog", disabled: !have, onclick: open },
       el("span.fil-type", { style: `background:${c};color:${ink(c)}` }, row.need.type),
       have ? el("span.fil-row", {}, spool(at ? at.color : "#cecece"), el("b" + (at && at.label.length > 3 ? ".long" : ""), {}, at ? at.label : "-"), svg("8 5", '<path d="M.7.7 4 4 7.3.7" fill="none" stroke="currentColor" stroke-width="1.3"/>', 'width="8" height="5"')) : null,
       nozzle ? el("span.fil-row.fil-hot", {}, svg("14 22", nozzleArt, 'width="14" height="22"'), el("b", {}, nozzle)) : null);
@@ -128,7 +136,7 @@
       el("div.unit-slots", {}, ...unit.slots.map((s) => {
         const no = why(have, row.need, s), on = row.at === s, c = no ? "#eeeeee" : s.color;
         const about = [s.label, s.type, s.name, s.left ? `${Math.round(s.left)} g left` : ""].filter(Boolean).join(", ");
-        return el("button.slot" + (no ? ".no" : ""), { type: "button", "aria-disabled": !!no, "aria-pressed": on, title: no || about, "aria-label": no ? `${about}. ${no}` : about, onclick: () => { if (!no) choose(s); } },
+        return el("button.slot" + (no ? ".no" : ""), { type: "button", "aria-disabled": !!no, "aria-pressed": on, title: no || (row.need.free && !sameType(s.type, (row.need.type || "").toUpperCase()) ? `${about}. Sliced for ${row.need.type}: it prints with the plate's own settings.` : about), "aria-label": no ? `${about}. ${no}` : about, onclick: () => { if (!no) choose(s); } },
           s.kind === "ext" || s.kind === "tool" ? null : el("span.remain", {}, s.type ? el("i", { style: `width:${s.remain}%;background:${s.color}` }) : null),
           el("span.body", { style: `background:${c};color:${no ? "#c4c4c4" : ink(c)}` }, el("b", {}, s.label), el("span", {}, s.state === "filled" ? s.type : s.state === "unknown" ? "?" : "-")),
           on ? el("span.tick", {}, svg("12 10", '<path d="M1.5 5 5 8.2 10.5 1.8" fill="none" stroke="#fff" stroke-width="1.8"/>', 'width="12" height="10"')) : null);
@@ -213,5 +221,5 @@
       el("div.pick", { role: "radiogroup", "aria-label": name }, ...offers[key].map((v) => el("button" + (values[key] === v ? ".on" : ""), { type: "button", role: "radio", "aria-checked": values[key] === v, onclick: () => change(key, v) }, v[0].toUpperCase() + v.slice(1)))));
   });
 
-  window.mapping = { bank, why, match, rackPlan, hotend, tile, popup, hang, close, refill, settings, start, far, sameType };
+  window.mapping = { bank, why, match, rackPlan, hotend, tile, popup, hang, close, refill, settings, start, far, sameType, alike, differs };
 })();
