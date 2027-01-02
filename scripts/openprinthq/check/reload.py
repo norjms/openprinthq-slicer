@@ -174,8 +174,19 @@ def restart():
     time.sleep(1); idle(); time.sleep(.5); return time.time()-t
 def left(): return [os.path.relpath(p,CONF) for p in glob.glob(CONF+"/open-work/*")]
 bad=[]
-def check(name,ignore=(),restart=None):
+# What a project itself holds besides its presets: PresetBundle.cpp's s_project_options, and the names of the presets.
+OF_THE_PROJECT=re.compile(r"(filament_(colou?r.*|multi_colour|is_mixed|mixed_.*|map.*|volume_map|nozzle_map|diameter_map)|(print|printer|filament)_settings_id|inherits_group|different_settings_to_system|"
+    r"flush_(volumes|multiplier).*|wipe_tower_[xy]|wipe_tower_rotation_angle|curr_bed_type|build_plate|prime_volume_mode|nozzle_volume_type|multi_nozzle_diameter_mode|extruder_nozzle_.*|has_filament_switcher|enable_filament_dynamic_map)")
+def from_profiles(a,b):
+    """The settings that a new version's own profiles give another value: neither changed by the user nor the project's own."""
+    f="Metadata/project_settings.config"; x,y=a["file"].get(f),b["file"].get(f)
+    if not x or not y: return []
+    own={k for l in x.get("different_settings_to_system",[]) for k in l.split(";")}
+    return [k for k in sorted(set(x)|set(y)) if x.get(k)!=y.get(k) and k not in own and not OF_THE_PROJECT.fullmatch(k)]
+def check(name,ignore=(),restart=None,other_version=False):
     idle(); a=snap("a"); took=(restart or globals()["restart"])(); b=snap("b"); d=[]
+    if other_version and (new:=from_profiles(a,b)):
+        print("       from the new version's profiles:",", ".join(new)); ignore=(*ignore,*(f"^file/Metadata/project_settings.config/{re.escape(k)}(\\[\\d+\\])?:" for k in new))
     for k in ("objects","plates","filaments","changed printer","changed process","changed filament","project","tab"): d+=list(diff(clean(a[k]),clean(b[k]),k))
     d+=list(diff(a["file"],b["file"],"file")); d=[x for x in d if not any(re.search(i,x) for i in (*ignore,r"extruder_ams_count\[1\]:  ->"))]
     if left(): d.append("left behind: "+str(left()))

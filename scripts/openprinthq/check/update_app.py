@@ -99,7 +99,7 @@ def step(kind, version):
             print("      two windows:", windows(), "the first is", first)
         before = conf()[0]
         if kind == "to":
-            r.check(f"{version} went in, and the project is back", restart=install)
+            r.check(f"{version} went in, and the project is back", restart=install, other_version=True)
         else:
             began = time.time()
             print(f"      it took {install():.0f} s")
