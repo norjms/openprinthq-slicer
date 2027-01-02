@@ -9,6 +9,7 @@ the command that starts the app, APP_CONF its settings folder. Steps, each with 
     alone=0.1.8     comes out, and nobody touches the app: it has to go in by itself after 15 minutes
     broken=0.1.9    a signed file that ends at its start: the version from before is put back and runs
     forged=0.1.9    a file whose signature is wrong: it is not installed
+                    (for a Beta also: one with a good .sig, and a .p7s that is missing or of another certificate)
 """
 import json, os, shutil, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -136,7 +137,7 @@ def step(kind, version):
         except RuntimeError:
             good = True
         why = log("was not downloaded", time.time() - 300)[-1:]
-        good = good and bool(why) and "not signed" in why[0]
+        good = good and bool(why) and any(x in why[0] for x in ("not signed", "no signature"))
         print(("ok  " if good else "NOT ") + "a wrong signature:", why)
         if not good:
             r.bad.append("forged")
