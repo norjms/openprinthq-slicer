@@ -76,8 +76,9 @@ def install():
 def settled(name, version, before):
     now, nulls = conf()
     s = state()
-    # Where a window stood may change. A new version may also have settings that the one before it had not.
-    d = [x for x in diff(before, now, "settings") if "/app/window_" not in x]
+    # Where a window stood may change, and on Windows the updater's note of the file it installed. A new version may also
+    # have settings that the one before it had not.
+    d = [x for x in diff(before, now, "settings") if "/app/window_" not in x and "/app/installed_artifact" not in x]
     new = [x for x in d if ": None -> " in x]
     d = [x for x in d if x not in new]
     if new:
