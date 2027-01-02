@@ -13,6 +13,7 @@
 #include <wx/image.h>
 #include <wx/mstream.h>
 
+#include "HubApp.hpp"
 #include "HubFiles.hpp"
 #include "HubPrinters.hpp"
 #include "libslic3r/AppConfig.hpp"
@@ -33,6 +34,7 @@
 #include "slic3r/GUI/MainFrame.hpp"
 #include "slic3r/GUI/PartPlate.hpp"
 #include "slic3r/GUI/Plater.hpp"
+#include "slic3r/UpdateHelper/ReleaseSignature.hpp"
 #include "slic3r/Utils/NetworkAgent.hpp"
 
 namespace Slic3r { namespace GUI {
@@ -209,7 +211,8 @@ void HubDialog::answer(const json& id, const HubReply& reply)
     json body = reply.json();
     if (body.is_discarded())
         body = nullptr;
-    answer(id, json{{"status", reply.status}, {"body", body}, {"why", reply.ok() ? std::string() : reply.why()}});
+    answer(id, json{{"status", reply.status}, {"body", body}, {"why", reply.ok() ? std::string() : reply.why()},
+                    {"trouble", reply.trouble() == OpenPrintHQ::HubTrouble::None ? "" : reply.trouble() == OpenPrintHQ::HubTrouble::UnknownCertificate ? "certificate" : "other"}});
 }
 
 void HubDialog::on_script_message(const json& payload)
@@ -319,6 +322,8 @@ bool HubConnectDialog::on_command(const std::string& command, const json& payloa
         });
     } else if (command == "finish")
         close(wxID_OK);
+    else if (command == "certificate")
+        wxLaunchDefaultBrowser(HubApp::CERTIFICATE_URL);
     else
         return false;
     return true;
@@ -605,7 +610,7 @@ bool HubFilesDialog::on_command(const std::string& command, const json& payload)
 
 HubAboutDialog::HubAboutDialog(wxWindow* parent) : HubDialog(parent, "about.html", _L("About OpenPrintHQ"), wxSize(760, 560), wxSize(680, 520)) {}
 
-json HubAboutDialog::start() { return json{{"version", OPHQ_VERSION}, {"orca", SoftFever_VERSION}, {"build", build_commit_hash}}; }
+json HubAboutDialog::start() { return json{{"version", OPHQ_VERSION}, {"orca", SoftFever_VERSION}, {"build", build_commit_hash}, {"certificate", Updater::certificate_fingerprint(OPHQ_CERTIFICATE)}}; }
 
 bool HubAboutDialog::on_command(const std::string& command, const json& payload)
 {
@@ -617,7 +622,9 @@ bool HubAboutDialog::on_command(const std::string& command, const json& payload)
         });
     else if (command == "link") {
         const std::string to = word(payload, "to");
-        wxLaunchDefaultBrowser(to == "source" ? "https://github.com/norjms/openprinthq-slicer" : "https://www.orcaslicer.com");
+        wxLaunchDefaultBrowser(to == "source"      ? "https://github.com/" OPHQ_REPOSITORY :
+                                to == "certificate" ? "https://github.com/" OPHQ_REPOSITORY "/blob/main/CODE_SIGNING.md" :
+                                                      "https://www.orcaslicer.com");
     } else
         return false;
     return true;

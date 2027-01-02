@@ -201,10 +201,14 @@ std::string fetch(const UpdateCandidate& found, const std::string& dir, const st
     fs::remove(sig, ec);
     if (const auto got = Updater::HttpDownloader().download(asset.url + ".sig", sig, nullptr, stop, 200); !got.ok)
         return "no signature: " + got.error;
-    const std::string content = read_all(paths.artifact), signature = read_all(sig);
-    const auto        keys    = OpenPrintHQ::update_keys(found.version);
+    const std::string certificate = OpenPrintHQ::update_certificate(found.version), by_certificate = paths.artifact + ".p7s";
+    fs::remove(by_certificate, ec);
+    if (!certificate.empty())
+        if (const auto got = Updater::HttpDownloader().download(asset.url + ".p7s", by_certificate, nullptr, stop, Updater::CERTIFICATE_SIGNATURE_MAX); !got.ok)
+            return "no signature by the certificate: " + got.error;
+    const std::string content = read_all(paths.artifact);
     const bool        whole   = sha256(content) == asset.digest;
-    if (!whole || std::none_of(keys.begin(), keys.end(), [&](const std::string& key) { return Updater::release_signature_valid(content, signature, key); })) {
+    if (!whole || !Updater::made_by_us(content, read_all(sig), OpenPrintHQ::update_keys(found.version), certificate.empty() ? std::string() : read_all(by_certificate), certificate)) {
         discard_download(dir, asset.name);
         return whole ? "the file is not signed by " OPHQ_APP_NAME : "the file is damaged";
     }

@@ -36,6 +36,11 @@ std::string write_setup_code(const std::string& hub, const std::string& secret, 
 // empty when it is none. https unless http is written out.
 std::string hub_address(const std::string& typed);
 
+// Why a hub gave no answer, from what curl said of the request (Http's error text). None: nobody is there.
+enum class HubTrouble { None, UnknownCertificate, Expired, NotYetValid, OtherName, NotSecure };
+
+HubTrouble hub_trouble(const std::string& http_error);
+
 }} // namespace Slic3r::OpenPrintHQ
 
 #endif

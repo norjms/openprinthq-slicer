@@ -33,7 +33,8 @@ choose: now, at a set time, or skip it. Preferences, Online, Updates has the swi
 (1.0.0), **Beta** (0.2.0) or **Nightly** (0.1.7).
 
 - **Mac:** open the disk image and drag the app to Applications. It is signed, and checked by Apple.
-- **Windows:** the installer doesn't carry Microsoft's approval yet. When Windows says that it protected your PC, press **More info** and then **Run anyway**.
+- **Windows:** the installer is signed by this project, not by a publisher that Microsoft knows, so Windows warns about it. When it says
+  that it protected your PC, press **More info** and then **Run anyway**. [CODE_SIGNING.md](CODE_SIGNING.md) says how to check the file first.
 - **Linux:** allow the file to run (`chmod +x`), then open it. It adds itself to the menu. It needs a distribution from 2024 or
   later, such as Ubuntu 24.04, Fedora 39 or Debian 13, with WebKitGTK 4.1, and says what to install when that is missing.
 
@@ -48,10 +49,9 @@ hub, and to GitHub to look for a new version.
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). The project is applying for this, and no release is signed yet.
-
-The Windows installers are built on GitHub's own machines. [CODE_SIGNING.md](CODE_SIGNING.md) says what will be signed, by whom,
-and how to check a download until then. [docs/openprinthq/PARTS.md](docs/openprinthq/PARTS.md) lists every part and its license.
+Betas and Releases are signed with the project's own certificate from version 0.2.0 on. [CODE_SIGNING.md](CODE_SIGNING.md) has its
+fingerprint, the steps to check a download, and what is signed by whom. [docs/openprinthq/PARTS.md](docs/openprinthq/PARTS.md)
+lists every part and its license.
 
 ## Where things are
 
@@ -60,7 +60,8 @@ and how to check a download until then. [docs/openprinthq/PARTS.md](docs/openpri
 - `src/libslic3r/OpenPrintHQ/`: the setup code, and the hub's filaments as a vendor of system profiles.
 - `resources/openprinthq/build_plates.json`: build plates by other makers, with the bed temperatures their makers give and the page
   each comes from; `src/libslic3r/BuildPlates.*` puts them in the sliced file.
-- `scripts/openprinthq/`: the colors, for use again after taking in a new OrcaSlicer, and `release.py`, which signs a release.
+- `scripts/openprinthq/`: the colors, for use again after taking in a new OrcaSlicer, and `release.py` and `sign_windows.sh`, which sign a
+  release. `certificate/` has the certificate's public half.
 
 Build it as OrcaSlicer is built (`README-OrcaSlicer.md`). Each build starts from OrcaSlicer's current nightly:
 `docs/openprinthq/BUILD.md`.

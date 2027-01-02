@@ -309,6 +309,7 @@ async function begin() {
   if (hub.state === "out" || hub.state === "ended") return stop(hub.state === "ended" ? "Your sign-in ended" : "You're signed out", "Sign in to your hub to send. Your plates stay as they are.", "Sign in", () => host.post({ command: "sign_in" }));
   if (!sliced().length && !S.project_only) return stop("Slice a plate first", "There's nothing sliced to send yet.", "Close", host.close);
   const answer = await host.get("/printers");
+  if (!answer.ok && answer.trouble) return stop("Your hub can't be checked", `${answer.why} Nothing was sent.`, "Try again", begin);
   if (!answer.ok) return stop(answer.status === 0 ? "Your hub isn't answering" : "Your hub didn't take this", answer.status === 0 ? `${hub.host} didn't answer. Nothing was sent, and your plates stay as they are.` : answer.why, "Try again", begin);
   printers = answer.body.printers || [];
   show("#stop", false); show("#work", true); show("#go", true);

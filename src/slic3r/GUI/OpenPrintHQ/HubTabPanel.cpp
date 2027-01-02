@@ -237,7 +237,15 @@ void HubTabPanel::on_error(wxWebViewEvent& event)
     if (HubClient::get().known() && event.GetURL().StartsWith(from_u8(HubClient::get().hub())) &&
         (event.GetInt() == wxWEBVIEW_NAV_ERR_CONNECTION || event.GetInt() == wxWEBVIEW_NAV_ERR_NOT_FOUND || event.GetInt() == wxWEBVIEW_NAV_ERR_CERTIFICATE)) {
         m_failed = true;
-        CallAfter([this] { own_page("?away=" + HubClient::get().host()); });
+        // The web view has no word for what is wrong with a certificate; the app's own requests have.
+        const bool certificate = event.GetInt() == wxWEBVIEW_NAV_ERR_CERTIFICATE;
+        CallAfter([this, certificate] {
+            auto trouble = HubClient::get().trouble();
+            if (certificate && trouble == OpenPrintHQ::HubTrouble::None)
+                trouble = OpenPrintHQ::HubTrouble::UnknownCertificate;
+            own_page("?away=" + HubClient::get().host() +
+                     (trouble == OpenPrintHQ::HubTrouble::None ? std::string() : "&why=" + Http::url_encode(hub_trouble_text(trouble))));
+        });
     }
 }
 

@@ -26,7 +26,11 @@ struct HubReply
     bool           ok() const { return status >= 200 && status < 300; }
     nlohmann::json json() const; // null when the body isn't JSON
     std::string    why() const;  // the hub's own words for a refusal, or that it did not answer; UTF-8
+    // Somebody is at the address, and the app can't be sure that it is the hub: why() says what is wrong.
+    OpenPrintHQ::HubTrouble trouble() const { return status == 0 ? OpenPrintHQ::hub_trouble(error) : OpenPrintHQ::HubTrouble::None; }
 };
+// What a person reads about it. For None: that the hub isn't answering.
+std::string hub_trouble_text(OpenPrintHQ::HubTrouble trouble);
 using HubDone     = std::function<void(const HubReply&)>;
 using HubProgress = std::function<void(int percent)>;
 
@@ -42,6 +46,8 @@ public:
     bool signed_in() const { return known() && !m_key.empty() && !m_ended; }
     // The last request reached the hub.
     bool reachable() const { return m_reachable; }
+    // When it didn't: what stood in the way.
+    OpenPrintHQ::HubTrouble trouble() const { return m_trouble; }
     bool ended() const { return m_ended; }
 
     const std::string& hub() const { return m_hub; }       // https://host[:port]
@@ -52,7 +58,7 @@ public:
     bool               desktop() const { return m_desktop.is_object(); }
 
     // What the app's pages show of the sign-in: {state: "none|in|out|ended|away", hub, host, person, team, may: {...},
-    // desktop: bool}
+    // desktop: bool, why: what to say about a hub that is away}
     nlohmann::json state() const;
 
     // Asks the hub who this is and what it can do; EVT_HUB_CHANGED when that changed.
@@ -104,6 +110,7 @@ private:
     std::string    m_hub, m_key, m_person, m_install;
     nlohmann::json m_me, m_desktop;
     bool           m_ended{false}, m_reachable{true};
+    OpenPrintHQ::HubTrouble m_trouble{OpenPrintHQ::HubTrouble::None};
     int            m_browser_serial{0};
     int            m_transfers{0};
     int            m_generation{0}; // a sign-in's number: an answer to an older one's request changes nothing

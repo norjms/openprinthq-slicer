@@ -98,9 +98,14 @@ Unicode true
 
 ; The top-level names of the stage, plus the uninstaller, one per line. The
 ; uninstaller removes exactly these, so it never touches another file in a folder
-; the user chose. "dir" runs through cmd, as every !system on Windows does.
+; the user chose. "dir" runs through cmd, as every !system on Windows does. OpenPrintHQ: a signed installer is packed on
+; Linux, where the key is (scripts/openprinthq/sign_windows.sh).
 !tempfile PAYLOAD_LIST
-!system '(dir /b /a "${STAGE}" & echo ${UNINST_EXE})>"${PAYLOAD_LIST}"' = 0
+!ifdef NSIS_WIN32_MAKENSIS
+  !system '(dir /b /a "${STAGE}" & echo ${UNINST_EXE})>"${PAYLOAD_LIST}"' = 0
+!else
+  !system '(ls -A "${STAGE}"; echo ${UNINST_EXE})>"${PAYLOAD_LIST}"' = 0
+!endif
 
 Name "${APP_NAME}"
 OutFile "${OUTFILE}"

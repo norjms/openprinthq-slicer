@@ -5,12 +5,14 @@
 <div class="words"><div><h1>OpenPrintHQ</h1><p class="muted">Desktop app, version <span id="version"></span></p></div>
 <p>Based on OrcaSlicer. OrcaSlicer does the slicing. OpenPrintHQ is a separate project, not made or endorsed by the OrcaSlicer team.</p>
 <p class="small muted">OrcaSlicer is based on Bambu Studio by BambuLab, PrusaSlicer by Prusa Research and Slic3r by Alessandro Ranellucci and the RepRap community. It also has work from SuperSlicer by Merill and CuraSlicer by Ultimaker.</p>
-<p class="small muted">Copyright 2026 OrcaSlicer Pte Ltd and contributors. Changes copyright 2026 Norman Networks. Free software under the GNU AGPL, version 3. It comes with no warranty.</p></div></main>
+<p class="small muted">Copyright 2026 OrcaSlicer Pte Ltd and contributors. Changes copyright 2026 Norman Networks. Free software under the GNU AGPL, version 3. It comes with no warranty.</p>
+<p class="small muted">New versions are taken only with this project's signatures. Betas and Releases are also signed with its certificate, SHA-256 fingerprint:<br><code id="certificate" style="user-select:text;overflow-wrap:anywhere"></code><br><button class="plain" id="check" style="padding:4px 0">How to check a download</button></p></div></main>
 <footer><button id="license">License info</button><button id="source">Source code</button><button id="orca">OrcaSlicer website</button><span class="grow"></span><button class="main" id="close">Close</button></footer>
 <script>
-host.on("start", (message) => { $("#version").textContent = message.version; $("#built").textContent = `Built on OrcaSlicer ${message.orca}`; });
+host.on("start", (message) => { $("#version").textContent = message.version; $("#built").textContent = `Built on OrcaSlicer ${message.orca}`; $("#certificate").textContent = message.certificate; });
 $("#license").onclick = () => host.post({ command: "license" });
 $("#source").onclick = () => host.post({ command: "link", to: "source" });
+$("#check").onclick = () => host.post({ command: "link", to: "certificate" });
 $("#orca").onclick = () => host.post({ command: "link", to: "orca" });
 $("#close").onclick = () => host.close();
 </script></body></html>

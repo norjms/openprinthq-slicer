@@ -72,8 +72,8 @@ async function load() {
   busy = true; draw();
   const got = await host.get("/desktop/projects");
   busy = false;
-  if (!got.ok && S.mode === "save") { $("#foot").textContent = got.status === 0 ? "Your hub isn't answering. You can save to this computer." : got.why; $("#foot").className = "small warn"; savePage(); return; }
-  if (!got.ok) { draw(); $("#list").replaceChildren(el("div.empty", {}, el("p.warn", {}, got.status === 0 ? "Your hub isn't answering." : got.why), el("button", { type: "button", style: "margin-top:14px", onclick: load }, "Try again"))); return; }
+  if (!got.ok && S.mode === "save") { $("#foot").textContent = got.status === 0 ? `${got.why} You can save to this computer.` : got.why; $("#foot").className = "small warn"; savePage(); return; }
+  if (!got.ok) { draw(); $("#list").replaceChildren(el("div.empty", {}, el("p.warn", {}, got.why), el("button", { type: "button", style: "margin-top:14px", onclick: load }, "Try again"))); return; }
   rows = got.body.projects; draw();
   if (S.mode === "save") savePage();
 }

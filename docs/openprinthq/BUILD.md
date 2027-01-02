@@ -103,14 +103,22 @@ own. The number is also the branch: x.0.0 is a Release, x.y.0 a Beta and anythin
 | Windows | the workflow "Windows installer" on GitHub (below) | `OpenPrintHQ_Windows_Installer_V<version>_x64.exe` |
 | Linux | `./build_linux.sh -g -sirlL` | `OpenPrintHQ_Linux_V<version>_x64.AppImage` |
 
-Windows is built only on GitHub's own machines, by `.github/workflows/openprinthq-windows.yml`, because the project that signs it
-accepts nothing else. The workflow builds the libraries (kept for the next run until `deps/` changes), the app and its tests, runs
+Windows is built only on GitHub's own machines, by `.github/workflows/openprinthq-windows.yml`, so that anyone can see what it was
+built from. The workflow builds the libraries (kept for the next run until `deps/` changes), the app and its tests, runs
 the tests, packs the installer, installs, starts and removes it, and lists every program file in it. By hand:
 
     gh workflow run openprinthq-windows.yml
 
 leaves the installer with the run, to try before the release. The tag `v<version>`, pushed on the commit that all three are built
-from, runs it again and puts the installer on that version's draft release. A tag that isn't `OPHQ_VERSION` stops there. When a
+from, runs it again. A tag that isn't `OPHQ_VERSION` stops there. That installer is not the one that is published: the certificate's
+key is not on GitHub, so the run also leaves `windows-programs.zip`, what the installer installs. With a checkout at the same commit:
+
+    gh run download RUN --name windows-programs
+    gh attestation verify windows-programs.zip --repo norjms/openprinthq-slicer --source-digest COMMIT
+    scripts/openprinthq/sign_windows.sh windows-programs.zip KEY FOLDER
+
+signs our three programs, packs them with the uninstaller, signs the installer and looks at all of it once more. Test that
+installer, not the workflow's. When a
 library in `deps/` or `deps_src/` is new or gone, `docs/openprinthq/PARTS.md` changes with it.
 
 Linux is an AppImage: one file for every distribution instead of a package for each, and the kind the app's own update
@@ -131,7 +139,7 @@ before back, and Sparkle keeps the old app until the new one is in. A file with 
 |---|---|
 | Looks | at each start, and with "Update by itself" about every hour (`HubUpdates.cpp`) |
 | Takes | the newest version of its branch from GitHub's list of releases: Release, Beta (and Release), or Nightly (all three) |
-| Checks | the checksum, and the signature with the key in `version.inc`. The key for nightlies counts for a nightly's number alone |
+| Checks | the checksum, and the signature with the key in `version.inc`. The key for nightlies counts for a nightly's number alone. A Beta and a Release need the certificate's signature too (`NAME.p7s`, `ReleaseSignature.hpp`) |
 | Installs by itself | when nobody has used the app for 15 minutes, nothing runs in it and no window waits for an answer; at a time that was set, after two minutes |
 | Keeps what is open | `OpenWork.cpp`: a copy in the settings folder, opened again after the restart and then removed. One that doesn't open is kept, and the app says where |
 | Puts it in | Mac: Sparkle, told by `MacSparkle.mm`. Windows: OrcaSlicer's helper with the installer. Linux: the AppImage is replaced in one step |
@@ -151,9 +159,16 @@ Before it goes out, look through the files, the notes and the update feed for an
 the addresses of anyone's hub or printers. A Mac disk image signed with a personal certificate shows its owner's mail
 address, so it is never the one that is published.
 
-The Windows installer is on the draft release already (step 6). Take it from there, and sign and add the rest:
+Put the three downloads in one folder, the Windows one from `sign_windows.sh`, sign them and make the release from what is in the folder
+then:
 
     python3 scripts/openprinthq/release.py --help
+
+A Beta or a Release needs two keys there: the one for updates, and the certificate's (`CODE_SIGNING.md`). Afterwards follow the steps
+under "Check a download" on that page, with the files as GitHub serves them.
+
+When the certificate is replaced, put the new one in `certificate/openprinthq.crt` with a version that is still signed with the old one: the
+apps in use know only the old one. Its fingerprint is in `CODE_SIGNING.md` and in a unit test.
 
 A Beta and a Nightly are marked as a pre-release on GitHub, so that "Latest" stays with the newest Release. The one
 exception is 0.1.6, the first version with the three branches: 0.1.5 and older take only what isn't a pre-release. About a

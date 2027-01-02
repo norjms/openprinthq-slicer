@@ -42,6 +42,11 @@ elseif (APPLE)
     -DCURL_USE_OPENSSL:BOOL=ON
 
     -DCURL_CA_PATH:STRING=none
+    # OpenPrintHQ: a request with CURLSSLOPT_NATIVE_CA trusts what this Mac trusts, so also the certificate of a hub that
+    # is used at home only, once its owner has put it in the keychain. Every other request keeps the bundle it had, which
+    # curl looks for by itself only without this.
+    -DUSE_APPLE_SECTRUST:BOOL=ON
+    -DCURL_CA_BUNDLE:STRING=/etc/ssl/cert.pem
   )
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(_curl_platform_flags 

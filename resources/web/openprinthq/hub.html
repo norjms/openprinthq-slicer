@@ -6,6 +6,6 @@
 <script>
 const why = new URLSearchParams(location.search), away = why.get("away"), again = why.get("again");
 if (again) { $("#title").textContent = "Connect once more"; $("#note").textContent = `Then ${again} opens here without asking you to sign in, until you disconnect this computer.`; $("#go").textContent = "Connect"; }
-if (away) { $("#title").textContent = "Your hub isn't answering"; $("#note").textContent = `${away} didn't open. Your slicing work isn't affected.`; $("#go").textContent = "Try again"; }
+if (away) { $("#title").textContent = why.get("why") ? "Your hub can't be checked" : "Your hub isn't answering"; $("#note").textContent = `${why.get("why") || `${away} didn't open.`} Your slicing work isn't affected.`; $("#go").textContent = "Try again"; }
 $("#go").onclick = () => host.post({ command: away ? "again" : "connect" });
 </script></body></html>
