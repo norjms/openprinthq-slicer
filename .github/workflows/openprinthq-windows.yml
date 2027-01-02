@@ -135,6 +135,13 @@ jobs:
           Start-Process (Join-Path $dir 'uninstall.exe') -Wait -ArgumentList '/S', "_?=$dir"
           if (Test-Path $exe) { throw 'the app is still there after it was removed' }
           Get-FileHash $setup[0].FullName | Format-List
+      - name: The programs in it, to be signed
+        shell: pwsh # before the version after it, which puts its own programs there
+        run: |
+          Push-Location build/installer-stage
+          7z a -tzip -mx=5 ../../windows-programs.zip * | Select-Object -Last 3
+          if ($LASTEXITCODE) { throw 'the programs could not be packed' }
+          Pop-Location
       - name: The version after it
         if: inputs.next
         shell: pwsh
@@ -157,13 +164,6 @@ jobs:
           name: windows-next
           path: next/*.exe
           if-no-files-found: error
-      - name: The programs in it, to be signed
-        shell: pwsh
-        run: |
-          Push-Location build/installer-stage
-          7z a -tzip -mx=5 ../../windows-programs.zip * | Select-Object -Last 3
-          if ($LASTEXITCODE) { throw 'the programs could not be packed' }
-          Pop-Location
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: |
