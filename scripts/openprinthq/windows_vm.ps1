@@ -2,10 +2,10 @@
 #   windows_vm.ps1 -Commit SHA [-Next 0.2.2] [-Programs]     builds, tests, installs, starts and removes that commit
 #   windows_vm.ps1 -Practice -From INSTALLER -Shelf FOLDER    updates INSTALLER's version to each one in FOLDER, in order
 # What comes out is in WORK\out: the installer, with -Next one of the same code that calls itself that version, and with
-# -Programs windows-programs.zip for sign_windows.sh. The libraries stay until deps/ changes. The machine has
+# -Programs windows-programs.zip for sign_windows.sh. Everything compiles anew, unless -Keep goes on from the last build. The libraries stay until deps/ changes. The machine has
 # Microsoft's compiler, where GitHub's has clang-cl. No key is ever here. Don't run it on a computer where somebody uses the
 # app: it removes the installed one, and the practice edits the hosts file while it runs.
-param([string]$Commit, [string]$Next, [switch]$Programs, [switch]$Practice, [string]$From, [string]$Shelf,
+param([string]$Commit, [string]$Next, [switch]$Programs, [switch]$Keep, [switch]$Practice, [string]$From, [string]$Shelf,
       [string]$Work = 'C:\ophq\nightly', [string]$Url = 'https://github.com/norjms/openprinthq-slicer.git', [int]$Jobs = 20)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $src = "$Work\src"; $out = "$Work\out"; $conf = "$env:APPDATA\OpenPrintHQ"; $kept = "$Work\OpenPrintHQ.kept"
@@ -70,7 +70,7 @@ try {
       }
     }
   }
-  if (Test-Path build) { Remove-Item -Recurse -Force build }
+  if ((Test-Path build) -and -not $Keep) { Remove-Item -Recurse -Force build }
   $version = (Select-String version.inc -Pattern 'set\(OPHQ_VERSION "(.+)"\)').Matches[0].Groups[1].Value
   Step "$version with its tests and the installer" {
     $env:ORCA_BUILD_TIMESTAMP = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
