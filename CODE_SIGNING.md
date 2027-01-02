@@ -58,10 +58,11 @@ a Release the certificate's as well. It has the certificate built in, and **Help
 - A Nightly (0.1.7) is made by machine and doesn't get this signature, only that of the update key for nightlies. That key counts
   for a nightly's number alone.
 
-The Windows programs are built and tested on GitHub's own machines, by the
-[Windows installer workflow](.github/workflows/openprinthq-windows.yml). They are signed and packed afterwards on the project's own
-computer ([scripts/openprinthq/sign_windows.sh](scripts/openprinthq/sign_windows.sh)), after a check of GitHub's signed statement
-that they came from the version's commit. The certificate's private key is kept there, encrypted, and never goes to GitHub.
+The Windows programs of 0.2.0 were built and tested on GitHub's own machines. Later versions are built and tested on the project's own
+Windows build machine, or by the [Windows installer workflow](.github/workflows/openprinthq-windows.yml) on GitHub when that machine can't be
+used; then GitHub's signed statement that they came from the version's commit is checked first. Either way they are signed and packed
+on another computer of the project ([scripts/openprinthq/sign_windows.sh](scripts/openprinthq/sign_windows.sh)). The certificate's
+private key is kept there, encrypted, and is neither on the build machine nor at GitHub.
 The parts in the installer and their licenses are in [docs/openprinthq/PARTS.md](docs/openprinthq/PARTS.md).
 
 ## Team
