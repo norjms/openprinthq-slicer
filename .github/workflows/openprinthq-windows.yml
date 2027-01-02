@@ -1,8 +1,9 @@
 name: Windows installer
 
 # Builds, tests and packs the Windows installer on GitHub's own machines (docs/openprinthq/BUILD.md, step 6).
-# Run by hand it leaves the installer with the run. The tag of a Release or a Beta (v1.0.0, v0.2.0) also puts it on that
-# version's release, which stays a draft until the Mac and Linux files and the update signatures are on it too. A Nightly
+# It leaves the installer with the run, and the programs in it as `windows-programs`. The tag of a Release or a Beta (v1.0.0,
+# v0.2.0) runs it too: from those programs scripts/openprinthq/sign_windows.sh packs the installer that is published, signed
+# with the project's certificate, whose key GitHub doesn't have. A Nightly
 # is run by hand, by the nightly on alice: with `next`, a second installer of the same code comes out that calls itself the
 # version after, to practice an update to. `practice` builds nothing: it takes the installers of the run it names and the
 # signatures that alice made for them, and updates the last published version to the new one and that one to the next.
@@ -156,9 +157,24 @@ jobs:
           name: windows-next
           path: next/*.exe
           if-no-files-found: error
+      - name: The programs in it, to be signed
+        shell: pwsh
+        run: |
+          Push-Location build/installer-stage
+          7z a -tzip -mx=5 ../../windows-programs.zip * | Select-Object -Last 3
+          if ($LASTEXITCODE) { throw 'the programs could not be packed' }
+          Pop-Location
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
-          subject-path: build/OpenPrintHQ_Windows_Installer_V*_x64.exe
+          subject-path: |
+            build/OpenPrintHQ_Windows_Installer_V*_x64.exe
+            windows-programs.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-programs
+          path: windows-programs.zip
+          compression-level: 0
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows-installer
@@ -214,22 +230,3 @@ jobs:
           path: |
             ~/AppData/Roaming/OpenPrintHQ/log
             ~/AppData/Local/Temp/ophq-practice-*/*.log
-
-  release:
-    name: Put it on the draft release
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: installer
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: windows-installer
-      - run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "OpenPrintHQ ${GITHUB_REF_NAME#v}" --notes "Not finished yet."
-          if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft -q .isDraft)" != true ]; then echo "$GITHUB_REF_NAME is published already"; exit 1; fi
-          gh release upload "$GITHUB_REF_NAME" OpenPrintHQ_Windows_Installer_V*_x64.exe --clobber

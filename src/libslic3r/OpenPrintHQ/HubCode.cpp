@@ -212,6 +212,25 @@ HubInvite read_invite(const std::string& text)
     return out;
 }
 
+HubTrouble hub_trouble(const std::string& http_error)
+{
+    const auto says = [&http_error](const char* words) { return http_error.find(words) != std::string::npos; };
+    // CURLE_PEER_FAILED_VERIFICATION; the reason is OpenSSL's, or curl's own for the name.
+    if (says("[Error 60]")) {
+        if (says("has expired"))
+            return HubTrouble::Expired;
+        if (says("not yet valid"))
+            return HubTrouble::NotYetValid;
+        if (says("does not match") || says("no alternative certificate subject name"))
+            return HubTrouble::OtherName;
+        return HubTrouble::UnknownCertificate;
+    }
+    // CURLE_SSL_CONNECT_ERROR with something there that speaks another language. Cut off halfway is not that.
+    if (says("[Error 35]") && (says("wrong version number") || says("packet length too long") || says("http request") || says("unknown protocol") || says("record layer failure")))
+        return HubTrouble::NotSecure;
+    return HubTrouble::None;
+}
+
 std::string write_setup_code(const std::string& hub, const std::string& secret, const std::string& fingerprint)
 {
     const std::string address = hub_address(hub);

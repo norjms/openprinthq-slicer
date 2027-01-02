@@ -103,5 +103,10 @@
     "state": "in",
     "at": "dffa5dc28e",
     "why": "The command line, which slices on the hub, can switch a Bambu Lab project to the H3C and P3C. Only it reads these lists."
+  },
+  "18920": {
+    "state": "out",
+    "at": "938939d893",
+    "why": "Two filament profiles for the U1 (SUNLU PETG 2.0, INSLOGIC TPU 95A), still a draft: its author has not printed the cooling that it sets. Nothing in it breaks anything; look again when it is out of draft."
   }
 }

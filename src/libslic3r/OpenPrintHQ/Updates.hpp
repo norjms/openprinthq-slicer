@@ -28,6 +28,9 @@ bool        has_branch(const std::string& releases_json, UpdateBranch branch);
 // The public keys a version may be signed with, one of them. Nightlies are signed with nobody there, by a key of their
 // own that is good for nothing else: a version numbered as a Beta or a Release needs the first one.
 std::vector<std::string> update_keys(const std::string& version);
+// The certificate (PEM) whose signature a version needs beside that one. Empty for a Nightly, which has none: the
+// certificate's key is used by hand only.
+std::string              update_certificate(const std::string& version);
 // The version in the name of a release's file, such as OpenPrintHQ_Linux_AppImage_Ubuntu2404_V0.1.6.AppImage.
 std::string version_in_file_name(const std::string& name);
 

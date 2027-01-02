@@ -93,10 +93,24 @@ void later(int ms, std::function<void()> work)
 
 json HubReply::json() const { return nlohmann::json::parse(body, nullptr, false); }
 
+std::string hub_trouble_text(OpenPrintHQ::HubTrouble trouble)
+{
+    using Trouble = OpenPrintHQ::HubTrouble;
+    switch (trouble) {
+    case Trouble::UnknownCertificate: return _u8L("This computer doesn't trust your hub's certificate yet. Install the certificate on this computer, then try again.");
+    case Trouble::Expired: return _u8L("Your hub's certificate has run out. Renew it on the hub, and check that this computer's date is right.");
+    case Trouble::NotYetValid: return _u8L("Your hub's certificate isn't valid yet. Check that this computer's date and time are right.");
+    case Trouble::OtherName: return _u8L("The certificate at this address is for another name. Use the address that your browser shows when your hub is open.");
+    case Trouble::NotSecure: return _u8L("Something answers at this address, but not over a secure connection. Check the address and its port.");
+    case Trouble::None: break;
+    }
+    return _u8L("Your hub isn't answering.");
+}
+
 std::string HubReply::why() const
 {
     if (status == 0)
-        return _u8L("Your hub isn't answering.");
+        return hub_trouble_text(trouble());
     const nlohmann::json reply = json();
     if (reply.is_object()) {
         const auto detail = reply.find("detail");
@@ -176,6 +190,8 @@ json HubClient::state() const
     const char* state = !known() ? "none" : m_ended ? "ended" : m_key.empty() ? "out" : !m_reachable ? "away" : "in";
     json        out{{"state", state}, {"hub", m_hub}, {"host", host()}, {"person", m_person}, {"desktop", desktop()},
                     {"computer", computer()}, {"version", OPHQ_VERSION}, {"known", m_me.is_object()}};
+    if (!m_reachable)
+        out["why"] = hub_trouble_text(m_trouble), out["trouble"] = m_trouble != OpenPrintHQ::HubTrouble::None;
     out["may"] = {{"queue", may("farm_queue")}, {"control", may("farm_control")}};
     if (m_me.is_object()) {
         if (const auto team = m_me.find("team"); team != m_me.end() && team->is_object())
@@ -280,6 +296,7 @@ void HubClient::keep(const std::string& hub, const std::string& key, const std::
     m_desktop   = nullptr;
     m_ended     = false;
     m_reachable = true;
+    m_trouble   = OpenPrintHQ::HubTrouble::None;
     setting("hub", m_hub);
     setting("person", m_person);
     store_key(key);
@@ -356,12 +373,13 @@ void HubClient::answered(const HubReply& reply)
     const bool ended     = reply.status == 401;
     // A 502 is also the hub's word that its farm did not answer; a page shows that where it matters.
     const bool away = reply.status == 0;
-    if (ended == m_ended && away == !m_reachable)
+    if (ended == m_ended && away == !m_reachable && reply.trouble() == m_trouble)
         return;
     if (!ended && m_ended && !reachable)
         return;
     m_ended     = ended;
     m_reachable = !away;
+    m_trouble   = reply.trouble();
     changed();
 }
 

@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Sign the files of an OpenPrintHQ release and write what the app's updater reads.
 
-    release.py KEY.pem NOTES.md FOLDER --mac-build 202612251200
+    release.py KEY.pem NOTES.md FOLDER --mac-build 202612251200 --certificate-key openprinthq-code-signing.key
 
 FOLDER holds the release's downloads (.dmg, .exe, .AppImage) and nothing else. Next to each this writes NAME.sig, the Ed25519
 signature over the file's exact bytes, and for the folder:
 
     appcast.xml   what the Mac app hands to Sparkle, and appcast.xml.sig
     SHA256SUMS
+
+A Beta and a Release are signed with the project's certificate too (CODE_SIGNING.md): NAME.p7s beside each of these files, and the
+certificate itself. --certificate-key is its private key, encrypted, with the passphrase in the file beside it that ends in
+.pass. A Nightly has neither, and the app asks it for neither. The Windows installer has to carry the certificate's signature
+inside already: sign_windows.sh.
 
 Attach everything to the GitHub release vVERSION; NOTES.md is its text. The apps read GitHub's own list of releases and
 take the file for their computer and its .sig from there. The number says which branch a version is in: x.0.0 Release,
@@ -22,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION_INC = (ROOT / "version.inc").read_text()
+CERTIFICATE = ROOT / "certificate" / "openprinthq.crt"
 
 
 def setting(name):
@@ -36,6 +42,15 @@ def sign(key, path):
     with tempfile.NamedTemporaryFile() as out:
         openssl("pkeyutl", "-sign", "-rawin", "-inkey", str(key), "-in", str(path), "-out", out.name)
         return base64.b64encode(Path(out.name).read_bytes()).decode()
+
+
+def certificate_sign(key, path):
+    """NAME.p7s: the certificate's signature over the file, apart from it (CMS, DER)."""
+    out = path.with_name(path.name + ".p7s")
+    openssl("cms", "-sign", "-binary", "-outform", "DER", "-md", "sha256", "-signer", str(CERTIFICATE), "-inkey", str(key),
+            "-passin", f"file:{key.with_suffix('.pass')}", "-in", str(path), "-out", str(out))
+    openssl("cms", "-verify", "-binary", "-inform", "DER", "-in", str(out), "-content", str(path), "-certfile", str(CERTIFICATE),
+            "-nointern", "-noverify", "-out", "/dev/null")
 
 
 def notes_html(text):
@@ -68,6 +83,7 @@ def main():
     ap.add_argument("folder", type=Path)
     ap.add_argument("--mac-build", required=True)
     ap.add_argument("--from", dest="base", help="for a practice: where the release's files are instead of on GitHub")
+    ap.add_argument("--certificate-key", type=Path, help="the certificate's private key; a Beta and a Release need it")
     a = ap.parse_args()
     version, repo = setting("OPHQ_VERSION"), setting("OPHQ_REPOSITORY")
     public = base64.b64encode(openssl("pkey", "-in", str(a.key), "-pubout", "-outform", "DER")[-32:]).decode()
@@ -75,6 +91,10 @@ def main():
     nightly = not version.endswith(".0") and tuple(map(int, version.split("."))) > (0, 1, 6)
     if public != setting("OPHQ_NIGHTLY_PUBLIC_KEY" if nightly else "ORCA_SPARKLE_PUBLIC_KEY"):
         sys.exit(f"{version} can't be signed with this key: version.inc names another")
+    if nightly or version == "0.1.6":
+        a.certificate_key = None
+    elif not a.certificate_key:
+        sys.exit(f"{version} is signed with the certificate too: --certificate-key")
     files = sorted(p for p in a.folder.iterdir() if p.suffix in (".dmg", ".exe", ".AppImage"))
     wrong = [p.name for p in files if f"_V{version}" not in p.name]
     if not files or wrong:
@@ -109,6 +129,10 @@ def main():
     (a.folder / "appcast.xml.sig").write_text(sign(a.key, a.folder / "appcast.xml") + "\n")
     sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in files)
     (a.folder / "SHA256SUMS").write_text(sums)
+    if a.certificate_key:
+        for p in [*files, a.folder / "appcast.xml", a.folder / "SHA256SUMS"]:
+            certificate_sign(a.certificate_key, p)
+        (a.folder / "OpenPrintHQ-certificate.crt").write_bytes(CERTIFICATE.read_bytes())
     print(sums, end="")
 
 

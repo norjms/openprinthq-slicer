@@ -65,6 +65,13 @@ if (OPHQ_NIGHTLY_PUBLIC_KEY AND ORCA_SPARKLE_PUBLIC_KEY AND NOT _ophq_number MAT
     set(OPHQ_SPARKLE_PUBLIC_KEY "${OPHQ_NIGHTLY_PUBLIC_KEY}")
 endif ()
 
+# OpenPrintHQ: the project's own certificate (CODE_SIGNING.md). A Beta and a Release are signed with it as well, and the app
+# takes one only with both signatures. It goes into the program as a C string.
+set(OPHQ_CERTIFICATE_FILE "${CMAKE_CURRENT_LIST_DIR}/certificate/openprinthq.crt")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${OPHQ_CERTIFICATE_FILE}")
+file(READ "${OPHQ_CERTIFICATE_FILE}" OPHQ_CERTIFICATE)
+string(REGEX REPLACE "\r?\n" "\\\\n" OPHQ_CERTIFICATE "${OPHQ_CERTIFICATE}")
+
 # The feed the macOS bundle advertises. The default is set first so the pin macro can
 # apply the same environment override as the other values.
 set(ORCA_SPARKLE_FEED_URL "https://github.com/${OPHQ_REPOSITORY}/releases/latest/download/appcast.xml"

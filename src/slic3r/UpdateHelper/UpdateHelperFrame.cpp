@@ -637,15 +637,16 @@ bool UpdateHelperFrame::verify_artifact(const fs::path& path, std::string& error
         out.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
         return !in.bad() && !out.empty();
     };
-    std::string content, signature;
-    if (!read_all(path, content) || !read_all(fs::path(path.string() + ".sig"), signature)) {
+    const std::string version = OpenPrintHQ::version_in_file_name(m_handoff.asset_name), certificate = OpenPrintHQ::update_certificate(version);
+    std::string       content, signature, by_certificate;
+    if (!read_all(path, content) || !read_all(fs::path(path.string() + ".sig"), signature) ||
+        (!certificate.empty() && !read_all(fs::path(path.string() + ".p7s"), by_certificate))) {
         error = "The release's signature could not be read.";
         if (failure != nullptr)
             *failure = VerifyFailure::ReadError;
         return false;
     }
-    const auto keys = OpenPrintHQ::update_keys(OpenPrintHQ::version_in_file_name(m_handoff.asset_name));
-    if (std::none_of(keys.begin(), keys.end(), [&](const std::string& key) { return release_signature_valid(content, signature, key); })) {
+    if (!made_by_us(content, signature, OpenPrintHQ::update_keys(version), by_certificate, certificate)) {
         error = "The download is not signed by " OPHQ_APP_NAME ", so it was not run.";
         if (failure != nullptr)
             *failure = VerifyFailure::DigestMismatch;
@@ -787,17 +788,24 @@ bool UpdateHelperFrame::fetch_artifact(const fs::path& download_dir, const fs::p
 
 bool UpdateHelperFrame::fetch_signature(const fs::path& artifact)
 {
-    const std::string         file = artifact.string() + ".sig";
-    boost::system::error_code ec;
-    fs::remove(file, ec);
-    const DownloadResult result = HttpDownloader().download(m_handoff.url + ".sig", file, nullptr, m_cancel_requested, 200);
-    if (result.cancelled) {
-        finish(2, "Update cancelled.", false);
-        return false;
+    const bool certificate = !OpenPrintHQ::update_certificate(OpenPrintHQ::version_in_file_name(m_handoff.asset_name)).empty();
+    for (const char* kind : {".sig", ".p7s"}) {
+        if (kind == std::string(".p7s") && !certificate)
+            continue;
+        const std::string         file = artifact.string() + kind;
+        boost::system::error_code ec;
+        fs::remove(file, ec);
+        const DownloadResult result = HttpDownloader().download(m_handoff.url + kind, file, nullptr, m_cancel_requested, kind == std::string(".sig") ? 200 : CERTIFICATE_SIGNATURE_MAX);
+        if (result.cancelled) {
+            finish(2, "Update cancelled.", false);
+            return false;
+        }
+        if (!result.ok) {
+            fail(1, "The release's signature could not be downloaded: " + result.error);
+            return false;
+        }
     }
-    if (!result.ok)
-        fail(1, "The release's signature could not be downloaded: " + result.error);
-    return result.ok;
+    return true;
 }
 
 bool UpdateHelperFrame::check_artifact(const fs::path& artifact)

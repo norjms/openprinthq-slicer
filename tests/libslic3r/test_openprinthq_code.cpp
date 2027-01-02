@@ -69,3 +69,22 @@ TEST_CASE("Links and addresses", "[OpenPrintHQ]")
     CHECK(read_invite("").kind == Kind::None);
     CHECK(read_invite("https://hub.example.com:99999").kind != Kind::Pairing);
 }
+
+TEST_CASE("What stands between the app and a hub has a name", "[OpenPrintHQ]")
+{
+    // The texts of Http::priv::curl_error(): curl's own sentence, what it or OpenSSL said, and the number.
+    const auto error = [](const char* said, int number) { return std::string("curl:SSL peer certificate or SSH remote key was not OK:\n") + said + "\n[Error " + std::to_string(number) + "]"; };
+    CHECK(hub_trouble(error("SSL certificate problem: unable to get local issuer certificate", 60)) == HubTrouble::UnknownCertificate);
+    CHECK(hub_trouble(error("SSL certificate problem: self-signed certificate", 60)) == HubTrouble::UnknownCertificate);
+    CHECK(hub_trouble(error("SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)", 60)) == HubTrouble::UnknownCertificate);
+    CHECK(hub_trouble(error("SSL certificate problem: certificate has expired", 60)) == HubTrouble::Expired);
+    CHECK(hub_trouble(error("SSL certificate OpenSSL verify result: certificate is not yet valid (9)", 60)) == HubTrouble::NotYetValid);
+    CHECK(hub_trouble(error("SSL: no alternative certificate subject name matches target hostname 'a.example.com'", 60)) == HubTrouble::OtherName);
+    CHECK(hub_trouble(error("SSL: certificate subject name 'b' does not match target hostname 'a'", 60)) == HubTrouble::OtherName);
+    CHECK(hub_trouble(error("TLS connect error: error:0A0000C6:SSL routines::packet length too long", 35)) == HubTrouble::NotSecure);
+    CHECK(hub_trouble(error("TLS connect error: error:0A00010B:SSL routines::wrong version number", 35)) == HubTrouble::NotSecure);
+    CHECK(hub_trouble(error("Recv failure: Connection reset by peer", 35)) == HubTrouble::None);
+    CHECK(hub_trouble(error("Could not resolve host: a.example.com", 6)) == HubTrouble::None);
+    CHECK(hub_trouble(error("Failed to connect to a.example.com port 443", 7)) == HubTrouble::None);
+    CHECK(hub_trouble("") == HubTrouble::None);
+}

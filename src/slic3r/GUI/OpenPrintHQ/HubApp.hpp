@@ -8,6 +8,7 @@ namespace Slic3r { namespace GUI { namespace HubApp {
 
 // OpenPrintHQ's own guide, which "OpenPrintHQ wiki" on the Home page and "Open Wiki" open.
 inline constexpr const char* WIKI_URL = "https://openprinthq.com/guide/";
+inline constexpr const char* CERTIFICATE_URL = "https://openprinthq.com/guide/slicers/#if-the-app-doesnt-trust-your-hub";
 
 // Once the main window is up: follows the sign-in from here on and reads the hub's printers.
 void start();

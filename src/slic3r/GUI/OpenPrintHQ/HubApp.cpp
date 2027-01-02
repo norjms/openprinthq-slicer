@@ -190,7 +190,7 @@ void refresh_printers()
         if (HubClient::get().signed_in() && HubClient::get().reachable())
             tell(_L("Your hub's printers are up to date."));
         else
-            tell(_L("Your hub isn't answering."));
+            tell(from_u8(hub_trouble_text(HubClient::get().trouble())));
     });
 }
 

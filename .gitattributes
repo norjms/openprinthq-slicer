@@ -13,3 +13,6 @@
 
 # OCCT BRep fixtures, kept byte for byte as OCCT wrote them.
 *.brep -text
+
+# The app compiles the certificate in, and people compare its bytes: the same everywhere.
+*.crt text eol=lf

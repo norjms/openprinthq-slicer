@@ -222,18 +222,31 @@ void fetch(const std::string& version, const std::string& file, std::function<vo
                 .timeout_max(60)
                 .on_error([fail](std::string, std::string error, unsigned status) { fail("the feed's signature did not come: HTTP " + std::to_string(status) + ", " + error); })
                 .on_complete([feed, url, version, fail](std::string signature, unsigned) {
-                    const auto keys = OpenPrintHQ::update_keys(version);
-                    if (std::none_of(keys.begin(), keys.end(), [&](const std::string& key) { return Updater::release_signature_valid(feed, signature, key); })) {
-                        fail("the feed is not signed by " OPHQ_APP_NAME);
+                    const std::string certificate = OpenPrintHQ::update_certificate(version);
+                    const auto        decide      = [=](const std::string& by_certificate) {
+                        if (!Updater::made_by_us(feed, signature, OpenPrintHQ::update_keys(version), by_certificate, certificate)) {
+                            fail("the feed is not signed by " OPHQ_APP_NAME);
+                            return;
+                        }
+                        wxGetApp().CallAfter([feed, url, version] {
+                            if (version != s_version)
+                                return;
+                            s_signed = feed;
+                            s_feed   = url;
+                            check();
+                        });
+                    };
+                    if (certificate.empty()) {
+                        decide({});
                         return;
                     }
-                    wxGetApp().CallAfter([feed, url, version] {
-                        if (version != s_version)
-                            return;
-                        s_signed = feed;
-                        s_feed   = url;
-                        check();
-                    });
+                    Http::get(url + ".p7s")
+                        .tls_verify(true)
+                        .timeout_max(60)
+                        .size_limit(Updater::CERTIFICATE_SIGNATURE_MAX)
+                        .on_error([fail](std::string, std::string error, unsigned status) { fail("the feed's signature by the certificate did not come: HTTP " + std::to_string(status) + ", " + error); })
+                        .on_complete([decide](std::string by_certificate, unsigned) { decide(by_certificate); })
+                        .perform();
                 })
                 .perform();
         })

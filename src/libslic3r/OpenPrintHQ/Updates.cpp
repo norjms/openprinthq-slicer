@@ -79,6 +79,11 @@ std::vector<std::string> update_keys(const std::string& version)
     return keys;
 }
 
+std::string update_certificate(const std::string& version)
+{
+    return branch_of_version(version) == UpdateBranch::Nightly ? std::string() : std::string(OPHQ_CERTIFICATE);
+}
+
 std::string version_in_file_name(const std::string& name)
 {
     static const std::regex pattern("[_-][Vv]([0-9]+\\.[0-9]+\\.[0-9]+)(?=[_.]|$)");

@@ -20,6 +20,7 @@ textarea { height: 104px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospac
       <h2>Setup code, link or address</h2>
       <textarea id="text" spellcheck="false" autocomplete="off" placeholder="Paste it here, or type your hub's address, such as hub.example.com"></textarea>
       <p id="said" class="small muted">You can paste the whole message it came in.</p>
+      <button class="plain" id="certificate" hidden style="align-self:flex-start">How to install the certificate</button>
       <div class="grow"></div>
       <div class="row wrap"><button class="plain" id="file">Use a setup file</button><span class="grow"></span><button class="main" id="go" disabled>Continue</button></div>
     </div>
@@ -50,7 +51,7 @@ textarea { height: 104px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospac
 const text = $("#text"), said = $("#said");
 let now = { kind: "none", hub: "" }, first = false, turn = 0;
 const page = (name) => ["ask", "check", "wait", "done"].forEach((id) => show("#" + id, id === name));
-const say = (words, kind) => { said.textContent = words; said.className = "small " + (kind || "muted"); };
+const say = (words, kind) => { said.textContent = words; said.className = "small " + (kind || "muted"); show("#certificate", false); };
 const bare = (hub) => hub.replace(/^https?:\/\//, "");
 async function read() {
   const mine = ++turn, typed = text.value;
@@ -74,6 +75,7 @@ async function go() {
   say("Asking your hub...");
   const look = await host.ask({ command: "look", text: text.value }), hub = look.body || {};
   $("#go").disabled = false;
+  if (look.trouble) { say(look.why, "warn"); return show("#certificate", look.trouble === "certificate"); }
   if (now.kind === "link") {
     if (!look.ok) return say(look.why, "warn");
     $("#facts").replaceChildren(...fact("Hub", bare(now.hub)), ...fact("Team", hub.team), ...fact("Link made by", hub.made_by), ...fact("Access", hub.access_label),
@@ -90,6 +92,7 @@ async function go() {
   browser();
 }
 $("#go").onclick = go;
+$("#certificate").onclick = () => host.post({ command: "certificate" });
 $("#back").onclick = () => page("ask");
 async function finish(command, title, note) {
   $("#wait-title").textContent = title; $("#wait-note").textContent = note;
