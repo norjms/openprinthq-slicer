@@ -137,7 +137,7 @@ def step(kind, version):
         except RuntimeError:
             good = True
         why = log("was not downloaded", time.time() - 300)[-1:]
-        good = good and bool(why) and any(x in why[0] for x in ("not signed", "no signature"))
+        good = good and bool(why) and any(x in why[0] for x in ("not signed", "no signature", "signature by the certificate did not come"))
         print(("ok  " if good else "NOT ") + "a wrong signature:", why)
         if not good:
             r.bad.append("forged")
