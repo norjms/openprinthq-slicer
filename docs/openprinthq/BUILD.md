@@ -128,6 +128,10 @@ signs our three programs, packs them with the uninstaller, signs the installer a
 installer, not the workflow's. When a
 library in `deps/` or `deps_src/` is new or gone, `docs/openprinthq/PARTS.md` changes with it.
 
+A nightly's Windows app is built by the project itself instead, on a virtual machine that the nightly run starts and turns off
+again. `scripts/openprinthq/windows_vm.ps1` does there what the workflow does, with Microsoft's compiler in place of clang-cl. No key is on
+that machine. When it can't be used, the nightly takes the workflow.
+
 Linux is an AppImage: one file for every distribution instead of a package for each, and the kind the app's own update
 check knows. It uses the system's GTK and WebKitGTK 4.1 and needs glibc 2.38 (Ubuntu 24.04, Fedora 39, Debian 13 or later).
 It puts itself in the menu, and takes `openprinthq://` links, at its first start. The app replaces its own file when it updates.
