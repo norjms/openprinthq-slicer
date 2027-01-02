@@ -107,6 +107,8 @@
 #include "SavePresetDialog.hpp"
 #include "EditGCodeDialog.hpp"
 #include "IMEXModesCtrl.hpp"
+#include "OpenPrintHQ/MyPlates.hpp"
+#include "OpenPrintHQ/PlateTemperatures.hpp"
 #include "MultiChoiceDialog.hpp"
 #include "MsgDialog.hpp"
 #include "Notebook.hpp"
@@ -5471,6 +5473,13 @@ void TabFilament::build()
         line.append_option(optgroup->get_option("textured_plate_temp"));
         optgroup->append_line(line);
 
+        // OpenPrintHQ: the build plates of other makers.
+        create_line_with_widget(optgroup.get(), "build_plate_temp", "", [this](wxWindow* parent) { return create_plates_head(parent); });
+        line            = { L("Other makers' plates"), "" };
+        line.full_width = 2;
+        line.widget     = [this, og = optgroup.get()](wxWindow* parent) { return create_plates_list(parent, *og); };
+        optgroup->append_line(line);
+
         optgroup->m_on_change = [this](t_config_option_key opt_key, boost::any value)
         {
             DynamicPrintConfig& filament_config = *m_config;
@@ -5698,6 +5707,83 @@ void TabFilament::build()
         //build_preset_description_line(optgroup.get());
 }
 
+// The plates of other makers: what belongs to all of them. The arrow beside it takes back every number changed since the last save.
+wxSizer* TabFilament::create_plates_head(wxWindow* parent)
+{
+    // A line's windows are drawn in their own size and right beside each other.
+    auto*      sizer = new wxBoxSizer(wxHORIZONTAL);
+    const auto size  = FromDIP(wxSize(140, 26));
+    auto* mine  = new Button(parent, _L("My build plates") + dots);
+    mine->SetStyle(ButtonStyle::Regular, ButtonType::Parameter);
+    mine->SetMinSize(size);
+    mine->SetSize(size);
+    mine->SetToolTip(_L("Tick the plates you own. The list here and the plate picker show those."));
+    mine->Bind(wxEVT_BUTTON, [](wxCommandEvent&) { wxGetApp().sidebar().open_my_plates(); });
+    sizer->Add(mine);
+    auto* space = new wxPanel(parent, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(4, 1)));
+    space->SetBackgroundColour(parent->GetBackgroundColour());
+    sizer->Add(space);
+    m_all_plates = new Button(parent, _L("Show all plates"));
+    m_all_plates->SetStyle(ButtonStyle::Regular, ButtonType::Parameter);
+    m_all_plates->SetMinSize(size);
+    m_all_plates->SetSize(size);
+    m_all_plates->SetName("build_plate_temp_all");
+    m_all_plates->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        if (m_plates != nullptr)
+            m_plates->show_all(!m_plates->shows_all());
+    });
+    sizer->Add(m_all_plates);
+    return sizer;
+}
+
+wxSizer* TabFilament::create_plates_list(wxWindow* parent, const ConfigOptionsGroup& group)
+{
+    // The columns of OG_CustomCtrl, which draws the lines above.
+    const int em = em_unit(parent), gap = lround(0.2 * em);
+    PlateTemperatures::Columns columns;
+    columns.left  = 2 * em + 4;
+    columns.name  = int(group.label_width) * em + gap;
+    columns.label = (Field::def_width() + 1) * em + gap + 4;
+    columns.field = Field::def_width_wider() * em;
+    columns.gap   = FromDIP(16) + gap + lround(0.6 * em) + 4;
+    m_plates = new PlateTemperatures(parent, columns, *m_config, m_presets->get_edited_preset().name);
+    m_plates->on_change = [this](const std::string& text) {
+        m_config->set_key_value("build_plate_temp", new ConfigOptionStrings{text});
+        update_dirty();
+        on_value_change("build_plate_temp", std::vector<std::string>{text});
+    };
+    m_plates->on_resized = [this]() {
+        update_plates_head();
+        if (m_active_page)
+            m_active_page->update_visibility(m_mode, true);
+        m_page_view->GetParent()->Layout();
+        m_parent->Layout();
+    };
+    auto* sizer = new wxBoxSizer(wxHORIZONTAL);
+    sizer->Add(m_plates, 1, wxEXPAND);
+    return sizer;
+}
+
+void TabFilament::update_plates_head()
+{
+    if (m_all_plates == nullptr || m_plates == nullptr)
+        return;
+    const int more = PlateTemperatures::not_listed();
+    m_all_plates->SetLabel(m_plates->shows_all() ? _L("Show my plates") : _L("Show all plates"));
+    m_all_plates->Enable(more > 0);
+    m_all_plates->SetToolTip(more > 0 ? format_wxstr(_L("%1% plates aren't on your list."), more) : _L("Every plate is on your list."));
+}
+
+void TabFilament::refresh_plates(bool relist)
+{
+    if (m_plates == nullptr)
+        return;
+    m_plates->refresh(*m_config, m_presets->get_edited_preset().name);
+    if (relist)
+        m_plates->relist();
+    update_plates_head();
+}
+
 // Reload current config (aka presets->edited_preset->config) into the UI fields.
 void TabFilament::reload_config()
 {
@@ -5829,6 +5915,7 @@ void TabFilament::toggle_options()
             toggle_line(key, support_multi_bed_types || bed_temp_1st_layer_key == key, -1,
                 _L("Select this bed type or enable support for multiple bed types in the printer profile to show its temperature settings."));
         }
+        refresh_plates();
 
 
 
@@ -5926,6 +6013,8 @@ void TabFilament::clear_pages()
 
     m_volumetric_speed_description_line = nullptr;
 	m_cooling_description_line = nullptr;
+    m_plates     = nullptr;
+    m_all_plates = nullptr;
 
     //BBS: GUI refactor
     m_overrides_options.clear();
@@ -9618,7 +9707,7 @@ bool Tab::validate_filament_temperature_pairs()
         return true;
 
     Preset& edited_preset = m_presets->get_edited_preset();
-    DynamicPrintConfig& config = edited_preset.config;
+    DynamicPrintConfig config = edited_preset.config;
     const std::string suppress_key = edited_preset.name;
     // User opted out for this preset during current app session.
     if (!suppress_key.empty() && s_filament_temp_pair_warning_suppressed_for_session.count(suppress_key) > 0)
@@ -9650,6 +9739,16 @@ bool Tab::validate_filament_temperature_pairs()
             temp_pair_rules.push_back({label, first_key, other_key, 15});
         }
     }
+
+    // OpenPrintHQ: the numbers set for the plates of other makers, under names of their own in this copy.
+    if (const auto* tuned = config.option<ConfigOptionStrings>("build_plate_temp"); tuned != nullptr && !tuned->values.empty())
+        for (const auto& item : BuildPlates::read_tuned(tuned->values.front()))
+            if (const BuildPlates::Plate* plate = BuildPlates::find(item.first); plate != nullptr) {
+                const BuildPlates::Temperature now = BuildPlates::temperature(*plate, config, 0);
+                config.set_key_value(plate->id + "/first", new ConfigOptionInts{now.first});
+                config.set_key_value(plate->id + "/other", new ConfigOptionInts{now.other});
+                temp_pair_rules.push_back({from_u8(plate->label()), plate->id + "/first", plate->id + "/other", 15});
+            }
 
     wxString invalid_pairs;
     int      invalid_count = 0;

@@ -1,6 +1,7 @@
 #include "BuildPlates.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 #include <boost/algorithm/string.hpp>
@@ -166,14 +167,126 @@ BedType printed_as(const Plate& plate, double bed_width, const std::vector<std::
     return type;
 }
 
+namespace {
+
+const Advice& advice_for(const Plate& plate, const DynamicPrintConfig& config, size_t filament, std::string& type)
+{
+    const auto* types = config.option<ConfigOptionStrings>("filament_type");
+    const auto* names = config.option<ConfigOptionStrings>("filament_settings_id");
+    type              = types == nullptr || types->values.empty() ? std::string() : types->get_at(filament);
+    return advice(plate, type, names == nullptr || filament >= names->values.size() ? std::string() : names->values[filament]);
+}
+
+} // namespace
+
+Temperature recommended(const Plate& plate, const DynamicPrintConfig& config, size_t filament)
+{
+    std::string   type;
+    const Advice& advice = advice_for(plate, config, filament, type);
+    const int     first = own_temperature(plate, config, filament, true), other = own_temperature(plate, config, filament, false);
+    Temperature   bed;
+    bed.first = settle(plate, advice, first);
+    bed.other = settle(plate, advice, other);
+    bed.own   = advice.bed != Advice::Bed::Off && bed.first == first && bed.other == other;
+    return bed;
+}
+
 Temperature temperature(const Plate& plate, const DynamicPrintConfig& config, size_t filament)
 {
-    const auto*       types  = config.option<ConfigOptionStrings>("filament_type");
-    const auto*       names  = config.option<ConfigOptionStrings>("filament_settings_id");
-    const std::string type   = types == nullptr || types->values.empty() ? std::string() : types->get_at(filament);
-    const std::string name   = names == nullptr || filament >= names->values.size() ? std::string() : names->values[filament];
-    const Advice&     advice = BuildPlates::advice(plate, type, name);
-    return {settle(plate, advice, own_temperature(plate, config, filament, true)), settle(plate, advice, own_temperature(plate, config, filament, false))};
+    Temperature bed   = recommended(plate, config, filament);
+    const auto* texts = config.option<ConfigOptionStrings>("build_plate_temp");
+    // Not get_at(): it gives the first filament's for one that has none.
+    if (texts == nullptr || filament >= texts->values.size() || texts->values[filament].empty())
+        return bed;
+    const TunedPlates plates = read_tuned(texts->values[filament]);
+    if (const auto it = plates.find(plate.id); it != plates.end()) {
+        bed.first_tuned = it->second.first.has_value();
+        bed.other_tuned = it->second.other.has_value();
+        bed.first       = it->second.first.value_or(bed.first);
+        bed.other       = it->second.other.value_or(bed.other);
+    }
+    return bed;
+}
+
+std::string source(const Plate& plate, const DynamicPrintConfig& config, size_t filament)
+{
+    std::string       type;
+    const Advice&     advice = advice_for(plate, config, filament, type);
+    const Temperature bed    = temperature(plate, config, filament);
+    std::string       from, says;
+    // By the maker's own word: it writes of PA where the filament is a PA11-CF.
+    for (const auto& [listed, its] : plate.filaments)
+        if (&its == &advice)
+            type = listed;
+    if (bed.first_tuned && bed.other_tuned)
+        from = _u8L(L("Your own numbers."));
+    else if (bed.first_tuned)
+        from = _u8L(L("Your own number for the first layer."));
+    else if (bed.other_tuned)
+        from = _u8L(L("Your own number for the other layers."));
+    else if (bed.own)
+        from = _u8L(L("The filament's own numbers."));
+    else
+        // TRN %1%: the plate's maker such as "Darkmoon"
+        from = Slic3r::format(_u8L(L("%1%'s numbers.")), plate.maker);
+    switch (advice.bed) {
+    case Advice::Bed::Range:
+        says = advice.low == advice.high ? Slic3r::format(_u8L(L("%1% says %2% °C for %3%.")), plate.maker, advice.low, type) :
+                                           Slic3r::format(_u8L(L("%1% says %2% to %3% °C for %4%.")), plate.maker, advice.low, advice.high, type);
+        break;
+    case Advice::Bed::Own: says = Slic3r::format(_u8L(L("%1% says to use those for %2%.")), plate.maker, type); break;
+    case Advice::Bed::Off: says = Slic3r::format(_u8L(L("%1% says no heat for %2%; 25 °C leaves the bed off.")), plate.maker, type); break;
+    case Advice::Bed::No: says = Slic3r::format(_u8L(L("%1% says that this plate isn't made for %2%.")), plate.maker, type); break;
+    default: says = Slic3r::format(_u8L(L("%1% gives none for %2%.")), plate.maker, type);
+    }
+    if (advice.bed == Advice::Bed::Own && bed.tuned())
+        says = Slic3r::format(_u8L(L("%1% says to use the filament's own for %2%.")), plate.maker, type);
+    return from + " " + says;
+}
+
+TunedPlates read_tuned(const std::string& text)
+{
+    const auto number = [](const std::string& digits) -> std::optional<int> {
+        if (digits.empty() || digits.size() > 3 || !std::all_of(digits.begin(), digits.end(), [](unsigned char c) { return std::isdigit(c); }))
+            return {};
+        return std::min(std::stoi(digits), 300); // as high as the slicer's own bed temperatures go
+    };
+    TunedPlates              plates;
+    std::vector<std::string> entries;
+    boost::split(entries, text, boost::is_any_of(","));
+    for (std::string& entry : entries) {
+        boost::trim(entry);
+        const size_t equals = entry.find('='), slash = entry.find('/', equals == std::string::npos ? 0 : equals);
+        if (equals == 0 || equals == std::string::npos || slash == std::string::npos)
+            continue;
+        const Tuned tuned{number(boost::trim_copy(entry.substr(equals + 1, slash - equals - 1))), number(boost::trim_copy(entry.substr(slash + 1)))};
+        if (tuned.first || tuned.other)
+            plates[boost::trim_copy(entry.substr(0, equals))] = tuned;
+    }
+    return plates;
+}
+
+std::string write_tuned(const TunedPlates& plates)
+{
+    std::string text;
+    for (const auto& [id, tuned] : plates)
+        if (tuned.first || tuned.other)
+            text += (text.empty() ? "" : ",") + id + "=" + (tuned.first ? std::to_string(*tuned.first) : "") + "/" + (tuned.other ? std::to_string(*tuned.other) : "");
+    return text;
+}
+
+std::string describe_tuned(const std::string& text)
+{
+    std::string out;
+    for (const auto& [id, tuned] : read_tuned(text)) {
+        const Plate* plate = find(id);
+        out += (out.empty() ? "" : "\n") + (plate == nullptr ? id : plate->label()) + ": ";
+        if (tuned.first)
+            out += Slic3r::format(_u8L(L("first layer %1% °C")), *tuned.first);
+        if (tuned.other)
+            out += (tuned.first ? ", " : "") + Slic3r::format(_u8L(L("other layers %1% °C")), *tuned.other);
+    }
+    return out;
 }
 
 void apply(DynamicPrintConfig& config)
@@ -199,6 +312,13 @@ void apply(DynamicPrintConfig& config)
     }
     config.set_key_value(first_key, new ConfigOptionInts(firsts));
     config.set_key_value(other_key, new ConfigOptionInts(others));
+}
+
+void apply(DynamicPrintConfig& config, const DynamicPrintConfig& plate)
+{
+    if (plate.has("curr_bed_type") && !plate.has("build_plate"))
+        config.set_key_value("build_plate", new ConfigOptionString());
+    apply(config);
 }
 
 std::vector<std::string> warnings(const DynamicPrintConfig& config, const std::vector<unsigned int>& filaments)

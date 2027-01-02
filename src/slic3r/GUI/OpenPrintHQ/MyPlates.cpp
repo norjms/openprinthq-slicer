@@ -18,6 +18,7 @@
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/GUI/I18N.hpp"
 #include "slic3r/GUI/Plater.hpp"
+#include "slic3r/GUI/Tab.hpp"
 #include "slic3r/GUI/format.hpp"
 
 namespace Slic3r { namespace GUI {
@@ -111,6 +112,8 @@ json project_filaments(const BuildPlates::Plate& plate)
         row["type"]            = types->values[filament];
         row["first"]           = bed.first;
         row["other"]           = bed.other;
+        row["yours"]           = bed.tuned();
+        row["why"]             = BuildPlates::source(plate, config, filament);
         if (std::find(out.begin(), out.end(), row) == out.end())
             out.push_back(row);
     }
@@ -251,24 +254,26 @@ wxString temperatures(const PlateChoice& choice)
     const BuildPlates::Plate* plate = BuildPlates::find(choice.plate);
     if (plate == nullptr)
         return {};
-    std::map<std::string, std::pair<int, bool>> beds; // by filament type: the temperature, and whether it is the maker's
-    std::vector<std::string>                    order;
+    wxString                 yours, theirs, own;
+    std::vector<std::string> said;
     for (const json& row : project_filaments(*plate)) {
-        const std::string type = row["type"].get<std::string>(), bed = row["bed"].get<std::string>();
-        if (beds.emplace(type, std::make_pair(row["other"].get<int>(), bed == "range" || bed == "off")).second)
-            order.push_back(type);
+        const std::string bed  = row["bed"].get<std::string>();
+        const std::string part = std::to_string(row["other"].get<int>()) + " \u00b0C " + into_u8(_L("for")) + " " + row["type"].get<std::string>();
+        wxString&         list = row["yours"].get<bool>() ? yours : bed == "range" || bed == "off" ? theirs : own;
+        if (std::find(said.begin(), said.end(), part) != said.end())
+            continue;
+        said.push_back(part);
+        list += from_u8((list.empty() ? "" : ", ") + part);
     }
-    wxString theirs, own;
-    for (const std::string& type : order) {
-        wxString& list = beds[type].second ? theirs : own;
-        list += from_u8((list.empty() ? "" : ", ") + std::to_string(beds[type].first) + " \u00b0C " + into_u8(_L("for")) + " " + type);
-    }
-    wxString text = choice.label() + ": ";
+    wxString   text;
+    const auto say = [&text](const wxString& part) { text += (text.empty() ? wxString() : wxString("; ")) + part; };
+    if (!yours.empty())
+        say(format_wxstr(_L("the bed runs at %1%, as you set it"), yours));
     if (!theirs.empty())
-        text += format_wxstr(_L("the bed runs at %1%, as %2% recommends."), theirs, plate->maker);
+        say(format_wxstr(_L("the bed runs at %1%, as %2% recommends"), theirs, plate->maker));
     if (!own.empty())
-        text += theirs.empty() ? format_wxstr(_L("the bed keeps the filament's own %1%."), own) : " " + format_wxstr(_L("It keeps the filament's own %1%."), own);
-    return text;
+        say(format_wxstr(_L("the bed keeps the filament's own %1%"), own));
+    return choice.label() + ": " + text + ".";
 }
 
 } // namespace MyPlates
@@ -329,6 +334,8 @@ bool MyPlatesDialog::on_command(const std::string& command, const json& payload)
             for (const json& printer : payload.value("printers", json::array()))
                 MyPlates::start_with(printer.get<std::string>(), "");
         wxGetApp().plater()->sidebar().refresh_plates();
+        if (auto* filament = dynamic_cast<TabFilament*>(wxGetApp().get_tab(Preset::TYPE_FILAMENT)))
+            filament->refresh_plates(true);
     } else if (command == "start_with") {
         MyPlates::start_with(payload.value("printer", std::string()), id);
     } else if (command == "use") {

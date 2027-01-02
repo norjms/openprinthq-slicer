@@ -70,7 +70,7 @@ function detail() {
   if (!plate.maker) return box.replaceChildren(top, el("p", {}, "One of the slicer's own plate types. Its bed temperatures are in each filament's settings."));
   const says = (row) => ({ range: degrees(row), own: "The filament's own temperature", off: "No heat", yes: "Fine, no temperature given", no: "Not for this plate" })[row.bed] || "";
   const does = (row) => row.bed === "no" ? "Warns before you slice" : row.first === row.other ? `${row.other} °C` : `${row.first} °C, then ${row.other} °C`;
-  const why = (row) => row.note || ({ range: `${plate.maker} says ${degrees(row)}`, own: `${plate.maker} says to use the filament's own`, off: `${plate.maker} says no heat; 25 °C leaves the bed off`, no: `${plate.maker} says it isn't for this plate` })[row.bed] || `${plate.maker} gives no temperature, so it keeps the filament's own`;
+  const why = (row) => (row.yours ? [row.why, row.note].filter(Boolean).join(" ") : row.note) || ({ range: `${plate.maker} says ${degrees(row)}`, own: `${plate.maker} says to use the filament's own`, off: `${plate.maker} says no heat; 25 °C leaves the bed off`, no: `${plate.maker} says it isn't for this plate` })[row.bed] || `${plate.maker} gives no temperature, so it keeps the filament's own`;
   const rows = plate.filaments || [];
   box.replaceChildren(...[top,
     !plate.numbers && el("p.note", {}, `${plate.maker} gives no recommended temperatures for this plate. Your filaments keep their own.`),
