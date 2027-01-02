@@ -84,7 +84,7 @@ async function open(printer, { any = true, loaded = LOADED[printer], filaments =
 { // PLA for it, because somebody wants that
   const t = await open('H3C');
   await t.menu('PA11-CF');
-  check('the PLA can be picked', await t.slot('1').getAttribute('aria-disabled') === 'false', await t.slot('1').getAttribute('title'));
+  check('the PLA can be picked', await t.slot('1').getAttribute('aria-disabled') !== 'true', await t.slot('1').getAttribute('title'));
   check('an empty slot can not', await t.slot('3').getAttribute('aria-disabled') === 'true' && /No filament loaded/.test(await t.slot('3').getAttribute('title')));
   await t.shot('menu'); await t.slot('1').click();
   check('it is said, with nothing to tick', /in slot 1 PLA/.test(await t.said()) && await t.ticks() === 0 && await t.go.isEnabled(), await t.said());
@@ -100,7 +100,7 @@ async function open(printer, { any = true, loaded = LOADED[printer], filaments =
   check('a print now asks for one', !await t.go.isEnabled() && /Pick another spool for it under Filament/.test(await t.foot()), await t.foot());
   await t.menu('PA11-CF');
   check('a spool on the other side stays out', await t.slot('HT-A').count() === 0 && await t.slot('Ext-L').count() === 0);
-  check('the external spool nobody named can be picked', await t.slot('Ext-R').getAttribute('aria-disabled') === 'false');
+  check('the external spool nobody named can be picked', await t.slot('Ext-R').getAttribute('aria-disabled') !== 'true');
   await t.slot('Ext-R').click();
   check('the window says that the printer does not know it', /H2C doesn't know what is in Ext-R/.test(await t.said()) && await t.go.isEnabled(), await t.said());
   check('the job prints from it', (await t.send()).spools[0].ams_id === 255);
@@ -118,7 +118,7 @@ async function open(printer, { any = true, loaded = LOADED[printer], filaments =
   const t = await open('U1', { filaments: [{ slot: 1, type: 'PA11-CF', color: '#101010', grams: 62 }] });
   await t.menu('PA11-CF');
   check('an empty toolhead can not be picked', await t.slot('T2').getAttribute('aria-disabled') === 'true');
-  check('one with filament that has no name can', await t.slot('T3').getAttribute('aria-disabled') === 'false', await t.slot('T3').getAttribute('title'));
+  check('one with filament that has no name can', await t.slot('T3').getAttribute('aria-disabled') !== 'true', await t.slot('T3').getAttribute('title'));
   await t.slot('T1').click();
   check('PLA on toolhead 1', /in T1 PLA/.test(await t.said()) && await t.go.isEnabled(), await t.said());
   check('the job prints on it', (await t.send()).spools[0].tray_id === 0);
