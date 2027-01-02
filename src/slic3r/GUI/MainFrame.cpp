@@ -735,7 +735,7 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
         auto check = [](bool yes_or_no) {
             if (yes_or_no)
                 return true;
-            return wxGetApp().check_and_save_current_preset_changes(_L("Closing application"), _L("Closing Application while some presets are modified."));
+            return wxGetApp().check_and_save_current_preset_changes(_L("Closing application"), _L("Closing application while some presets are modified."));
         };
 
         // The Run Script panel's unsaved script is asked about before the project.
@@ -2241,7 +2241,7 @@ wxString print_select_type_label(MainFrame::PrintSelectType type)
     case MainFrame::ePrintPlate:          return _L("Send to hub");
     case MainFrame::eSaveProjectToHub:    return _L("Save project to hub");
     case MainFrame::eExportSlicedFile:    return _L("Export plate sliced file");
-    case MainFrame::eExportAllSlicedFile: return _L("Export all sliced file");
+    case MainFrame::eExportAllSlicedFile: return _L("Export all sliced files");
     case MainFrame::eExportGcode:         return _L("Export G-code file");
     case MainFrame::eSendGcode:           return _L_CONTEXT("Print", "Verb");
     case MainFrame::eSendToPrinter:       return _L("Send");
@@ -3749,7 +3749,7 @@ void MainFrame::init_menubar_as_editor()
 
         viewMenu->AppendSeparator();
         wxMenuItem* mouse3d_settings = append_menu_check_item(viewMenu, wxID_ANY, shortcut_label(_L("Show 3Dconnexion Settings"), Shortcut::Mouse3DSettings, true),
-            _L("Show/Hide 3Dconnexion devices settings dialog"),
+            _L("Show/Hide 3Dconnexion device settings dialog"),
             [this](wxCommandEvent&) {
                 Mouse3DController& controller = m_plater->get_mouse3d_controller();
                 controller.show_settings_dialog(!controller.is_settings_dialog_shown());

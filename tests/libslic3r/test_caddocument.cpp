@@ -7,6 +7,7 @@
 #include <catch2/matchers/catch_matchers.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <Standard_TypeDef.hxx>
+#include <Standard_Handle.hxx>
 #include <algorithm>
 #include <TopAbs_ShapeEnum.hxx>
 #include <GeomAbs_CurveType.hxx>
@@ -59,6 +60,7 @@
 #include <set>
 #include <Bnd_Box.hxx>
 #include <BRepBndLib.hxx>
+#include <BRep_TEdge.hxx>
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
 #include <TopExp_Explorer.hxx>
@@ -76,6 +78,14 @@
 #include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/Point.hpp"
 #include <cstdlib>
+#include <TopLoc_Location.hxx>
+#include <BRepAlgoAPI_Cut.hxx>
+#include <STEPControl_Reader.hxx>
+#include <STEPControl_Writer.hxx>
+#include <STEPControl_StepModelType.hxx>
+#include <IFSelect_ReturnStatus.hxx>
+#include <boost/filesystem/operations.hpp>
+#include <boost/filesystem/path.hpp>
 #include <ratio>
 #include <functional>
 
@@ -12273,4 +12283,119 @@ TEST_CASE("repeats_of names the earlier features a feature repeats, by the rule 
     const int h3 = doc.add_hole(5, 10, true, 30, 10, SketchPlane::XY(), "Hole");
     CHECK(doc.repeats_of(h2) == std::vector<int>{h1});
     CHECK(doc.repeats_of(h3).empty());
+}
+
+TEST_CASE("interference: pairs come back in body order and the bodies are left as they were", "[CadDocument][interference]")
+{
+    // Four 20x20x10 boxes, each lifted 6 mm above the previous: consecutive ones overlap by 1600 mm^3, others only touch or miss.
+    CadDocument doc;
+    for (int i = 0; i < 4; ++i) {
+        int sk = doc.add_sketch(SketchShape::Rectangle, SketchPlane::XY(), 20, 20, 0, "Box" + std::to_string(i));
+        doc.add_extrude(sk, 10.0, false, BooleanMode::New, "E" + std::to_string(i));
+    }
+    REQUIRE(doc.recompute());
+    REQUIRE(doc.bodies.size() == 4);
+    for (int i = 1; i < 4; ++i)
+        doc.add_transform(i, Vec3d(0, 0, 6.0 * i), Vec3d(0, 0, 1), Vec3d(0, 0, 0), 0.0, false, "Lift" + std::to_string(i));
+    REQUIRE(doc.recompute());
+
+    // The boolean stores new curves on the edges it is handed, so the count shows it was given copies.
+    const auto edge_curves = [&doc] {
+        int count = 0;
+        for (const auto& body : doc.bodies)
+            for (TopExp_Explorer ex(body.shape, TopAbs_EDGE); ex.More(); ex.Next())
+                count += Handle(BRep_TEdge)::DownCast(ex.Current().TShape())->Curves().Size();
+        return count;
+    };
+    const int curves_before = edge_curves();
+
+    const auto hits = doc.check_interference();
+    INFO("consecutive boxes overlap, got " << hits.size() << " pairs");
+    REQUIRE(hits.size() == 3);
+    const int want[3][2] = {{0, 1}, {1, 2}, {2, 3}};
+    for (int k = 0; k < 3; ++k) {
+        INFO("pair " << k << " out of order: " << hits[k].body_a << "," << hits[k].body_b);
+        CHECK((hits[k].body_a == want[k][0] && hits[k].body_b == want[k][1]));
+        CHECK_THAT(hits[k].volume, Catch::Matchers::WithinAbs(1600.0, 1e-3));
+    }
+    CHECK(edge_curves() == curves_before);
+}
+
+#include <BRepMesh_IncrementalMesh.hxx>
+// An imported solid shares its faces with the body it builds; meshing that body (the viewport, the plate on save) must not
+// change the replay-cache key, or the next edit replays the whole document.
+// Two imported solids as a document's first two features.
+static CadDocument two_bodies(const TopoDS_Shape& target, const TopoDS_Shape& tool)
+{
+    CadDocument doc;
+    for (const TopoDS_Shape& s : {target, tool}) {
+        CadFeature f;
+        f.type = CadFeatureType::Import; f.name = "in"; f.imported_solid = s;
+        doc.features.push_back(f);
+    }
+    return doc;
+}
+
+TEST_CASE("meshing an imported body keeps the replay cache", "[CadDocument][incremental]")
+{
+    CadDocument doc = two_bodies(BRepPrimAPI_MakeBox(gp_Pnt(0, 0, 0), 10, 10, 10).Shape(),
+                                 BRepPrimAPI_MakeBox(gp_Pnt(20, 0, 0), 10, 10, 10).Shape());
+    REQUIRE(doc.recompute());
+    REQUIRE(doc.recompute());
+    CHECK(doc.replay_stats.replayed == 0);   // the first recompute meshed the bodies for display
+    BRepMesh_IncrementalMesh(doc.bodies[0].shape, 0.01, false, 0.1, false);   // the plate meshes finer than the viewport
+    REQUIRE(doc.recompute());
+    CHECK(doc.replay_stats.replayed == 0);
+    GProp_GProps p; BRepGProp::VolumeProperties(doc.bodies[0].shape, p);
+    CHECK_THAT(p.Mass(), Catch::Matchers::WithinRel(1000.0, 1e-9));
+}
+
+TEST_CASE("the key text of an imported solid is kept while the shape is the same", "[CadDocument][incremental]")
+{
+    CadDocument doc = two_bodies(BRepPrimAPI_MakeBox(gp_Pnt(0, 0, 0), 10, 10, 10).Shape(),
+                                 BRepPrimAPI_MakeBox(gp_Pnt(20, 0, 0), 10, 10, 10).Shape());
+    REQUIRE(doc.recompute());
+    REQUIRE(doc.recompute());
+    CHECK(doc.replay_stats.replayed == 0);
+    // Retuning a tolerance in place keeps the same shape, so its text is not written again.
+    BRep_Builder().UpdateFace(TopoDS::Face(TopExp_Explorer(doc.features[0].imported_solid, TopAbs_FACE).Current()), 1e-5);
+    REQUIRE(doc.recompute());
+    CHECK(doc.replay_stats.replayed == 0);
+    // The same solid moved is another shape and must be rebuilt.
+    gp_Trsf t; t.SetTranslation(gp_Vec(0, 50, 0));
+    doc.features[0].imported_solid = doc.features[0].imported_solid.Moved(TopLoc_Location(t));
+    REQUIRE(doc.recompute());
+    CHECK(doc.replay_stats.replayed == 2);
+    Bnd_Box box; BRepBndLib::Add(doc.bodies[0].shape, box);
+    CHECK(box.CornerMax().Y() > 59.0);
+    // So must a different solid.
+    doc.features[0].imported_solid = BRepPrimAPI_MakeBox(gp_Pnt(0, 0, 0), 5, 5, 5).Shape();
+    REQUIRE(doc.recompute());
+    CHECK(doc.replay_stats.replayed == 2);
+    GProp_GProps p; BRepGProp::VolumeProperties(doc.bodies[0].shape, p);
+    CHECK_THAT(p.Mass(), Catch::Matchers::WithinRel(125.0, 1e-9));
+    // The text is that of the shape asked for, not of whatever was asked for before.
+    const TopoDS_Shape other = BRepPrimAPI_MakeBox(1, 2, 3).Shape();
+    CHECK(doc.features[0].key_text(other) == brep_key_text(other));
+}
+
+// Why the key text is kept by shape and not rewritten: the cut changes what it would read.
+TEST_CASE("the first cut on a STEP solid changes its key text, and the kept text stays", "[CadDocument][incremental]")
+{
+    const std::string path = (boost::filesystem::temp_directory_path() / boost::filesystem::unique_path("%%%%-%%%%.step")).string();
+    STEPControl_Writer writer;
+    writer.Transfer(BRepPrimAPI_MakeBox(10, 10, 10).Shape(), STEPControl_AsIs);
+    REQUIRE(writer.Write(path.c_str()) == IFSelect_RetDone);
+    STEPControl_Reader reader;
+    REQUIRE(reader.ReadFile(path.c_str()) == IFSelect_RetDone);
+    reader.TransferRoots();
+    boost::filesystem::remove(path);
+    CadFeature f;
+    f.imported_solid = reader.OneShape();
+    const TopoDS_Shape solid = f.imported_solid;
+
+    const std::string text = f.key_text(solid);
+    BRepAlgoAPI_Cut(solid, BRepPrimAPI_MakeBox(gp_Pnt(5, 5, 5), 10, 10, 10).Shape()).Shape();
+    CHECK(brep_key_text(solid) != text);
+    CHECK(f.key_text(solid) == text);
 }

@@ -16,12 +16,12 @@
   },
   "17272": {
     "state": "out",
-    "at": "408a0a9a79",
+    "at": "78fe22f893",
     "why": "Mixed layer heights: three designs compete and OrcaSlicer has not chosen. Conflicts with our H3C work."
   },
   "17273": {
     "state": "out",
-    "at": "b2742c4619",
+    "at": "45f738ce4a",
     "why": "Builds on #17272."
   },
   "17493": {
@@ -38,16 +38,6 @@
     "state": "out",
     "at": "f50f6db555",
     "why": "The U1's nozzle material. It changes nothing in a sliced file."
-  },
-  "18012": {
-    "state": "in",
-    "at": "8f7cde516a",
-    "why": "The P3C's printer, processes and 134 filaments. Ours on top: Push Plastic."
-  },
-  "18055": {
-    "state": "in",
-    "at": "1daaa6c417",
-    "why": "The H3C, our own pull request. This copy also has the three settings it still waits for, and Push Plastic."
   },
   "18212": {
     "state": "out",
@@ -94,11 +84,6 @@
     "at": "1493d72736",
     "why": "Changes the MK4S's start G-code and its acceleration limit and asks for newer firmware. Its author has not printed it and asks for a test on hardware."
   },
-  "18707": {
-    "state": "out",
-    "at": "832a8b43c0",
-    "why": "Remembers the nozzle's flow type for each printer preset. Under review, conflicts with our nozzle windows, and the app reads the nozzles from the hub."
-  },
   "18794": {
     "state": "out",
     "at": "1a11528af3",
@@ -109,9 +94,14 @@
     "at": "101dee8763",
     "why": "Downloads Snapmaker's own program for OrcaSlicer's Device tab, which the app does not have. The hub shows the U1."
   },
-  "18831": {
+  "18904": {
     "state": "in",
-    "at": "c911826153",
-    "why": "A hotend swap on a P3C's or H3C's rack counts as one, 4 seconds, not as a full unload and load, 43 seconds. Only the time estimate changes."
+    "at": "b9e4677f62",
+    "why": "A warning about wasted filament in a color mix no longer shows on the P3C and H3C, whose rack keeps the colors on hotends of their own. No slicing."
+  },
+  "18910": {
+    "state": "in",
+    "at": "dffa5dc28e",
+    "why": "The command line, which slices on the hub, can switch a Bambu Lab project to the H3C and P3C. Only it reads these lists."
   }
 }

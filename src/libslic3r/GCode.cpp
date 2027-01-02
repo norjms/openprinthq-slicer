@@ -1929,8 +1929,7 @@ static std::vector<Vec2d> get_path_of_change_filament(const Print& print)
             // wrote -- physical, translated by GCodeWriter::set_temperature -- not the logical
             // id the temperature lookups above use. Matching on the logical id would leave the
             // blocking M109 in place and silently defeat the tower interface temperature.
-            // (The sibling scan further down reads WipeTower2 output, whose set_extruder_temp
-            // emits no T at all, so it is deliberately left alone.)
+            // The sibling scan below also uses physical heater ids for WipeTower2 output.
             const int heater_id = imex_physical_heater_for(
                 gcodegen.config().is_imex.value, gcodegen.config().physical_extruder_map, new_extruder_id);
             const std::string t_token = " T" + std::to_string(heater_id);
@@ -1987,7 +1986,9 @@ static std::vector<Vec2d> get_path_of_change_filament(const Print& print)
         }
 
         if (toolchange_temp_override > 0 && interface_temp > 0) {
-            const std::string t_token = " T" + std::to_string(new_extruder_id);
+            const int heater_id = imex_physical_heater_for(
+                gcodegen.config().is_imex.value, gcodegen.config().physical_extruder_map, new_extruder_id);
+            const std::string t_token = " T" + std::to_string(heater_id);
             std::string out;
             out.reserve(tcr_rotated_gcode.size());
             size_t pos = 0;
@@ -2695,18 +2696,19 @@ namespace DoExport {
 //    static void update_print_estimated_times_stats(const GCodeProcessor& processor, PrintStatistics& print_statistics)
 //    {
 //        const GCodeProcessorResult& result = processor.get_result();
-//        print_statistics.estimated_normal_print_time = get_time_dhms(result.print_statistics.modes[static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Normal)].time);
+//        print_statistics.estimated_normal_print_time = get_short_time_dhms(result.print_statistics.modes[static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Normal)].time);
 //        print_statistics.estimated_silent_print_time = processor.is_stealth_time_estimator_enabled() ?
-//            get_time_dhms(result.print_statistics.modes[static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Stealth)].time) : "N/A";
+//            get_short_time_dhms(result.print_statistics.modes[static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Stealth)].time) : "N/A";
 //    }
 
     static void update_print_estimated_stats(const GCodeProcessor& processor, const std::vector<Extruder>& extruders, PrintStatistics& print_statistics, const PrintConfig& config)
     {
         const GCodeProcessorResult& result = processor.get_result();
         double normal_print_time = result.print_statistics.modes[static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Normal)].time;
-        print_statistics.estimated_normal_print_time = get_time_dhms(normal_print_time);
+        print_statistics.estimated_normal_print_time = get_short_time_dhms(normal_print_time);
+        // Not "N/A" without a silent mode: a file name can contain this, and the slash would start a folder.
         print_statistics.estimated_silent_print_time = processor.is_stealth_time_estimator_enabled() ?
-            get_time_dhms(result.print_statistics.modes[static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Stealth)].time) : "N/A";
+            get_short_time_dhms(result.print_statistics.modes[static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Stealth)].time) : get_short_time_dhms(0);
 
         // update filament statictics
         double total_extruded_volume = 0.0;
@@ -8862,7 +8864,7 @@ void GCode::append_full_config(const Print &print, std::string &str)
         } else if (filament_count_tmp == 1) {
         } // Not applicable to flush matrix situations
         else { // flush_volumes_matrix value count error?
-            throw Slic3r::SlicingError(_(L("Flush volumes matrix do not match to the correct size!")));
+            throw Slic3r::SlicingError(_(L("Flush volumes matrix does not match the correct size!")));
         }
     }
     // filament_map_2 (the per-filament (extruder x volume-type) slot map) is computed during apply /

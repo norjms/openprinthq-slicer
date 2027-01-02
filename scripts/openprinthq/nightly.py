@@ -12,7 +12,7 @@ compare, verify, prs and diff write their report to the standard output and chan
 stop at a conflict; resolve it so that both sides still do what they did, commit, and run verify. The nightly a tree is
 on is in nightly.json, and what was decided about each pull request in prs.json.
 """
-import argparse, collections, json, os, pathlib, re, subprocess, sys, urllib.parse, urllib.request
+import argparse, collections, json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
 UPSTREAM = "https://github.com/OrcaSlicer/OrcaSlicer.git"
 TAG = "nightly-builds"    # OrcaSlicer moves this tag to the commit its nightly was built from
@@ -133,7 +133,7 @@ def verify(before):
     ours, now = names(base, before), names(new, "HEAD")
     alone = names(before, "HEAD") - names(base, new)
     head("Files only we changed that are not as they were")
-    print("\n".join(sorted((alone & ours) - {str(RECORD)})) or "none")
+    print("\n".join(sorted((alone & ours) - {"scripts/openprinthq/nightly.json"})) or "none")
     head("Files of ours that are gone from the difference with the nightly")
     print("\n".join(sorted(ours - now)) or "none")
     head("Our changes in files the nightly changed too: lines that differ from before the merge")
@@ -154,8 +154,14 @@ def api(path):
     ask = urllib.request.Request(f"https://api.github.com/{path}", headers={"Accept": "application/vnd.github+json", "User-Agent": "nightly.py"})
     if os.environ.get("GITHUB_TOKEN"):    # GitHub answers 60 questions an hour without one
         ask.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
-    with urllib.request.urlopen(ask, timeout=30) as answer:
-        return json.load(answer)
+    for last in (False, False, True):
+        try:
+            with urllib.request.urlopen(ask, timeout=30) as answer:
+                return json.load(answer)
+        except urllib.error.HTTPError as error:
+            if error.code not in (403, 429) or last:
+                raise
+            time.sleep(65)    # too many questions in a minute
 
 
 def pull(number):
@@ -183,7 +189,10 @@ def prs():
                 continue
         ref = pull(number)
         clash = conflicts(ref)
-        state = "NEW: read it and decide" if was is None else was["state"] + ("" if was["at"] == ref[:10] else f", CHANGED since {was['at']}: read it again")
+        state = "NEW: read it and decide" if was is None else was["state"]
+        if was and was["at"] != ref[:10]:
+            # One that was left out and still doesn't fit is worked on every day; it needs no new decision for that.
+            state += f", changed since {was['at']}, and still doesn't fit" if clash and was["state"] == "out" else f", CHANGED since {was['at']}: read it again"
         print(f"#{number} {state} | {title} | {len(clash) or 'no'} conflicts" + (f"\n        {was['why']}" if was else ""))
 
 
