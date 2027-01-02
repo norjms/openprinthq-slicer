@@ -2,7 +2,7 @@
 #   windows_vm.ps1 -Commit SHA [-Next 0.2.2] [-Programs]     builds, tests, installs, starts and removes that commit
 #   windows_vm.ps1 -Practice -From INSTALLER -Shelf FOLDER    updates INSTALLER's version to each one in FOLDER, in order
 # What comes out is in WORK\out: the installer, with -Next one of the same code that calls itself that version, and with
-# -Programs windows-programs.zip for sign_windows.sh. The libraries stay in WORK\deps until deps/ changes. The machine has
+# -Programs windows-programs.zip for sign_windows.sh. The libraries stay until deps/ changes. The machine has
 # Microsoft's compiler, where GitHub's has clang-cl. No key is ever here. Don't run it on a computer where somebody uses the
 # app: it removes the installed one, and the practice edits the hosts file while it runs.
 param([string]$Commit, [string]$Next, [switch]$Programs, [switch]$Practice, [string]$From, [string]$Shelf,
@@ -58,12 +58,16 @@ try {
     git log -1 --format='%H %s'
   }
   Set-Location $src
-  $deps = "$Work\deps\" + (git rev-parse --short=12 HEAD:deps) + '-' + (git rev-parse --short=8 HEAD:build_win.bat)
-  if (-not (Test-Path "$deps\whole")) {
+  # In the source folder, because their patches are applied from there. made-from says which code they belong to.
+  $deps = "$src\deps\build"; $code = "$(git rev-parse HEAD:deps) $(git rev-parse HEAD:build_win.bat)"
+  if ((Get-Content "$deps\made-from" -EA 0) -ne $code) {
     Step 'The libraries' {
-      Get-ChildItem "$Work\deps" -Directory -EA 0 | Remove-Item -Recurse -Force    # the ones of older code
+      if (Test-Path $deps) { Remove-Item -Recurse -Force $deps }
       .\build_win.bat -d --arch x64 --deps-dir $deps -x -j $Jobs
-      if (-not $LASTEXITCODE) { New-Item "$deps\whole" | Out-Null; Get-ChildItem "$deps\*" -Exclude OrcaSlicer_dep, whole | Remove-Item -Recurse -Force -EA 0 }
+      if (-not $LASTEXITCODE) {
+        Get-ChildItem "$deps\*" -Exclude OrcaSlicer_dep | Remove-Item -Recurse -Force -EA 0
+        Set-Content "$deps\made-from" $code; $global:LASTEXITCODE = 0
+      }
     }
   }
   if (Test-Path build) { Remove-Item -Recurse -Force build }
