@@ -22,6 +22,7 @@ docker run --rm -v "$secret:/key:ro" -v "$root:/src:ro" -v "$zip:/programs.zip:r
   -e CERTIFICATE=/src/certificate/openprinthq.crt "$image" bash -c '
   set -euo pipefail
   mkdir /stage; cd /stage; unzip -q /programs.zip; [ -f openprinthq.exe ] || { echo "that is not the install tree" >&2; exit 1; }
+  tr -d "\0" < openprinthq.exe | grep -aF "ProductVersion$VERSION" > /dev/null || { echo "these programs are not version $VERSION" >&2; exit 1; }
   makensis -V2 -DSTAGE=/stage -DOUTFILE=/tmp/$NAME -DAPP_VERSION=$VERSION "-DORCA_SIGN_CMD=bash /src/scripts/openprinthq/sign_windows/sign.sh" /src/packaging/windows/orca-slicer.nsi
   # What came out, as a stranger would look at it.
   mkdir /look; cd /look; 7z x -y /tmp/$NAME > /dev/null
