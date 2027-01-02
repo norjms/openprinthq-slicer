@@ -1,0 +1,28 @@
+{
+	"type": "filament",
+	"name": "PolyLite PLA Starlight @BBL H2D 0.2 nozzle",
+	"inherits": "Generic PLA @BBL H2D 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK053_H2D_02",
+	"filament_id": "OFIxOuOu",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.2 nozzle"
+	]
+}

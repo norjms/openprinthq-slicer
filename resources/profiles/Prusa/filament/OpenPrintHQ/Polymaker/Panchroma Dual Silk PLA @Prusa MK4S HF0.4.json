@@ -1,0 +1,31 @@
+{
+	"type": "filament",
+	"name": "Panchroma Dual Silk PLA @Prusa MK4S HF0.4",
+	"inherits": "Generic PLA Silk @Prusa MK4S",
+	"from": "system",
+	"setting_id": "ecgOlMdeEUZ8JidI",
+	"filament_id": "OFCpSIdp",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.34"
+	],
+	"temperature_vitrification": [
+		"58"
+	],
+	"filament_max_volumetric_speed": [
+		"12"
+	],
+	"nozzle_temperature": [
+		"230"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.4 nozzle",
+		"Prusa MK4S MMU3 HF0.4 nozzle"
+	]
+}

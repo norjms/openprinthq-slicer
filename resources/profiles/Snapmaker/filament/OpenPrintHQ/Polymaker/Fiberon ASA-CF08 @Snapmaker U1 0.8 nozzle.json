@@ -1,0 +1,23 @@
+{
+	"type": "filament",
+	"name": "Fiberon ASA-CF08 @Snapmaker U1 0.8 nozzle",
+	"inherits": "Fiberon ASA-CF08 @Snapmaker U1",
+	"from": "system",
+	"setting_id": "bAyNKmDLlbzt4Cv8",
+	"instantiation": "true",
+	"filament_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"filament_max_volumetric_speed": [
+		"8",
+		"8"
+	],
+	"pressure_advance": [
+		"0.02",
+		"0.02"
+	],
+	"compatible_printers": [
+		"Snapmaker U1 (0.8 nozzle)"
+	]
+}

@@ -1,0 +1,88 @@
+{
+	"type": "filament",
+	"name": "Fiberon PET-CF17 @BBL H2C",
+	"inherits": "Bambu PET-CF @BBL H2C",
+	"from": "system",
+	"setting_id": "PMK007_H2C",
+	"filament_id": "OFAc0Pr3",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PET-CF"
+	],
+	"filament_density": [
+		"1.34"
+	],
+	"temperature_vitrification": [
+		"79"
+	],
+	"filament_max_volumetric_speed": [
+		"8",
+		"8",
+		"8"
+	],
+	"filament_flow_ratio": [
+		"0.95",
+		"0.994",
+		"0.994"
+	],
+	"nozzle_temperature_range_low": [
+		"270",
+		"270",
+		"270"
+	],
+	"nozzle_temperature_range_high": [
+		"300",
+		"300",
+		"300"
+	],
+	"hot_plate_temp": [
+		"70"
+	],
+	"hot_plate_temp_initial_layer": [
+		"70"
+	],
+	"textured_plate_temp": [
+		"70"
+	],
+	"textured_plate_temp_initial_layer": [
+		"70"
+	],
+	"eng_plate_temp": [
+		"70"
+	],
+	"eng_plate_temp_initial_layer": [
+		"70"
+	],
+	"supertack_plate_temp": [
+		"70"
+	],
+	"supertack_plate_temp_initial_layer": [
+		"70"
+	],
+	"fan_min_speed": [
+		"20",
+		"20",
+		"20"
+	],
+	"fan_max_speed": [
+		"30",
+		"30",
+		"30"
+	],
+	"overhang_fan_speed": [
+		"40"
+	],
+	"fan_cooling_layer_time": [
+		"31"
+	],
+	"slow_down_layer_time": [
+		"8"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.6 nozzle",
+		"Bambu Lab H2C 0.8 nozzle"
+	]
+}

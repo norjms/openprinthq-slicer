@@ -1,0 +1,78 @@
+{
+	"type": "filament",
+	"name": "Fiberon PA612-ESD @BBL P3C 0.4 nozzle",
+	"inherits": "Generic PA-CF @BBL P3C 0.4 nozzle",
+	"from": "system",
+	"setting_id": "PMK006_P3C_04",
+	"filament_id": "OFFZ458u",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PA-CF"
+	],
+	"filament_density": [
+		"1.1"
+	],
+	"temperature_vitrification": [
+		"190"
+	],
+	"filament_max_volumetric_speed": [
+		"12",
+		"12"
+	],
+	"filament_flow_ratio": [
+		"0.94",
+		"0.94"
+	],
+	"nozzle_temperature": [
+		"300",
+		"300"
+	],
+	"nozzle_temperature_initial_layer": [
+		"300",
+		"300"
+	],
+	"nozzle_temperature_range_low": [
+		"280",
+		"280"
+	],
+	"hot_plate_temp": [
+		"50"
+	],
+	"hot_plate_temp_initial_layer": [
+		"50"
+	],
+	"textured_plate_temp": [
+		"50"
+	],
+	"textured_plate_temp_initial_layer": [
+		"50"
+	],
+	"eng_plate_temp": [
+		"50"
+	],
+	"eng_plate_temp_initial_layer": [
+		"50"
+	],
+	"fan_min_speed": [
+		"0",
+		"0"
+	],
+	"fan_max_speed": [
+		"10",
+		"10"
+	],
+	"fan_cooling_layer_time": [
+		"20"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.4 nozzle",
+		"Bambu Lab P3C 0.6 nozzle",
+		"Bambu Lab P3C 0.8 nozzle"
+	]
+}

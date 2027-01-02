@@ -1,0 +1,34 @@
+{
+	"type": "filament",
+	"name": "Polymaker PLA Pro Metallic @Prusa MK4S HF0.4",
+	"inherits": "Generic PLA @Prusa MK4S HF0.4",
+	"from": "system",
+	"setting_id": "9QTpkAEQD2zwqdSP",
+	"filament_id": "OFHknN4v",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.23"
+	],
+	"temperature_vitrification": [
+		"55"
+	],
+	"filament_max_volumetric_speed": [
+		"11.2"
+	],
+	"nozzle_temperature": [
+		"215"
+	],
+	"nozzle_temperature_initial_layer": [
+		"210"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.4 nozzle",
+		"Prusa MK4S MMU3 HF0.4 nozzle"
+	]
+}

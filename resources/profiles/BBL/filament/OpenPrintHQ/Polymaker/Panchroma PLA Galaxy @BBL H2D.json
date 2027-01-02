@@ -1,0 +1,36 @@
+{
+	"type": "filament",
+	"name": "Panchroma PLA Galaxy @BBL H2D",
+	"inherits": "Generic PLA @BBL H2D",
+	"from": "system",
+	"setting_id": "PMK019_H2D",
+	"filament_id": "OFFkCLBl",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_max_volumetric_speed": [
+		"16",
+		"16",
+		"16"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230",
+		"230"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.4 nozzle",
+		"Bambu Lab H2D 0.6 nozzle",
+		"Bambu Lab H2D 0.8 nozzle"
+	]
+}

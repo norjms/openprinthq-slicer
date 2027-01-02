@@ -1,0 +1,65 @@
+{
+	"type": "filament",
+	"name": "Polymaker ABS Pro Galaxy @BBL H2C 0.4 nozzle",
+	"inherits": "Generic ABS @BBL H2C 0.4 nozzle",
+	"from": "system",
+	"setting_id": "PMK072_H2C_04",
+	"filament_id": "OFNt9vmO",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"ABS"
+	],
+	"temperature_vitrification": [
+		"112"
+	],
+	"filament_max_volumetric_speed": [
+		"8",
+		"8",
+		"8"
+	],
+	"filament_flow_ratio": [
+		"1.04",
+		"1.04",
+		"1.04"
+	],
+	"nozzle_temperature_initial_layer": [
+		"270",
+		"270",
+		"270"
+	],
+	"nozzle_temperature_range_low": [
+		"270",
+		"270",
+		"270"
+	],
+	"nozzle_temperature_range_high": [
+		"290",
+		"290",
+		"290"
+	],
+	"textured_plate_temp": [
+		"110"
+	],
+	"textured_plate_temp_initial_layer": [
+		"110"
+	],
+	"fan_min_speed": [
+		"30",
+		"30",
+		"30"
+	],
+	"fan_max_speed": [
+		"50",
+		"50",
+		"50"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.4 nozzle"
+	]
+}

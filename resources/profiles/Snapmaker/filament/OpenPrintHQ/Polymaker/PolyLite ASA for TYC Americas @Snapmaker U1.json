@@ -1,0 +1,93 @@
+{
+	"type": "filament",
+	"name": "PolyLite ASA for TYC Americas @Snapmaker U1",
+	"inherits": "Generic ASA @U1 0.4 nozzle",
+	"from": "system",
+	"setting_id": "JndknjE6l51pN8jM",
+	"filament_id": "OFLzTnTu",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"ASA"
+	],
+	"filament_density": [
+		"1.13"
+	],
+	"temperature_vitrification": [
+		"105"
+	],
+	"filament_cost": [
+		"26.99"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"filament_max_volumetric_speed": [
+		"12",
+		"12"
+	],
+	"nozzle_temperature": [
+		"260",
+		"260"
+	],
+	"nozzle_temperature_initial_layer": [
+		"260",
+		"260"
+	],
+	"nozzle_temperature_range_low": [
+		"230",
+		"230"
+	],
+	"nozzle_temperature_range_high": [
+		"260",
+		"260"
+	],
+	"hot_plate_temp": [
+		"100"
+	],
+	"hot_plate_temp_initial_layer": [
+		"100"
+	],
+	"textured_plate_temp": [
+		"100"
+	],
+	"textured_plate_temp_initial_layer": [
+		"100"
+	],
+	"eng_plate_temp": [
+		"100"
+	],
+	"eng_plate_temp_initial_layer": [
+		"100"
+	],
+	"fan_min_speed": [
+		"50",
+		"50"
+	],
+	"fan_max_speed": [
+		"50",
+		"50"
+	],
+	"overhang_fan_speed": [
+		"80"
+	],
+	"close_fan_the_first_x_layers": [
+		"3"
+	],
+	"fan_cooling_layer_time": [
+		"20"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"required_nozzle_HRC": [
+		"3"
+	],
+	"compatible_printers": [
+		"Snapmaker U1 (0.4 nozzle)",
+		"Snapmaker U1 (0.4+0.6 nozzle)"
+	]
+}

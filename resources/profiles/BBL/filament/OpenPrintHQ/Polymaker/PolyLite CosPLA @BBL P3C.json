@@ -1,0 +1,39 @@
+{
+	"type": "filament",
+	"name": "PolyLite CosPLA @BBL P3C",
+	"inherits": "Generic PLA @BBL P3C",
+	"from": "system",
+	"setting_id": "PMK040_P3C",
+	"filament_id": "OFJgijky",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"temperature_vitrification": [
+		"59"
+	],
+	"filament_max_volumetric_speed": [
+		"24",
+		"24"
+	],
+	"filament_flow_ratio": [
+		"0.985",
+		"0.985"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"additional_cooling_fan_speed": [
+		"70",
+		"70"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.4 nozzle",
+		"Bambu Lab P3C 0.6 nozzle",
+		"Bambu Lab P3C 0.8 nozzle"
+	]
+}

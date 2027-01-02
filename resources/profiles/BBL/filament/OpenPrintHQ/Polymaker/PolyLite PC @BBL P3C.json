@@ -1,0 +1,64 @@
+{
+	"type": "filament",
+	"name": "PolyLite PC @BBL P3C",
+	"inherits": "Generic PC @BBL P3C",
+	"from": "system",
+	"setting_id": "PMK043_P3C",
+	"filament_id": "OFWgrU8D",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PC"
+	],
+	"filament_density": [
+		"1.19"
+	],
+	"temperature_vitrification": [
+		"113"
+	],
+	"filament_cost": [
+		"36.99"
+	],
+	"filament_max_volumetric_speed": [
+		"4",
+		"4"
+	],
+	"filament_flow_ratio": [
+		"0.975",
+		"0.975"
+	],
+	"nozzle_temperature": [
+		"250",
+		"250"
+	],
+	"nozzle_temperature_initial_layer": [
+		"250",
+		"250"
+	],
+	"nozzle_temperature_range_low": [
+		"250",
+		"250"
+	],
+	"nozzle_temperature_range_high": [
+		"270",
+		"270"
+	],
+	"fan_min_speed": [
+		"0",
+		"0"
+	],
+	"fan_max_speed": [
+		"30",
+		"30"
+	],
+	"fan_cooling_layer_time": [
+		"21"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.4 nozzle",
+		"Bambu Lab P3C 0.6 nozzle",
+		"Bambu Lab P3C 0.8 nozzle"
+	]
+}

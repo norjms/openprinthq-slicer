@@ -1,0 +1,39 @@
+{
+	"type": "filament",
+	"name": "PolyLite PLA-CF @BBL H2D",
+	"inherits": "Generic PLA-CF @BBL H2D",
+	"from": "system",
+	"setting_id": "PMK055_H2D",
+	"filament_id": "OFLfNAhJ",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA-CF"
+	],
+	"filament_density": [
+		"1.29"
+	],
+	"temperature_vitrification": [
+		"64"
+	],
+	"filament_flow_ratio": [
+		"1",
+		"1",
+		"1"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230",
+		"230"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.4 nozzle",
+		"Bambu Lab H2D 0.6 nozzle",
+		"Bambu Lab H2D 0.8 nozzle"
+	]
+}

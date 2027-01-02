@@ -1,0 +1,49 @@
+{
+	"type": "filament",
+	"name": "Polymaker HT-PLA-GF @BBL P3C",
+	"inherits": "Generic PLA @BBL P3C",
+	"from": "system",
+	"setting_id": "PMK078_P3C",
+	"filament_id": "OFlwmqrC",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.34"
+	],
+	"temperature_vitrification": [
+		"60"
+	],
+	"filament_max_volumetric_speed": [
+		"19",
+		"19"
+	],
+	"filament_flow_ratio": [
+		"0.99",
+		"0.99"
+	],
+	"nozzle_temperature_range_low": [
+		"210",
+		"210"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"additional_cooling_fan_speed": [
+		"70",
+		"70"
+	],
+	"required_nozzle_HRC": [
+		"40"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.4 nozzle",
+		"Bambu Lab P3C 0.6 nozzle",
+		"Bambu Lab P3C 0.8 nozzle"
+	]
+}

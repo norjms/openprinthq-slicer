@@ -1,0 +1,36 @@
+{
+	"type": "filament",
+	"name": "Polymaker Matte PLA for Production @BBL H3C 0.2 nozzle",
+	"inherits": "Generic PLA @BBL H3C 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK079_H3C_02",
+	"filament_id": "OFsXgyQv",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.37"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_flow_ratio": [
+		"1.015",
+		"1.015"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"additional_cooling_fan_speed": [
+		"75",
+		"75"
+	],
+	"compatible_printers": [
+		"Bambu Lab H3C 0.2 nozzle"
+	]
+}

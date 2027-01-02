@@ -1,0 +1,11 @@
+{
+	"type": "filament",
+	"name": "Panchroma PLA Temp Shift @Snapmaker U1 0.4+0.6 nozzle",
+	"inherits": "Panchroma PLA Temp Shift @Snapmaker U1",
+	"from": "system",
+	"setting_id": "4awR4CfgO1gnNcGo",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Snapmaker U1 (0.4+0.6 nozzle)"
+	]
+}

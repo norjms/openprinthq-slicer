@@ -1,0 +1,50 @@
+{
+	"type": "filament",
+	"name": "PolyLite PLA-CF @Prusa MK4S",
+	"inherits": "Generic PLA @Prusa MK4S",
+	"from": "system",
+	"setting_id": "7GLqHL1WE5A2rGCO",
+	"filament_id": "OFLfNAhJ",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA-CF"
+	],
+	"filament_density": [
+		"1.29"
+	],
+	"temperature_vitrification": [
+		"64"
+	],
+	"filament_max_volumetric_speed": [
+		"12"
+	],
+	"nozzle_temperature": [
+		"225"
+	],
+	"nozzle_temperature_initial_layer": [
+		"225"
+	],
+	"hot_plate_temp": [
+		"55"
+	],
+	"hot_plate_temp_initial_layer": [
+		"55"
+	],
+	"textured_plate_temp": [
+		"55"
+	],
+	"textured_plate_temp_initial_layer": [
+		"55"
+	],
+	"required_nozzle_HRC": [
+		"40"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.4 nozzle",
+		"Prusa MK4S 0.5 nozzle",
+		"Prusa MK4S MMU3 0.4 nozzle"
+	]
+}

@@ -1,0 +1,75 @@
+{
+	"type": "filament",
+	"name": "PolyFlex TPU95-HF @BBL H2D 0.4 nozzle",
+	"inherits": "Bambu TPU 95A HF @BBL H2D 0.4 nozzle",
+	"from": "system",
+	"setting_id": "PMK036_H2D_04",
+	"filament_id": "OFwmrurq",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"TPU"
+	],
+	"filament_density": [
+		"1.16"
+	],
+	"filament_max_volumetric_speed": [
+		"8",
+		"8",
+		"10.7",
+		"8"
+	],
+	"filament_flow_ratio": [
+		"1.029",
+		"1.029",
+		"1.019",
+		"1.029"
+	],
+	"nozzle_temperature": [
+		"230",
+		"230",
+		"230",
+		"230"
+	],
+	"nozzle_temperature_initial_layer": [
+		"230",
+		"230",
+		"230",
+		"230"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230",
+		"230",
+		"230"
+	],
+	"fan_min_speed": [
+		"0",
+		"0",
+		"0",
+		"0"
+	],
+	"fan_max_speed": [
+		"60",
+		"60",
+		"60",
+		"60"
+	],
+	"additional_cooling_fan_speed": [
+		"0",
+		"0",
+		"0",
+		"0"
+	],
+	"fan_cooling_layer_time": [
+		"31"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.4 nozzle"
+	]
+}

@@ -1,0 +1,75 @@
+{
+	"type": "filament",
+	"name": "Polymaker Wood PLA @BBL H2C",
+	"inherits": "Bambu PLA Wood @BBL H2C",
+	"from": "system",
+	"setting_id": "PMK088_H2C",
+	"filament_id": "OFWNtuuk",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"0.9"
+	],
+	"temperature_vitrification": [
+		"60"
+	],
+	"filament_max_volumetric_speed": [
+		"8",
+		"8",
+		"8"
+	],
+	"nozzle_temperature": [
+		"200",
+		"200",
+		"200"
+	],
+	"nozzle_temperature_initial_layer": [
+		"200",
+		"200",
+		"200"
+	],
+	"nozzle_temperature_range_high": [
+		"210",
+		"210",
+		"210"
+	],
+	"hot_plate_temp": [
+		"50"
+	],
+	"hot_plate_temp_initial_layer": [
+		"50"
+	],
+	"textured_plate_temp": [
+		"50"
+	],
+	"textured_plate_temp_initial_layer": [
+		"50"
+	],
+	"eng_plate_temp": [
+		"50"
+	],
+	"eng_plate_temp_initial_layer": [
+		"50"
+	],
+	"cool_plate_temp": [
+		"50"
+	],
+	"cool_plate_temp_initial_layer": [
+		"50"
+	],
+	"supertack_plate_temp": [
+		"50"
+	],
+	"supertack_plate_temp_initial_layer": [
+		"50"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.6 nozzle",
+		"Bambu Lab H2C 0.8 nozzle"
+	]
+}

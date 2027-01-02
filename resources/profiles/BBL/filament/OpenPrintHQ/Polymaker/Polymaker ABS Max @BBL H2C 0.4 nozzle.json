@@ -1,0 +1,81 @@
+{
+	"type": "filament",
+	"name": "Polymaker ABS Max @BBL H2C 0.4 nozzle",
+	"inherits": "Generic ABS @BBL H2C 0.4 nozzle",
+	"from": "system",
+	"setting_id": "PMK070_H2C_04",
+	"filament_id": "OFMphOuJ",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"ABS"
+	],
+	"filament_density": [
+		"1.06"
+	],
+	"temperature_vitrification": [
+		"127"
+	],
+	"filament_cost": [
+		"19.99"
+	],
+	"filament_max_volumetric_speed": [
+		"12",
+		"12",
+		"12"
+	],
+	"nozzle_temperature": [
+		"280",
+		"280",
+		"280"
+	],
+	"nozzle_temperature_initial_layer": [
+		"280",
+		"280",
+		"280"
+	],
+	"nozzle_temperature_range_low": [
+		"270",
+		"270",
+		"270"
+	],
+	"nozzle_temperature_range_high": [
+		"300",
+		"300",
+		"300"
+	],
+	"hot_plate_temp": [
+		"110"
+	],
+	"hot_plate_temp_initial_layer": [
+		"110"
+	],
+	"textured_plate_temp": [
+		"110"
+	],
+	"textured_plate_temp_initial_layer": [
+		"110"
+	],
+	"eng_plate_temp": [
+		"110"
+	],
+	"eng_plate_temp_initial_layer": [
+		"110"
+	],
+	"fan_max_speed": [
+		"20",
+		"20",
+		"20"
+	],
+	"fan_cooling_layer_time": [
+		"20"
+	],
+	"slow_down_layer_time": [
+		"12"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.4 nozzle"
+	]
+}

@@ -1,0 +1,45 @@
+{
+	"type": "filament",
+	"name": "PolySmooth @BBL P3C",
+	"inherits": "Generic PLA @BBL P3C",
+	"from": "system",
+	"setting_id": "PMK061_P3C",
+	"filament_id": "OFi9eN96",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PVB"
+	],
+	"filament_density": [
+		"1.1"
+	],
+	"temperature_vitrification": [
+		"70"
+	],
+	"filament_max_volumetric_speed": [
+		"16",
+		"16"
+	],
+	"filament_flow_ratio": [
+		"0.99",
+		"0.99"
+	],
+	"nozzle_temperature_range_high": [
+		"220",
+		"220"
+	],
+	"additional_cooling_fan_speed": [
+		"70",
+		"70"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.4 nozzle",
+		"Bambu Lab P3C 0.6 nozzle",
+		"Bambu Lab P3C 0.8 nozzle"
+	]
+}

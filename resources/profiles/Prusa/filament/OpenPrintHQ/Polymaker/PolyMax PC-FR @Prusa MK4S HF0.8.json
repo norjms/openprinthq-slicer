@@ -1,0 +1,63 @@
+{
+	"type": "filament",
+	"name": "PolyMax PC-FR @Prusa MK4S HF0.8",
+	"inherits": "Prusament PC Blend @MK4S HF0.8",
+	"from": "system",
+	"setting_id": "7TPQx5CrvozDyg5f",
+	"filament_id": "OF48sfVL",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PC"
+	],
+	"filament_density": [
+		"1.2"
+	],
+	"temperature_vitrification": [
+		"117"
+	],
+	"filament_max_volumetric_speed": [
+		"9"
+	],
+	"nozzle_temperature": [
+		"270"
+	],
+	"nozzle_temperature_initial_layer": [
+		"270"
+	],
+	"nozzle_temperature_range_low": [
+		"250"
+	],
+	"nozzle_temperature_range_high": [
+		"270"
+	],
+	"hot_plate_temp": [
+		"105"
+	],
+	"hot_plate_temp_initial_layer": [
+		"105"
+	],
+	"textured_plate_temp": [
+		"105"
+	],
+	"textured_plate_temp_initial_layer": [
+		"105"
+	],
+	"eng_plate_temp": [
+		"105"
+	],
+	"eng_plate_temp_initial_layer": [
+		"105"
+	],
+	"fan_min_speed": [
+		"0"
+	],
+	"fan_max_speed": [
+		"0"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.8 nozzle"
+	]
+}

@@ -1,0 +1,35 @@
+{
+	"type": "filament",
+	"name": "PolyMax PLA @BBL P3C 0.2 nozzle",
+	"inherits": "Generic PLA @BBL P3C 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK059_P3C_02",
+	"filament_id": "OFML5IDG",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.19"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_cost": [
+		"24.99"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"additional_cooling_fan_speed": [
+		"70",
+		"70"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.2 nozzle"
+	]
+}

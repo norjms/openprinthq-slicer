@@ -3133,6 +3133,50 @@ struct MachineFilaments
 
 } // namespace
 
+TEST_CASE("Who has Polymaker on the list gets each of its products for every printer, once", "[Preset][Bundle][OpenPrintHQ]")
+{
+    MachineFilaments f;
+    const auto add = [&f](const std::string& name, const std::string& alias, const std::string& brand, std::vector<std::string> printers) {
+        f.add_filament(f.vendor, name, alias, std::move(printers));
+        f.bundle.filaments.find_preset(name)->config.option<ConfigOptionStrings>("filament_vendor", true)->values = {brand};
+    };
+    add("Panchroma PLA @System", "Panchroma PLA", "Polymaker", {});
+    add("Panchroma PLA @Printer A", "Panchroma PLA", "Polymaker", {"Printer A 0.4 nozzle"});
+    add("Fiberon ASA-CF08 @Printer A", "Fiberon ASA-CF08", "Polymaker", {"Printer A 0.4 nozzle"});
+    add("Fiberon PA6-CF @Printer A", "Fiberon PA6-CF", "Polymaker", {"Printer A 0.4 nozzle"});
+    add("Other PLA @Printer A", "Other PLA", "Other", {"Printer A 0.4 nozzle"});
+
+    AppConfig config;
+    const auto start = [&f, &config](const std::map<std::string, std::string>& installed) {
+        config.set_section(AppConfig::SECTION_FILAMENTS, installed);
+        f.bundle.load_installed_filaments(config);
+        return config.get_section(AppConfig::SECTION_FILAMENTS);
+    };
+
+    SECTION("one of its filaments brings the others") {
+        auto list = start({{"Panchroma PLA @System", "true"}});
+        CHECK(list.count("Panchroma PLA @Printer A") == 1);
+        CHECK(list.count("Fiberon ASA-CF08 @Printer A") == 1);
+        CHECK(f.bundle.filaments.find_preset("Fiberon ASA-CF08 @Printer A")->is_visible);
+        CHECK(list.count("Other PLA @Printer A") == 0);
+        // the same spool under the name it had before isn't added
+        CHECK(list.count("Fiberon PA6-CF @Printer A") == 0);
+
+        // taken off later, it stays off
+        list.erase("Fiberon ASA-CF08 @Printer A");
+        list = start(list);
+        CHECK(list.count("Fiberon ASA-CF08 @Printer A") == 0);
+        CHECK_FALSE(f.bundle.filaments.find_preset("Fiberon ASA-CF08 @Printer A")->is_visible);
+        CHECK(list.count("Panchroma PLA @Printer A") == 1);
+    }
+
+    SECTION("who has none of it gets none") {
+        const auto list = start({{"Other PLA @Printer A", "true"}});
+        CHECK(list.count("Fiberon ASA-CF08 @Printer A") == 0);
+        CHECK(list.count("Panchroma PLA @Printer A") == 0);
+    }
+}
+
 TEST_CASE("Filaments offered for a machine follow the app's compatibility rule", "[Preset][Bundle]")
 {
     MachineFilaments f;

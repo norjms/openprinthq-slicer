@@ -1,0 +1,66 @@
+{
+	"type": "filament",
+	"name": "Fiberon PPS-CF10 @BBL H2C",
+	"inherits": "Generic PPS-CF @BBL H2C",
+	"from": "system",
+	"setting_id": "PMK011_H2C",
+	"filament_id": "OFC065Dv",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PPS-CF"
+	],
+	"filament_density": [
+		"1.29"
+	],
+	"temperature_vitrification": [
+		"268"
+	],
+	"filament_max_volumetric_speed": [
+		"16",
+		"16",
+		"16"
+	],
+	"filament_flow_ratio": [
+		"1.02",
+		"1.02",
+		"1.02"
+	],
+	"nozzle_temperature": [
+		"350",
+		"350",
+		"350"
+	],
+	"nozzle_temperature_initial_layer": [
+		"350",
+		"350",
+		"350"
+	],
+	"nozzle_temperature_range_high": [
+		"350",
+		"350",
+		"350"
+	],
+	"fan_min_speed": [
+		"20",
+		"20",
+		"20"
+	],
+	"fan_max_speed": [
+		"40",
+		"40",
+		"40"
+	],
+	"fan_cooling_layer_time": [
+		"40"
+	],
+	"slow_down_layer_time": [
+		"8"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.6 nozzle",
+		"Bambu Lab H2C 0.8 nozzle"
+	]
+}

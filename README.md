@@ -15,6 +15,8 @@ What differs from OrcaSlicer:
 - **Send to hub** maps filaments to spools and asks for the print's settings the way OrcaSlicer's own window does, from what the
   hub's printers report: AMS units, external spools, a hotend rack, or the toolheads of a printer like the Snapmaker U1.
 - Filaments added on the hub's Filament page are system filaments here, for every printer the hub has.
+- Polymaker's filaments are there for the Bambu Lab H2C, H2D, H3C and P3C, the Prusa MK4S and the Snapmaker U1, at every nozzle size
+  the material suits.
 - The plate picker knows build plates by other makers, with the bed temperatures their makers give. Each filament's settings list
   them under **Bed temperature**, where you can put in your own numbers.
 - **Send to hub** takes the place of Print. Nothing in the app talks to a printer.

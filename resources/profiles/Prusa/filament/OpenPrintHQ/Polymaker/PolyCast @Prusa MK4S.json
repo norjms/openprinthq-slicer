@@ -1,0 +1,55 @@
+{
+	"type": "filament",
+	"name": "PolyCast @Prusa MK4S",
+	"inherits": "Prusament PVB @MK4S",
+	"from": "system",
+	"setting_id": "xx11ZRb52D9kYaaI",
+	"filament_id": "OFHDdZxU",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PVB"
+	],
+	"filament_density": [
+		"1.1"
+	],
+	"temperature_vitrification": [
+		"67"
+	],
+	"nozzle_temperature": [
+		"220"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"nozzle_temperature_range_high": [
+		"220"
+	],
+	"hot_plate_temp": [
+		"55"
+	],
+	"hot_plate_temp_initial_layer": [
+		"55"
+	],
+	"textured_plate_temp": [
+		"55"
+	],
+	"textured_plate_temp_initial_layer": [
+		"55"
+	],
+	"filament_is_support": [
+		"0"
+	],
+	"filament_soluble": [
+		"0"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.4 nozzle",
+		"Prusa MK4S 0.25 nozzle",
+		"Prusa MK4S 0.3 nozzle",
+		"Prusa MK4S 0.5 nozzle",
+		"Prusa MK4S MMU3 0.4 nozzle"
+	]
+}

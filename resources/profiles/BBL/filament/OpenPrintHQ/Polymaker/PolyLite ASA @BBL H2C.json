@@ -1,0 +1,56 @@
+{
+	"type": "filament",
+	"name": "PolyLite ASA @BBL H2C",
+	"inherits": "Generic ASA @BBL H2C",
+	"from": "system",
+	"setting_id": "PMK038_H2C",
+	"filament_id": "OFvrXuV7",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"ASA"
+	],
+	"filament_density": [
+		"1.13"
+	],
+	"temperature_vitrification": [
+		"105"
+	],
+	"filament_flow_ratio": [
+		"1.01",
+		"1.01",
+		"1.01"
+	],
+	"nozzle_temperature_range_low": [
+		"230",
+		"230",
+		"230"
+	],
+	"nozzle_temperature_range_high": [
+		"260",
+		"260",
+		"260"
+	],
+	"fan_min_speed": [
+		"40",
+		"40",
+		"40"
+	],
+	"fan_max_speed": [
+		"70",
+		"70",
+		"70"
+	],
+	"fan_cooling_layer_time": [
+		"30"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.6 nozzle",
+		"Bambu Lab H2C 0.8 nozzle"
+	]
+}

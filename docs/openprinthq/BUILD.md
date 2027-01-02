@@ -27,6 +27,17 @@ It merges the commit OrcaSlicer's tag `nightly-builds` stands on and writes it t
 In a conflict both sides keep doing what they did. A profile file (`BBL.json`, `Prusa.json`, `Snapmaker.json`,
 `resources/printers/version.txt`) whose version conflicts gets one build number above both and above the installed app.
 
+Polymaker's filaments are written by a script, on top of each printer's own presets. After a merge that changes those, or
+for a new filament of theirs, run it again with a checkout of
+[Polymaker-Preset](https://github.com/Polymaker3D/Polymaker-Preset), rebuild the lists and check them. A preset that OrcaSlicer
+has by then for the same filament and nozzle stays, and ours is left out.
+
+    python3 scripts/openprinthq/polymaker.py resources/profiles ../Polymaker-Preset
+    python3 scripts/orca_profile_tool.py update-index --vendor BBL --profile-type filament
+    python3 scripts/orca_profile_tool.py check --vendor BBL
+
+and the last two for `Prusa` and `Snapmaker`.
+
 The merge stays a merge: put the branch on `main` with a merge commit, never squashed. The next merge needs OrcaSlicer's
 commits in the history to know what it already has. Work on the app itself is squashed as before.
 

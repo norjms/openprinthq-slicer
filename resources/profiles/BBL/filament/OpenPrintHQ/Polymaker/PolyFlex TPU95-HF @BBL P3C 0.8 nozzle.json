@@ -1,0 +1,48 @@
+{
+	"type": "filament",
+	"name": "PolyFlex TPU95-HF @BBL P3C 0.8 nozzle",
+	"inherits": "Bambu TPU 95A HF @BBL P3C 0.8 nozzle",
+	"from": "system",
+	"setting_id": "PMK036_P3C_08",
+	"filament_id": "OFwmrurq",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"TPU"
+	],
+	"filament_density": [
+		"1.16"
+	],
+	"filament_cost": [
+		"41.99"
+	],
+	"filament_max_volumetric_speed": [
+		"6",
+		"6"
+	],
+	"filament_flow_ratio": [
+		"1.029",
+		"1.029"
+	],
+	"nozzle_temperature": [
+		"220",
+		"220"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220",
+		"220"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"additional_cooling_fan_speed": [
+		"70",
+		"70"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.8 nozzle"
+	]
+}

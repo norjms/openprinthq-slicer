@@ -1,0 +1,53 @@
+{
+	"type": "filament",
+	"name": "Fiberon PET-CF17 @Prusa MK4S",
+	"inherits": "Prusament PA11 Carbon Fiber @MK4S",
+	"from": "system",
+	"setting_id": "NgIiY31ycUAkw6FM",
+	"filament_id": "OFAc0Pr3",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PET-CF"
+	],
+	"filament_density": [
+		"1.34"
+	],
+	"temperature_vitrification": [
+		"79"
+	],
+	"nozzle_temperature": [
+		"270"
+	],
+	"nozzle_temperature_initial_layer": [
+		"270"
+	],
+	"hot_plate_temp": [
+		"70"
+	],
+	"hot_plate_temp_initial_layer": [
+		"70"
+	],
+	"textured_plate_temp": [
+		"70"
+	],
+	"textured_plate_temp_initial_layer": [
+		"70"
+	],
+	"eng_plate_temp": [
+		"70"
+	],
+	"eng_plate_temp_initial_layer": [
+		"70"
+	],
+	"required_nozzle_HRC": [
+		"40"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.4 nozzle",
+		"Prusa MK4S 0.5 nozzle",
+		"Prusa MK4S MMU3 0.4 nozzle"
+	]
+}

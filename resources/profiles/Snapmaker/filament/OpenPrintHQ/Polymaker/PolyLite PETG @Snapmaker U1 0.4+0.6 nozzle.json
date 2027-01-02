@@ -1,0 +1,11 @@
+{
+	"type": "filament",
+	"name": "PolyLite PETG @Snapmaker U1 0.4+0.6 nozzle",
+	"inherits": "PolyLite PETG @Snapmaker U1",
+	"from": "system",
+	"setting_id": "3KtCJvx030lFXhPc",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Snapmaker U1 (0.4+0.6 nozzle)"
+	]
+}

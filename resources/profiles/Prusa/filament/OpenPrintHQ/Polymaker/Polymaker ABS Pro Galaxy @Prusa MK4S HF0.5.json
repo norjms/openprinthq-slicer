@@ -1,0 +1,48 @@
+{
+	"type": "filament",
+	"name": "Polymaker ABS Pro Galaxy @Prusa MK4S HF0.5",
+	"inherits": "Generic ABS @Prusa MK4S HF0.5",
+	"from": "system",
+	"setting_id": "VMeRD8T63ijuC2v8",
+	"filament_id": "OFNt9vmO",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"ABS"
+	],
+	"temperature_vitrification": [
+		"112"
+	],
+	"filament_max_volumetric_speed": [
+		"22.5"
+	],
+	"nozzle_temperature": [
+		"280"
+	],
+	"nozzle_temperature_initial_layer": [
+		"280"
+	],
+	"nozzle_temperature_range_low": [
+		"270"
+	],
+	"nozzle_temperature_range_high": [
+		"290"
+	],
+	"hot_plate_temp": [
+		"100"
+	],
+	"textured_plate_temp": [
+		"100"
+	],
+	"eng_plate_temp": [
+		"100"
+	],
+	"eng_plate_temp_initial_layer": [
+		"100"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.5 nozzle"
+	]
+}

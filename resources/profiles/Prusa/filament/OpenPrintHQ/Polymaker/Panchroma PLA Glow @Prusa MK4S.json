@@ -1,0 +1,40 @@
+{
+	"type": "filament",
+	"name": "Panchroma PLA Glow @Prusa MK4S",
+	"inherits": "Generic PLA @Prusa MK4S",
+	"from": "system",
+	"setting_id": "PqwtDEKryzJtE6YS",
+	"filament_id": "OF0gGRWk",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_max_volumetric_speed": [
+		"8"
+	],
+	"filament_flow_ratio": [
+		"1.01"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"required_nozzle_HRC": [
+		"40"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.4 nozzle",
+		"Prusa MK4S 0.25 nozzle",
+		"Prusa MK4S 0.3 nozzle",
+		"Prusa MK4S 0.5 nozzle",
+		"Prusa MK4S MMU3 0.4 nozzle"
+	]
+}

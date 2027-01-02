@@ -1,0 +1,58 @@
+{
+	"type": "filament",
+	"name": "Fiberon PA612-CF15 @BBL H2C 0.4 nozzle",
+	"inherits": "Generic PA-CF @BBL H2C 0.4 nozzle",
+	"from": "system",
+	"setting_id": "PMK005_H2C_04",
+	"filament_id": "OFcBl0nJ",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PA-CF"
+	],
+	"filament_density": [
+		"1.03"
+	],
+	"temperature_vitrification": [
+		"206"
+	],
+	"filament_flow_ratio": [
+		"0.969",
+		"0.969",
+		"0.969"
+	],
+	"nozzle_temperature_range_low": [
+		"250",
+		"250",
+		"250"
+	],
+	"hot_plate_temp": [
+		"50"
+	],
+	"hot_plate_temp_initial_layer": [
+		"50"
+	],
+	"textured_plate_temp": [
+		"50"
+	],
+	"textured_plate_temp_initial_layer": [
+		"50"
+	],
+	"eng_plate_temp": [
+		"50"
+	],
+	"eng_plate_temp_initial_layer": [
+		"50"
+	],
+	"fan_cooling_layer_time": [
+		"31"
+	],
+	"slow_down_layer_time": [
+		"8"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.4 nozzle"
+	]
+}

@@ -1,0 +1,36 @@
+{
+	"type": "filament",
+	"name": "Polymaker HT-PLA @BBL H2D 0.2 nozzle",
+	"inherits": "Generic PLA @BBL H2D 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK076_H2D_02",
+	"filament_id": "OFPoyiFs",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.28"
+	],
+	"temperature_vitrification": [
+		"60"
+	],
+	"filament_flow_ratio": [
+		"0.99",
+		"0.99"
+	],
+	"nozzle_temperature_range_low": [
+		"210",
+		"210"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.2 nozzle"
+	]
+}

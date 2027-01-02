@@ -1,0 +1,40 @@
+{
+	"type": "filament",
+	"name": "Polymaker HT-PLA @Prusa MK4S",
+	"inherits": "Generic PLA @Prusa MK4S",
+	"from": "system",
+	"setting_id": "a9Uv89SNQC7ys1zO",
+	"filament_id": "OFPoyiFs",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.28"
+	],
+	"filament_max_volumetric_speed": [
+		"12"
+	],
+	"filament_flow_ratio": [
+		"1.02"
+	],
+	"nozzle_temperature": [
+		"210"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"nozzle_temperature_range_low": [
+		"210"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.4 nozzle",
+		"Prusa MK4S 0.25 nozzle",
+		"Prusa MK4S 0.3 nozzle",
+		"Prusa MK4S 0.5 nozzle",
+		"Prusa MK4S MMU3 0.4 nozzle"
+	]
+}

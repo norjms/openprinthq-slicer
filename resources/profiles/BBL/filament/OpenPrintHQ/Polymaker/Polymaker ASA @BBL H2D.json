@@ -1,0 +1,72 @@
+{
+	"type": "filament",
+	"name": "Polymaker ASA @BBL H2D",
+	"inherits": "Generic ASA @BBL H2D",
+	"from": "system",
+	"setting_id": "PMK073_H2D",
+	"filament_id": "OFD4Bo5b",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"ASA"
+	],
+	"filament_density": [
+		"1.13"
+	],
+	"temperature_vitrification": [
+		"105"
+	],
+	"filament_max_volumetric_speed": [
+		"11",
+		"11",
+		"11"
+	],
+	"filament_flow_ratio": [
+		"0.99",
+		"0.99",
+		"0.99"
+	],
+	"nozzle_temperature": [
+		"250",
+		"250",
+		"250"
+	],
+	"nozzle_temperature_initial_layer": [
+		"250",
+		"250",
+		"250"
+	],
+	"nozzle_temperature_range_low": [
+		"230",
+		"230",
+		"230"
+	],
+	"nozzle_temperature_range_high": [
+		"260",
+		"260",
+		"260"
+	],
+	"fan_min_speed": [
+		"40",
+		"40",
+		"40"
+	],
+	"fan_max_speed": [
+		"90",
+		"90",
+		"90"
+	],
+	"fan_cooling_layer_time": [
+		"31"
+	],
+	"slow_down_layer_time": [
+		"8"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.4 nozzle",
+		"Bambu Lab H2D 0.6 nozzle",
+		"Bambu Lab H2D 0.8 nozzle"
+	]
+}

@@ -1,0 +1,34 @@
+{
+	"type": "filament",
+	"name": "PolySonic PLA Pro @Prusa MK4S 0.6",
+	"inherits": "Generic PLA @Prusa MK4S 0.6",
+	"from": "system",
+	"setting_id": "Ie94YHDj6LqsShGn",
+	"filament_id": "OFKbdiiJ",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.23"
+	],
+	"temperature_vitrification": [
+		"62"
+	],
+	"filament_max_volumetric_speed": [
+		"8"
+	],
+	"filament_flow_ratio": [
+		"0.99"
+	],
+	"nozzle_temperature": [
+		"230"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.6 nozzle",
+		"Prusa MK4S MMU3 0.6 nozzle"
+	]
+}

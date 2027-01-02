@@ -1,0 +1,36 @@
+{
+	"type": "filament",
+	"name": "Panchroma PLA Marble @Prusa MK4S HF0.8",
+	"inherits": "Generic PLA @Prusa MK4S HF0.8",
+	"from": "system",
+	"setting_id": "lxdy6RtaHw7efIec",
+	"filament_id": "OFKiSMWR",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.37"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_max_volumetric_speed": [
+		"18"
+	],
+	"filament_flow_ratio": [
+		"1.04"
+	],
+	"nozzle_temperature": [
+		"215"
+	],
+	"nozzle_temperature_initial_layer": [
+		"210"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.8 nozzle"
+	]
+}

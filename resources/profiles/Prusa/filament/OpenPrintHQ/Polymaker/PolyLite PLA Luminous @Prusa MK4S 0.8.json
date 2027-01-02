@@ -1,0 +1,36 @@
+{
+	"type": "filament",
+	"name": "PolyLite PLA Luminous @Prusa MK4S 0.8",
+	"inherits": "Generic PLA @Prusa MK4S 0.8",
+	"from": "system",
+	"setting_id": "KgTQCuS3U7C5jpIi",
+	"filament_id": "OFBoSWxb",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_max_volumetric_speed": [
+		"15.2"
+	],
+	"filament_flow_ratio": [
+		"0.99"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"required_nozzle_HRC": [
+		"40"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.8 nozzle"
+	]
+}

@@ -1,0 +1,36 @@
+{
+	"type": "filament",
+	"name": "Panchroma PLA Translucent @BBL P3C 0.2 nozzle",
+	"inherits": "Generic PLA @BBL P3C 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK030_P3C_02",
+	"filament_id": "OFCIUsWh",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_flow_ratio": [
+		"0.985",
+		"0.985"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"additional_cooling_fan_speed": [
+		"70",
+		"70"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.2 nozzle"
+	]
+}

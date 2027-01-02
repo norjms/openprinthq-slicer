@@ -1,0 +1,38 @@
+{
+	"type": "filament",
+	"name": "Polymaker TPU95 Matte @BBL P3C 0.8 nozzle",
+	"inherits": "Bambu TPU 95A HF @BBL P3C 0.8 nozzle",
+	"from": "system",
+	"setting_id": "PMK087_P3C_08",
+	"filament_id": "OFB0TEqG",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"TPU"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"30"
+	],
+	"filament_cost": [
+		"34.99"
+	],
+	"filament_max_volumetric_speed": [
+		"16",
+		"16"
+	],
+	"filament_flow_ratio": [
+		"1.03",
+		"1.03"
+	],
+	"fan_cooling_layer_time": [
+		"30"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.8 nozzle"
+	]
+}

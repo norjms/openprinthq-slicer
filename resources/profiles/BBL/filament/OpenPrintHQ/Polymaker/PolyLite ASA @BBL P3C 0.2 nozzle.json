@@ -1,0 +1,71 @@
+{
+	"type": "filament",
+	"name": "PolyLite ASA @BBL P3C 0.2 nozzle",
+	"inherits": "Generic ASA @BBL P3C 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK038_P3C_02",
+	"filament_id": "OFvrXuV7",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"ASA"
+	],
+	"filament_density": [
+		"1.13"
+	],
+	"temperature_vitrification": [
+		"105"
+	],
+	"filament_cost": [
+		"26.99"
+	],
+	"filament_flow_ratio": [
+		"0.97",
+		"0.97"
+	],
+	"nozzle_temperature_range_low": [
+		"230",
+		"230"
+	],
+	"nozzle_temperature_range_high": [
+		"260",
+		"260"
+	],
+	"hot_plate_temp": [
+		"100"
+	],
+	"hot_plate_temp_initial_layer": [
+		"100"
+	],
+	"textured_plate_temp": [
+		"100"
+	],
+	"textured_plate_temp_initial_layer": [
+		"100"
+	],
+	"eng_plate_temp": [
+		"100"
+	],
+	"eng_plate_temp_initial_layer": [
+		"100"
+	],
+	"fan_min_speed": [
+		"50",
+		"50"
+	],
+	"fan_max_speed": [
+		"50",
+		"50"
+	],
+	"fan_cooling_layer_time": [
+		"20"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.2 nozzle"
+	]
+}

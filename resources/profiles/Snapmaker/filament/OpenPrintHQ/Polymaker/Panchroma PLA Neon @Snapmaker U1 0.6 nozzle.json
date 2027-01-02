@@ -1,0 +1,19 @@
+{
+	"type": "filament",
+	"name": "Panchroma PLA Neon @Snapmaker U1 0.6 nozzle",
+	"inherits": "Panchroma PLA Neon @Snapmaker U1",
+	"from": "system",
+	"setting_id": "z16mUN9Z6mB5DyDF",
+	"instantiation": "true",
+	"filament_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"filament_max_volumetric_speed": [
+		"15",
+		"15"
+	],
+	"compatible_printers": [
+		"Snapmaker U1 (0.6 nozzle)"
+	]
+}

@@ -1,0 +1,48 @@
+{
+	"type": "filament",
+	"name": "PolyLite LW-PLA @BBL P3C 0.2 nozzle",
+	"inherits": "Generic PLA @BBL P3C 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK042_P3C_02",
+	"filament_id": "OF2M220A",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"0.9"
+	],
+	"temperature_vitrification": [
+		"60"
+	],
+	"filament_max_volumetric_speed": [
+		"1",
+		"1"
+	],
+	"filament_flow_ratio": [
+		"1.13",
+		"1.13"
+	],
+	"nozzle_temperature": [
+		"190",
+		"190"
+	],
+	"nozzle_temperature_initial_layer": [
+		"190",
+		"190"
+	],
+	"nozzle_temperature_range_high": [
+		"210",
+		"210"
+	],
+	"additional_cooling_fan_speed": [
+		"70",
+		"70"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.2 nozzle"
+	]
+}

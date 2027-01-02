@@ -1,0 +1,32 @@
+{
+	"type": "filament",
+	"name": "PolyLite PLA Neon @BBL H2C 0.2 nozzle",
+	"inherits": "Generic PLA @BBL H2C 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK050_H2C_02",
+	"filament_id": "OFitS8al",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_flow_ratio": [
+		"0.95",
+		"0.95"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.2 nozzle"
+	]
+}

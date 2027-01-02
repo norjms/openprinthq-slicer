@@ -1,0 +1,33 @@
+{
+	"type": "filament",
+	"name": "PolyLite CosPLA @Prusa MK4S HF0.5",
+	"inherits": "Generic PLA @Prusa MK4S HF0.5",
+	"from": "system",
+	"setting_id": "f609pk1Etx7lSPXn",
+	"filament_id": "OFJgijky",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"temperature_vitrification": [
+		"59"
+	],
+	"filament_max_volumetric_speed": [
+		"18"
+	],
+	"filament_flow_ratio": [
+		"0.99"
+	],
+	"nozzle_temperature": [
+		"215"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.5 nozzle"
+	]
+}
