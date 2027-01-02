@@ -75,6 +75,8 @@ In the running Linux app, with stand-in printers and a stand-in hub, before the 
   own window; the print's settings, which stay for each printer model; the check of the nozzles; what reaches the hub;
 - a plate that needs clearing, cleared in Send to hub: `scripts/openprinthq/check/clear_plate.mjs` in WebKit and Chromium, and once in
   the app against the stand-in hub;
+- any loaded spool for any filament in Send to hub, with a warning and no tick: `scripts/openprinthq/check/any_spool.mjs` in WebKit and
+  Chromium, and once against the stand-in hub;
 - the nozzles and the loaded filament read from the hub, on a printer with a nozzle rack too;
 - Sync filament on a project with parts, for each printer in use: matched and overwritten, with more and fewer colors than are
   loaded, an empty toolhead, a mixed filament and a painted part; then sliced, and Send to hub picks the same slots;

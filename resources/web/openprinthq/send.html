@@ -48,16 +48,23 @@ const model = () => S.sliced_for.model.replace(/^(Bambu Lab|Prusa|Snapmaker) /, 
 const free = (p) => p.online !== false && !p.busy;
 const stateWords = (p) => p.online === false ? ["Offline", "bad"] : p.busy ? [p.eta_minutes ? `Printing, ${duration(p.eta_minutes * 60)} left` : "Printing", ""] : p.ready === false ? ["Plate needs clearing", "warn"] : ["Free", "good"];
 
-const { far, sameType } = mapping;
+const { far, sameType, alike } = mapping;
 const bank = (name) => mapping.bank(loaded[name], holds[name]);
 const slots = (name) => { const have = bank(name); return have && have.slots.filter((s) => s.state === "filled" && !(have.switched && s.kind === "ext")); };
 // Whether a printer has a plate's filament loaded: {level: "good|other|no|unknown", text}
 function verdict(plate, name) {
-  const have = slots(name);
+  const have = slots(name), all = picks[name] && plan(name, [plate]);
   if (!have) return { level: "unknown", text: "Can't see what's loaded" };
+  // What was picked there by hand counts, whatever it is.
+  if (all && !all.open.length) {
+    const odd = all.rows.find(mapping.differs);
+    return odd ? { level: "other", text: `${odd.need.type} prints from ${odd.at.type || odd.at.label}` } : { level: "good", text: "Has the filament loaded" };
+  }
   let worst = { level: "good", text: "Has the filament loaded" };
   for (const want of plate.filaments || []) {
     const fits = have.filter((slot) => sameType(slot.type, (want.type || "").toUpperCase()));
+    const near = have.find((slot) => hub.any_spool && alike(slot.type, (want.type || "").toUpperCase()));
+    if (!fits.length && near) { worst = { level: "other", text: `Has ${near.type} for the ${want.type}` }; continue; }
     if (!fits.length) return { level: "no", text: `No ${want.type} loaded` };
     if (Math.min(...fits.map((slot) => far(slot.color, color(want.color)))) > NEAR) worst = { level: "other", text: `Its ${want.type} is another color` };
   }
@@ -94,7 +101,7 @@ function misfit(name, plates) {
 const NEAR = 70, SAME = 10;
 function plan(name, plates) {
   const have = name && name !== "*" ? bank(name) : null, needs = {};
-  plates.forEach((p) => (p.filaments || []).forEach((f) => { needs[f.slot] = needs[f.slot] || { ...f, grams: 0 }; needs[f.slot].grams += f.grams; }));
+  plates.forEach((p) => (p.filaments || []).forEach((f) => { needs[f.slot] = needs[f.slot] || { ...f, grams: 0, free: !!hub.any_spool }; needs[f.slot].grams += f.grams; }));
   const list = Object.values(needs);
   if (!have || !have.slots.length || !list.length) return null;
   const rows = mapping.match(have, list, picks[name], !!hub.settings || !hub.desktop);
@@ -109,7 +116,7 @@ function spoolsFor(plate, name) {
   const rows = all.rows.filter((row) => plate.filaments.some((f) => f.slot === row.need.slot)), hot = {};
   Object.entries(places[name] || {}).forEach(([group, place]) => { if (all.rack[group] === place) hot[group] = place; });
   return { spools: rows.map((row) => ({ slot: row.need.slot, ams_id: row.at.ams_id, tray_id: row.at.tray_id })), hotends: hot,
-    settled: mode === "now" || rows.some((row) => row.picked || row.off(row.at) > SAME) };
+    settled: mode === "now" || rows.some((row) => row.picked || mapping.differs(row) || row.off(row.at) > SAME) };
 }
 function spools() {
   const names = mode === "project" ? [] : [...new Set(chosen().map(goes))].filter((name) => name === "*" || find(name)), parts = [];
@@ -152,8 +159,11 @@ function share() {
   const pool = same().filter((p) => mode === "now" ? free(p) : p.online !== false);
   chosen().forEach((plate, i) => { each["s" + plate.plate] = pool.length ? pool[i % pool.length].name : ""; });
 }
+const place = (slot) => /^\d+$/.test(slot.label) ? `slot ${slot.label}` : slot.label;
+// stop: why it can't be sent. ask: what has to be ticked first. tell: what to know, which holds nothing up.
 function problems() {
-  if (mode === "project") return { stop: "", ask: "" };
+  const tell = [];
+  if (mode === "project") return { stop: "", ask: "", tell };
   let stop = "", ask = "";
   for (const plate of chosen()) {
     const name = goes(plate);
@@ -165,14 +175,20 @@ function problems() {
     if (bad) ask = ask || `${bad}. Change the nozzle before the plate's turn, or slice again for the nozzles it has.`;
     if (mode === "now" && !free(printer)) stop = `${name} is ${printer.online === false ? "offline" : "printing"}. Pick another printer, or add the plate to its queue.`;
     if (!all || !all.have.tells) continue;
-    const row = all.open.find((r) => plate.filaments.some((f) => f.slot === r.need.slot));
+    const mine = (r) => plate.filaments.some((f) => f.slot === r.need.slot);
+    all.rows.filter((r) => mine(r) && mapping.differs(r)).forEach((r) => tell.push(`${r.at.type ? `${name} calls the spool in ${place(r.at)} ${r.at.type}` : `${name} doesn't know what is in ${place(r.at)}`}. The ${r.need.type} prints from it with the settings it was sliced with.`));
+    const row = all.open.find(mine);
     if (!row) continue;
-    const type = row.need.type, alike = all.have.slots.filter((s) => s.state === "filled" && sameType(s.type, type.toUpperCase()));
-    const why = alike.length ? alike.map((s) => mapping.why(all.have, row.need, s)).find((t) => /hotend/.test(t)) ? `${name} has no ${type} on a ${nozzleWords(row.need)} nozzle` : all.have.heads ? `${name} has no ${type} on toolhead ${row.need.slot}` : `${name} has no ${type} that reaches the ${side(row.need.nozzle)} nozzle, which it was sliced for` : `${name} has no ${type} loaded`;
-    if (mode === "now") stop = stop || `${why}. Load it first, or add the plate to its queue.`;
+    const type = row.need.type, like = all.have.slots.filter((s) => s.state === "filled" && sameType(s.type, type.toUpperCase()));
+    const why = like.length ? like.map((s) => mapping.why(all.have, row.need, s)).find((t) => /hotend/.test(t)) ? `${name} has no ${type} on a ${nozzleWords(row.need)} nozzle` : all.have.heads ? `${name} has no ${type} on toolhead ${row.need.slot}` : `${name} has no ${type} that reaches the ${side(row.need.nozzle)} nozzle, which it was sliced for` : `${name} has no ${type} loaded`;
+    // Another spool will do where one can be picked. One that was picked beside it is not dropped without a word.
+    const other = row.need.free && row.open.length > 0;
+    if (other && (mode === "now" || all.rows.some((r) => mine(r) && r.picked))) stop = stop || `${why}. Pick another spool for it under Filament${mode === "now" ? ", or load it first" : ""}.`;
+    else if (mode === "now") stop = stop || `${why}. Load it first, or add the plate to its queue.`;
+    else if (row.need.free) tell.push(`${why}. ${other ? "Pick another spool for it, or the plate waits" : "The plate waits"} in the queue until it has.`);
     else ask = ask || `${why}. The plate waits in the queue until it has.`;
   }
-  return { stop, ask };
+  return { stop, ask, tell: [...new Set(tell)] };
 }
 const swatches = (name) => { const have = slots(name); return el("div.fils", {}, ...(have ? have.slice(0, 16).map((s) => el("span.dot", { style: `background:${color(s.color)}`, title: `${s.label ? s.label + ": " : ""}${s.type}${s.name ? ", " + s.name : ""}` })) : [el("span.small.muted", {}, "")])); };
 function tile(printer, off) {
@@ -278,9 +294,9 @@ function draw() {
     $("#others div").replaceChildren(...rest.map((p) => tile(p, p.model ? `It's a ${p.model}, and this is sliced for ${model()}` : `This is sliced for ${model()}`)));
   }
   spools();
-  const { stop, ask } = problems(), warning = $("#warning");
-  warning.hidden = !ask || !!stop;
-  if (ask && !stop) warning.replaceChildren(el("p", {}, ask), el("label.check", { style: "margin-top:8px" }, el("input", { type: "checkbox", checked: agreed, onchange: (e) => { agreed = e.target.checked; draw(); } }), "Send it anyway"));
+  const { stop, ask, tell } = problems(), warning = $("#warning");
+  warning.hidden = !!stop || (!ask && !tell.length);
+  warning.replaceChildren(...tell.map((t) => el("p", {}, t)), ...(ask ? [el("p", {}, ask), el("label.check", { style: "margin-top:8px" }, el("input", { type: "checkbox", checked: agreed, onchange: (e) => { agreed = e.target.checked; draw(); } }), "Send it anyway")] : []));
   options(list);
   $("#foot").textContent = stop && target ? stop : mode === "now" ? "The hub starts it as soon as the printer is free and its plate is clear." : "";
   const names = [...new Set(list.map(goes))], there = names.length === 1 && names[0] && names[0] !== "*" ? ` on ${names[0]}` : "";
