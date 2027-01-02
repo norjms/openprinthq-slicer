@@ -93,5 +93,10 @@
     "state": "out",
     "at": "101dee8763",
     "why": "Downloads Snapmaker's own program for OrcaSlicer's Device tab, which the app does not have. The hub shows the U1."
+  },
+  "18904": {
+    "state": "in",
+    "at": "b9e4677f62",
+    "why": "A warning about wasted filament in a color mix no longer shows on the P3C and H3C, whose rack keeps the colors on hotends of their own. No slicing."
   }
 }
