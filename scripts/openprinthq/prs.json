@@ -39,16 +39,6 @@
     "at": "f50f6db555",
     "why": "The U1's nozzle material. It changes nothing in a sliced file."
   },
-  "18012": {
-    "state": "in",
-    "at": "8f7cde516a",
-    "why": "The P3C's printer, processes and 134 filaments. Ours on top: Push Plastic."
-  },
-  "18055": {
-    "state": "in",
-    "at": "1daaa6c417",
-    "why": "The H3C, our own pull request. This copy also has the three settings it still waits for, and Push Plastic."
-  },
   "18212": {
     "state": "out",
     "at": "dea78c11eb",
@@ -103,15 +93,5 @@
     "state": "out",
     "at": "101dee8763",
     "why": "Downloads Snapmaker's own program for OrcaSlicer's Device tab, which the app does not have. The hub shows the U1."
-  },
-  "18831": {
-    "state": "in",
-    "at": "c911826153",
-    "why": "A hotend swap on a P3C's or H3C's rack counts as one, 4 seconds, not as a full unload and load, 43 seconds. Only the time estimate changes."
-  },
-  "18864": {
-    "state": "in",
-    "at": "cd3f25a17f",
-    "why": "Opens a slot's filament settings from the rack view of the P3C and H3C, and keeps the pressure advance of their external slots 247 to 253. Device tab only; no slicing."
   }
 }
