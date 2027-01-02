@@ -98,5 +98,10 @@
     "state": "in",
     "at": "b9e4677f62",
     "why": "A warning about wasted filament in a color mix no longer shows on the P3C and H3C, whose rack keeps the colors on hotends of their own. No slicing."
+  },
+  "18910": {
+    "state": "in",
+    "at": "dffa5dc28e",
+    "why": "The command line, which slices on the hub, can switch a Bambu Lab project to the H3C and P3C. Only it reads these lists."
   }
 }
