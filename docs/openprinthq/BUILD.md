@@ -107,30 +107,36 @@ own. The number is also the branch: x.0.0 is a Release, x.y.0 a Beta and anythin
 | | made with | file |
 |---|---|---|
 | Mac | `build_release_macos.sh`, then the disk image | `OpenPrintHQ_Mac_arm64_V<version>.dmg` |
-| Windows | the workflow "Windows installer" on GitHub (below) | `OpenPrintHQ_Windows_Installer_V<version>_x64.exe` |
+| Windows | `build_win.bat` on the Windows build machine, then `sign_windows.sh` (below) | `OpenPrintHQ_Windows_Installer_V<version>_x64.exe` |
 | Linux | `./build_linux.sh -g -sirlL` | `OpenPrintHQ_Linux_V<version>_x64.AppImage` |
 
-Windows is built only on GitHub's own machines, by `.github/workflows/openprinthq-windows.yml`, so that anyone can see what it was
-built from. The workflow builds the libraries (kept for the next run until `deps/` changes), the app and its tests, runs
-the tests, packs the installer, installs, starts and removes it, and lists every program file in it. By hand:
+Windows is built on the project's own Windows build machine, a virtual machine that is started for a build and has Visual Studio's Build
+Tools with Microsoft's compiler, CMake, Ninja, Strawberry Perl and NSIS. On it, with the whole id of the commit that all three are built
+from, which has to be on GitHub:
 
-    gh workflow run openprinthq-windows.yml
+    powershell -ExecutionPolicy Bypass -File windows_vm.ps1 -Commit COMMIT -Programs
 
-leaves the installer with the run, to try before the release. The tag `v<version>`, pushed on the commit that all three are built
-from, runs it again. A tag that isn't `OPHQ_VERSION` stops there. That installer is not the one that is published: the certificate's
-key is not on GitHub, so the run also leaves `windows-programs.zip`, what the installer installs. With a checkout at the same commit:
+`scripts/openprinthq/windows_vm.ps1` does what the workflow below does: it builds the libraries (only when `deps/` or `build_win.bat`
+changed), the app and its tests, runs the tests, packs the installer, installs, starts and removes it, and lists every program file in it.
+The installer in `C:\ophq\nightly\out` is for trying it. The one of a Beta or a Release is not the one that is published, because it has no
+signature of the certificate. What it installs is beside it in `windows-programs.zip`; bring that to the computer that has the
+certificate's key. No key goes to the build machine. The nightly runs the same script by itself and turns the machine on and off.
 
-    gh run download RUN --name windows-programs
-    gh attestation verify windows-programs.zip --repo norjms/openprinthq-slicer --source-digest COMMIT
+With a checkout at the same commit there:
+
     scripts/openprinthq/sign_windows.sh windows-programs.zip KEY FOLDER
 
 signs our three programs, packs them with the uninstaller, signs the installer and looks at all of it once more. Test that
-installer, not the workflow's. When a
+installer, not the one from the build machine. When a
 library in `deps/` or `deps_src/` is new or gone, `docs/openprinthq/PARTS.md` changes with it.
 
-A nightly's Windows app is built by the project itself instead, on a virtual machine that the nightly run starts and turns off
-again. `scripts/openprinthq/windows_vm.ps1` does there what the workflow does, with Microsoft's compiler in place of clang-cl. No key is on
-that machine. When it can't be used, the nightly takes the workflow.
+When that machine can't be used, GitHub builds the same: `gh workflow run openprinthq-windows.yml`, two to three hours. Its run leaves
+`windows-programs`, and GitHub's statement of the commit it came from is checked before it is signed:
+
+    gh run download RUN --name windows-programs
+    gh attestation verify windows-programs.zip --repo norjms/openprinthq-slicer --source-digest COMMIT
+
+A version's tag starts nothing there.
 
 Linux is an AppImage: one file for every distribution instead of a package for each, and the kind the app's own update
 check knows. It uses the system's GTK and WebKitGTK 4.1 and needs glibc 2.38 (Ubuntu 24.04, Fedora 39, Debian 13 or later).
