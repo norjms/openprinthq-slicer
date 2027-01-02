@@ -1,8 +1,9 @@
 #!/bin/bash
 # sign_windows.sh PROGRAMS.zip KEY OUT    packs the signed Windows installer of a Beta or a Release (CODE_SIGNING.md)
 #
-# PROGRAMS.zip is what the workflow "Windows installer" built and tested, from its run's artifact windows-programs. Check first
-# that GitHub made it, from the commit this folder is at:
+# PROGRAMS.zip is what the installer installs (build/installer-stage), built and tested on the Windows build machine from the commit this
+# folder is at (docs/openprinthq/BUILD.md, step 6). When it comes from the workflow "Windows installer", from its run's artifact
+# windows-programs, check first that GitHub made it:
 #     gh attestation verify PROGRAMS.zip --repo norjms/openprinthq-slicer --source-digest COMMIT
 # KEY is the certificate's private key, encrypted, with its passphrase beside it in the file that ends in .pass. Both stay on
 # this computer: the container that signs reads them from memory, and talks to nobody but a timestamp server.

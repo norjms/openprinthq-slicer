@@ -1,12 +1,11 @@
 name: Windows installer
 
-# Builds, tests and packs the Windows installer on GitHub's own machines (docs/openprinthq/BUILD.md, step 6).
-# It leaves the installer with the run, and the programs in it as `windows-programs`. The tag of a Release or a Beta (v1.0.0,
-# v0.2.0) runs it too: from those programs scripts/openprinthq/sign_windows.sh packs the installer that is published, signed
-# with the project's certificate, whose key GitHub doesn't have. A Nightly
-# is run by hand, by the nightly on alice: with `next`, a second installer of the same code comes out that calls itself the
-# version after, to practice an update to. `practice` builds nothing: it takes the installers of the run it names and the
-# signatures that alice made for them, and updates the last published version to the new one and that one to the next.
+# Builds, tests and packs the Windows installer on GitHub's own machines, for when the project's Windows build machine can't be used
+# (docs/openprinthq/BUILD.md, step 6). It leaves the installer with the run, and the programs in it as `windows-programs`: from those
+# scripts/openprinthq/sign_windows.sh packs the installer of a Beta or a Release, signed with the project's certificate, whose key
+# GitHub doesn't have. It is started by hand or by the nightly on alice: with `next`, a second installer of the same code comes out
+# that calls itself the version after, to practice an update to. `practice` builds nothing: it takes the installers of the run it
+# names and the signatures that alice made for them, and updates the last published version to the new one and that one to the next.
 
 on:
   workflow_dispatch:
@@ -21,7 +20,6 @@ on:
         description: "For the practice: VERSION=SIGNATURE, with spaces between them"
         default: ""
   push:
-    tags: ["v[0-9]*.[0-9]*.0"]
     # Only the libraries, and only when they changed: every branch can take them from main's cache, not from another branch's.
     branches: [main]
     paths: ["deps/**", "build_win.bat"]
@@ -70,7 +68,7 @@ jobs:
   installer:
     name: App and installer
     needs: deps
-    if: ${{ github.event_name != 'push' || github.ref_type == 'tag' }}
+    if: ${{ github.event_name != 'push' }}
     runs-on: windows-2025
     timeout-minutes: 350
     permissions:
@@ -97,12 +95,6 @@ jobs:
           if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $env:NSIS_SHA256) { throw 'the NSIS download is not the one expected' }
           Expand-Archive $zip $env:RUNNER_TEMP
           Join-Path $env:RUNNER_TEMP "nsis-$env:NSIS_VERSION" >> $env:GITHUB_PATH
-      - name: The tag is this version's
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: pwsh
-        run: |
-          $v = [regex]::Match((Get-Content version.inc -Raw), 'set\(OPHQ_VERSION "([^"]+)"').Groups[1].Value
-          if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "version.inc says $v, the tag says $env:GITHUB_REF_NAME" }
       - name: Build the app, its tests and the installer
         shell: pwsh
         run: |
