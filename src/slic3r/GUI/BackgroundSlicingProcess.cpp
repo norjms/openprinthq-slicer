@@ -756,9 +756,7 @@ Print::ApplyStatus BackgroundSlicingProcess::apply(const Model& model, const Dyn
     DynamicPrintConfig new_config = config;
     new_config.apply(*m_current_plate->config());
     // OpenPrintHQ: another maker's build plate brings the bed temperatures its maker gives.
-    if (m_current_plate->config()->has("curr_bed_type") && !m_current_plate->config()->has("build_plate"))
-        new_config.set_key_value("build_plate", new ConfigOptionString());
-    BuildPlates::apply(new_config);
+    BuildPlates::apply(new_config, *m_current_plate->config());
     if (m_print == m_fff_print)
         m_fff_print->set_machine(Machine::from_bambu_flag(GUI::wxGetApp().preset_bundle->is_bbl_vendor()));
     Print::ApplyStatus invalidated = m_print->apply(model, new_config);

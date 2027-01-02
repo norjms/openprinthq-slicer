@@ -841,6 +841,8 @@ protected:
 	virtual void    update_custom_dirty(std::vector<std::string> &dirty_options, std::vector<std::string> &nonsys_options) override;
 };
 
+class PlateTemperatures;
+
 class TabFilament : public Tab
 {
 private:
@@ -855,7 +857,16 @@ private:
 
     std::map<std::string, ::CheckBox*> m_overrides_options;
 
+    // OpenPrintHQ: bed temperatures on other makers' plates.
+    PlateTemperatures* m_plates{nullptr};
+    Button*            m_all_plates{nullptr};
+    wxSizer*           create_plates_head(wxWindow* parent);
+    wxSizer*           create_plates_list(wxWindow* parent, const ConfigOptionsGroup& group);
+    void               update_plates_head();
+
 public:
+    void refresh_plates(bool relist = false); // `relist`: the person's list of plates is another
+
 	//BBS: GUI refactor
 	TabFilament(ParamsPanel* parent, bool register_in_app = true) :
 		Tab(parent, _(L("Filament")), Slic3r::Preset::TYPE_FILAMENT, register_in_app) {}

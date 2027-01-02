@@ -144,6 +144,7 @@
 #include <GLFW/glfw3.h>
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/BeltTransform.hpp"
+#include "libslic3r/BuildPlates.hpp"
 #include "libslic3r/BuildVolume.hpp"
 #include "libslic3r/ExPolygon.hpp"
 #include "libslic3r/Exception.hpp"
@@ -7123,6 +7124,7 @@ int CLI::run(int argc, char **argv)
                             ConfigOptionEnumsGeneric* final_nozzle_volume_type_opt = new_print_config.option<ConfigOptionEnumsGeneric>("nozzle_volume_type", true);
                             final_nozzle_volume_type_opt->values.resize(new_extruder_count, nvtStandard);
                         }
+                        BuildPlates::apply(new_print_config, *part_plate->config()); // OpenPrintHQ: the bed temperatures of another maker's plate
                         print->apply(model, new_print_config);
                         BOOST_LOG_TRIVIAL(info) << boost::format("set no_check to %1%:")%no_check;
                         print->set_no_check_flag(no_check);//BBS

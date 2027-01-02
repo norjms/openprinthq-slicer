@@ -384,6 +384,11 @@ void OptionsGroup::activate_line(Line& line)
     m_use_custom_ctrl_as_parent = false;
 
     if (line.full_width && (line.widget != nullptr || !line.get_extra_widgets().empty())) {
+        // OpenPrintHQ: 2 for a widget that goes on right below the lines above it.
+        if (line.full_width == 2 && line.widget != nullptr) {
+            sizer->Add(line.widget(this->ctrl_parent()), 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, !staticbox ? 0 : 5);
+            return;
+        }
         // BBS: new layout
         const auto h_sizer = new wxBoxSizer(wxHORIZONTAL);
         sizer->Add(h_sizer, 1, wxEXPAND | wxALL, (wxOSX && !staticbox) ? 0 : 15);

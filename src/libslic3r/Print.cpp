@@ -390,6 +390,7 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
         "wipe_distance",
         "curr_bed_type",
         "build_plate",
+        "build_plate_temp",
         "nozzle_volume",
         "nozzle_hrc",
         "required_nozzle_HRC",

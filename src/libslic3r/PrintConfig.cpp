@@ -2009,6 +2009,15 @@ void PrintConfigDef::init_fff_params()
     def->mode = comSimple;
     def->set_default_value(new ConfigOptionString());
 
+    // OpenPrintHQ: a filament's bed temperatures on those plates where the person set their own; BuildPlates::read_tuned() has the format.
+    def = this->add("build_plate_temp", coStrings);
+    def->label = L("Other makers' plates");
+    def->tooltip = L("Bed temperatures on the build plates of other makers. They start with what the plate's maker recommends for this material, "
+                     "or with the filament's own where the maker gives none. A number you change is kept with the filament.");
+    def->mode = comSimple;
+    def->gui_flags = "serialized";
+    def->set_default_value(new ConfigOptionStrings{""});
+
     // Orca: allow profile maker to set default bed type in machine profile
     // This option won't be shown in the UI
     def = this->add("default_bed_type", coString);

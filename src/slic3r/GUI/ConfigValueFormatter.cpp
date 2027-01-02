@@ -11,6 +11,7 @@
 #include <boost/format.hpp>
 #include <wx/string.h>
 
+#include "libslic3r/BuildPlates.hpp"
 #include "libslic3r/Config.hpp"
 #include "libslic3r/PrintConfig.hpp"
 
@@ -181,6 +182,10 @@ wxString get_string_value(const std::string& opt_key, const DynamicPrintConfig& 
                     out += from_u8(strings->get_at(id)) + "\n";
                 out.RemoveLast(1);
                 return out;
+            }
+            if (pure_key == "build_plate_temp") { // OpenPrintHQ
+                const std::string own = strings->empty() ? std::string() : BuildPlates::describe_tuned(strings->values.front());
+                return own.empty() ? _L("As recommended") : from_u8(own);
             }
             if (orig_opt_idx < 0 && opt->gui_flags == "serialized") {
                 // Joins the entries as the settings tab shows them.
