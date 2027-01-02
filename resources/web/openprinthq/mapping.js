@@ -167,6 +167,13 @@
         keep ? el("button.plain", { type: "button", onclick: () => { keep(); close(); } }, "Keep the filament it has") : null),
         racked ? el("div", {}, el("div.part", {}, "Hotend Rack"), el("div.hots", {}, ...[1, 3, 5, 2, 4, 6].map((n) => nozzle(n, String(n), at(n), Object.entries(plan).some(([g, p]) => p === n && Number(g) !== gid)))),
           el("div.part", {}, "ToolHead"), el("div.hots", {}, nozzle(0, "L", head(1)), nozzle(0, "R", head(0)))) : null));
+    hang(box, anchor, done);
+    (box.querySelector(".slot[aria-pressed=true]") || box.querySelector(".slot:not(.no)") || box).focus?.();
+  }
+
+  // Puts a window under what was pressed, until someone presses beside it or Escape.
+  function hang(box, anchor, done) {
+    close();
     document.body.append(box);
     const put = () => {
       const a = anchor().getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
@@ -179,7 +186,7 @@
     setTimeout(() => addEventListener("pointerdown", away));
     addEventListener("keydown", key); addEventListener("resize", close);
     closing = () => { closing = null; box.remove(); removeEventListener("pointerdown", away); removeEventListener("keydown", key); removeEventListener("resize", close); setTimeout(() => { window.noEscape = !!closing; }); done(); };
-    (box.querySelector(".slot[aria-pressed=true]") || box.querySelector(".slot:not(.no)") || box).focus?.();
+    return put;
   }
 
   // Slots a printer goes on with by itself when one runs out: the same type and color.
@@ -206,5 +213,5 @@
       el("div.pick", { role: "radiogroup", "aria-label": name }, ...offers[key].map((v) => el("button" + (values[key] === v ? ".on" : ""), { type: "button", role: "radio", "aria-checked": values[key] === v, onclick: () => change(key, v) }, v[0].toUpperCase() + v.slice(1)))));
   });
 
-  window.mapping = { bank, why, match, rackPlan, hotend, tile, popup, close, refill, settings, start, far, sameType };
+  window.mapping = { bank, why, match, rackPlan, hotend, tile, popup, hang, close, refill, settings, start, far, sameType };
 })();

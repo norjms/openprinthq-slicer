@@ -25,3 +25,9 @@ button.hot { position: relative; display: grid; justify-items: center; gap: 1px;
 .pop-note { max-width: 500px; font-size: 12.5px; display: grid; gap: 3px; } .pop-in:has(.hots) .pop-note { max-width: 246px; }
 .sets { display: grid; gap: 4px; } .set { display: flex; align-items: center; gap: 10px; min-height: 34px; } .set .ask { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(143, 211, 255, .2); color: var(--accent); font-size: 12px; font-weight: 700; cursor: help; }
 .set .flush { padding-left: 28px; } .pick { display: inline-flex; background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 2px; } .pick button { border: 0; background: none; border-radius: 999px; padding: 7px 0; width: 66px; font-size: 13px; color: var(--text-2); } .pick button.on { background: var(--selected); color: #fff; }
+
+/* A printer's state that is cleared where it shows, and the window under it. */
+button.pill { border: 0; line-height: 1.5; } button.pill.warn:hover:not(:disabled) { background: rgba(255, 179, 138, .26); }
+.tile.off:has(button.pill) { opacity: 1; } .tile.off:has(button.pill) > :not(:has(button.pill)) { opacity: .62; }
+button.pill::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); }
+.clear { width: 340px; outline: 0; display: grid; gap: 12px; padding: 14px 16px 16px; } .clear h3 { font-size: 15px; } .clear button { width: 100%; } .clear .why { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .clear .why button { padding: 10px 8px; font-size: 12.5px; white-space: normal; line-height: 1.25; }

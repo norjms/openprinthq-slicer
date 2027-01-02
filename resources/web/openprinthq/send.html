@@ -8,7 +8,7 @@ main { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; }
 .plate img { width: 64px; height: 48px; object-fit: contain; border-radius: 8px; background: rgba(20, 30, 38, .5); }
 .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .modes .tile { padding: 14px 16px; } .modes b { font-family: Sora; font-weight: 600; display: block; margin-bottom: 3px; }
 .printers { display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); gap: 10px; }
-.printers .tile { display: grid; gap: 6px; align-content: start; } .fils { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; min-height: 16px; }
+.printers .tile { display: grid; gap: 6px; align-content: start; } .tile .name, .tile .name:hover:not(:disabled) { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; text-align: left; } .tile .name:disabled { opacity: 1; } .fils { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; min-height: 16px; }
 .options { display: grid; gap: 12px; } .options .row > .muted { width: 74px; }
 table { width: 100%; border-collapse: collapse; } td, th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); } th { font-weight: 600; color: var(--muted); font-size: 12.5px; } td select { padding: 7px 10px; }
 .full { flex: 1; display: grid; place-items: center; } .full .card { max-width: 520px; text-align: center; display: grid; gap: 14px; justify-items: center; padding: 30px; }
@@ -178,11 +178,68 @@ const swatches = (name) => { const have = slots(name); return el("div.fils", {},
 function tile(printer, off) {
   const [words, kind] = stateWords(printer), bad = off ? "" : misfit(printer.name, chosen()), v = bad ? { level: "no", text: "Other nozzles than this was sliced for" } : chosen().map((p) => verdict(p, printer.name)).sort((a, b) => ["good", "unknown", "other", "no"].indexOf(b.level) - ["good", "unknown", "other", "no"].indexOf(a.level))[0];
   const blocked = off || (mode === "now" && !free(printer));
-  return el("button.tile" + (blocked ? ".off" : "") + (target === printer.name ? ".on" : ""), { type: "button", disabled: !!blocked, onclick: () => { target = printer.name; agreed = false; draw(); }, "aria-pressed": target === printer.name },
-    el("b.cut", {}, printer.name), el("div", {}, el("span.pill" + (kind ? "." + kind : ""), {}, words)),
+  const pick = () => { target = printer.name; agreed = false; draw(); };
+  return el("div.tile" + (blocked ? ".off" : "") + (target === printer.name ? ".on" : ""), { onclick: (e) => { if (!blocked && !e.target.closest("button")) pick(); } },
+    el("button.name.cut", { type: "button", disabled: !!blocked, onclick: pick, "aria-pressed": target === printer.name }, printer.name),
+    el("div", {}, unclear(printer) && (hub.may || {}).control ? plateButton(printer, words) : el("span.pill" + (kind ? "." + kind : ""), {}, words)),
     off ? el("span.small.muted", {}, off) : swatches(printer.name),
     !off && v ? el("span.small." + (v.level === "good" ? "good" : v.level === "no" ? "warn" : "muted"), {}, v.text) : null);
 }
+// "Plate needs clearing" is a button for whoever may run the printers: it says what was printed, and a press marks the plate
+// clear on the hub. With the hub's plate check still open, that press answers it too, so that no other page goes on asking.
+const unclear = (p) => p.online !== false && !p.busy && p.ready === false;
+const plateButton = (printer, words) => el("button.pill.warn", { type: "button", "aria-haspopup": "dialog", "data-plate": printer.name, "aria-label": `${printer.name}: ${words}`, onclick: () => clearPlate(printer) }, words);
+// The printers as the hub has them now: another page, a phone or the printer itself may have changed one.
+async function look() { const list = await host.get("/printers"); if (list.ok) printers = list.body.printers || []; return list.ok; }
+async function clearPlate(printer) {
+  const name = printer.name, box = el("div.pop.clear", { role: "dialog", "aria-label": `${name}: the plate needs clearing`, tabIndex: -1 }, el("p.muted", {}, "One moment"));
+  const put = mapping.hang(box, () => document.querySelector(`[data-plate="${CSS.escape(name)}"]`) || $("#tiles"), () => { opened = ""; draw(); });
+  opened = `plate/${name}`;
+  const fill = (...parts) => { box.replaceChildren(el("h3", {}, name), ...parts); put(); box.focus(); };
+  const say = (text) => fill(el("p", {}, text), el("button", { type: "button", onclick: mapping.close }, "Close"));
+  const later = (due) => say(`Noted. ${name} takes its next job from ${new Date(due).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}, so that the printers don't all heat up together.`);
+  const waits = () => { const now = find(name); return !!now && unclear(now); };
+  box.focus();
+  const [got, seen] = await Promise.all([host.get("/plate-checks"), look()]);
+  if (!box.isConnected) return;
+  if (seen && !waits()) return mapping.close();                         // somebody cleared it elsewhere
+  const checks = got.ok ? got.body : {}, check = (checks.waiting || []).find((c) => c.printer === name), reasons = checks.reasons || {};
+  const noted = !check && (checks.recent || []).find((c) => c.printer === name && !c.ready_set && new Date(c.ready_due) > new Date());
+  if (noted) return later(noted.ready_due);
+  const job = (check && check.job_name || printer.job || printer.file || "The last print").replace(/(\.gcode)?\.3mf$|\.gcode$/, "");
+  const about = el("p", {}, `${job} ${check && check.job_outcome === "failed" ? "did not finish" : "is finished"}. Take it off the plate first. A job waiting for this printer can start as soon as the plate is marked clear.`);
+  const act = async (button, path, body) => {
+    const was = button.textContent;
+    box.querySelectorAll("button, .bad").forEach((n) => { if (n.matches(".bad")) n.remove(); else n.disabled = true; });
+    button.textContent = "One moment";
+    const answer = await host.send(path, body), why = !answer.ok ? answer.why || "Your hub didn't take that. Try again." : answer.body && answer.body.ready_error;
+    // The hub starts printers a few minutes apart. Otherwise the printer itself has to say that its plate is clear, which takes it a moment.
+    if (!why && answer.body && !answer.body.ready_set && answer.body.ready_due) return box.isConnected && later(answer.body.ready_due);
+    for (let turn = 0; turn < (why ? 1 : 5); turn++) {
+      if (turn) await new Promise((next) => setTimeout(next, 1000));
+      if (await look() && !waits()) return box.isConnected ? mapping.close() : opened || sending || draw();
+    }
+    if (!box.isConnected) return;
+    if (!why) return say(`Your hub took that, but ${name} still says that its plate isn't clear. If it stays like this, look at the printer's screen.`);
+    button.textContent = was;
+    box.querySelectorAll("button").forEach((n) => { n.disabled = false; });
+    box.append(el("p.bad", { role: "alert" }, why)); put();
+  };
+  const step = (kind, label, path, body) => el(kind, { type: "button", onclick: (e) => act(e.currentTarget, path, body) }, label);
+  const first = () => fill(about, ...(check
+    ? [step("button.main", "Print is good, plate is clear", `/plate-checks/${check.id}/pass`, { set_ready: true }), Object.keys(reasons).length ? el("button", { type: "button", onclick: failed }, "Print failed") : null].filter(Boolean)
+    : [step("button.main", "Plate is clear", `/printers/${esc(name)}/command`, { command: "set_ready" })]));
+  const failed = () => fill(el("p", {}, "What went wrong?"), el("div.why", {}, ...Object.entries(reasons).map(([key, label]) => step("button", label, `/plate-checks/${check.id}/fail`, { reason: key, set_ready: true }))), el("button.plain", { type: "button", onclick: first }, "Back"));
+  first();
+}
+// While the window is open it follows the printers, so that a plate cleared on another page or a phone shows here too. It waits
+// while something is open, typed or being sent.
+setInterval(async () => {
+  const rests = () => !S || sending || opened || $("#work").hidden || /^(INPUT|SELECT)$/.test((document.activeElement || {}).tagName);
+  const words = () => printers.map((p) => p.name + stateWords(p)[0]).join("\n"), was = words();
+  if (rests() || S.project_only) return;
+  if (await look() && !rests() && words() !== was) draw();       // what is open then draws when it closes
+}, 10000);
 function draw() {
   const list = chosen(), many = S.plates.length > 1, may = hub.may || {};
   $("#heading").textContent = S.project_only ? "Save project to hub" : many && list.length !== 1 ? `Send ${list.length} plates to hub` : "Send to hub";
