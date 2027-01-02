@@ -17,8 +17,8 @@ inside already: sign_windows.sh.
 Attach everything to the GitHub release vVERSION; NOTES.md is its text. The apps read GitHub's own list of releases and
 take the file for their computer and its .sig from there. The number says which branch a version is in: x.0.0 Release,
 x.y.0 Beta, x.y.z Nightly. KEY is the private half of ORCA_SPARKLE_PUBLIC_KEY in version.inc or, for a Nightly after 0.1.6, of
-OPHQ_NIGHTLY_PUBLIC_KEY; any other key is refused, as the apps would refuse the files. Mark a Beta and a Nightly as a
-pre-release on GitHub: up to 0.1.5 the app takes whatever isn't one. --mac-build is the CFBundleVersion of the Mac app: a later build needs a
+OPHQ_NIGHTLY_PUBLIC_KEY; any other key is refused, as the apps would refuse the files. Mark a Nightly as a
+pre-release on GitHub, and a Beta once there is a Release: up to 0.1.5 the app takes whatever isn't one. --mac-build is the CFBundleVersion of the Mac app: a later build needs a
 higher one, or Sparkle does not offer it.
 """
 import argparse, base64, hashlib, html, re, subprocess, sys, tempfile

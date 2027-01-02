@@ -177,8 +177,9 @@ under "Check a download" on that page, with the files as GitHub serves them.
 When the certificate is replaced, put the new one in `certificate/openprinthq.crt` with a version that is still signed with the old one: the
 apps in use know only the old one. Its fingerprint is in `CODE_SIGNING.md` and in a unit test.
 
-A Beta and a Nightly are marked as a pre-release on GitHub, so that "Latest" stays with the newest Release. The one
-exception is 0.1.6, the first version with the three branches: 0.1.5 and older take only what isn't a pre-release. About a
+A Nightly is marked as a pre-release on GitHub. So is a Beta once there is a Release. Until then the newest Beta is "Latest", because the
+hub's Devices page and openprinthq.com lead to that, and because 0.1.5 and older take only what isn't a pre-release. The app itself goes
+by the number, not by the mark. About a
 week of nightlies stays up; the app reads the newest releases on the list, and a Beta must not fall off it.
 
 Then start the version before it and see that it offers the new one, and that the new one says it is current.
