@@ -1,0 +1,19 @@
+{
+	"type": "filament",
+	"name": "Polymaker PLA Pro @Snapmaker U1 0.8 nozzle",
+	"inherits": "Polymaker PLA Pro @Snapmaker U1",
+	"from": "system",
+	"setting_id": "bVH8B2MeQ5VBHhZg",
+	"instantiation": "true",
+	"filament_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"filament_max_volumetric_speed": [
+		"15",
+		"15"
+	],
+	"compatible_printers": [
+		"Snapmaker U1 (0.8 nozzle)"
+	]
+}

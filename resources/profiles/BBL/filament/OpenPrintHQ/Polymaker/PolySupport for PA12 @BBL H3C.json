@@ -1,0 +1,69 @@
+{
+	"type": "filament",
+	"name": "PolySupport for PA12 @BBL H3C",
+	"inherits": "Bambu Support For PA/PET @BBL H3C",
+	"from": "system",
+	"setting_id": "PMK064_H3C",
+	"filament_id": "OFhDAMGI",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PA"
+	],
+	"filament_density": [
+		"1.29"
+	],
+	"temperature_vitrification": [
+		"117"
+	],
+	"filament_max_volumetric_speed": [
+		"12",
+		"12"
+	],
+	"filament_flow_ratio": [
+		"0.95",
+		"0.95"
+	],
+	"nozzle_temperature": [
+		"270",
+		"270"
+	],
+	"nozzle_temperature_initial_layer": [
+		"270",
+		"270"
+	],
+	"nozzle_temperature_range_low": [
+		"270",
+		"270"
+	],
+	"textured_plate_temp": [
+		"80"
+	],
+	"textured_plate_temp_initial_layer": [
+		"80"
+	],
+	"fan_min_speed": [
+		"70",
+		"70"
+	],
+	"fan_max_speed": [
+		"100",
+		"100"
+	],
+	"overhang_fan_speed": [
+		"95"
+	],
+	"fan_cooling_layer_time": [
+		"30"
+	],
+	"slow_down_layer_time": [
+		"15"
+	],
+	"compatible_printers": [
+		"Bambu Lab H3C 0.4 nozzle",
+		"Bambu Lab H3C 0.6 nozzle",
+		"Bambu Lab H3C 0.8 nozzle"
+	]
+}

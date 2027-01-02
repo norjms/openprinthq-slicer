@@ -1,0 +1,57 @@
+{
+	"type": "filament",
+	"name": "Fiberon PA612-ESD @Prusa MK4S 0.8",
+	"inherits": "Prusament PA11 Carbon Fiber @MK4S 0.8",
+	"from": "system",
+	"setting_id": "Pq6bVZAq6xzCslu7",
+	"filament_id": "OFFZ458u",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PA-CF"
+	],
+	"filament_density": [
+		"1.1"
+	],
+	"temperature_vitrification": [
+		"190"
+	],
+	"filament_max_volumetric_speed": [
+		"9.8"
+	],
+	"nozzle_temperature": [
+		"290"
+	],
+	"nozzle_temperature_initial_layer": [
+		"290"
+	],
+	"nozzle_temperature_range_low": [
+		"280"
+	],
+	"hot_plate_temp": [
+		"50"
+	],
+	"hot_plate_temp_initial_layer": [
+		"50"
+	],
+	"textured_plate_temp": [
+		"50"
+	],
+	"textured_plate_temp_initial_layer": [
+		"50"
+	],
+	"eng_plate_temp": [
+		"50"
+	],
+	"eng_plate_temp_initial_layer": [
+		"50"
+	],
+	"required_nozzle_HRC": [
+		"40"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.8 nozzle"
+	]
+}

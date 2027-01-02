@@ -1,0 +1,54 @@
+{
+	"type": "filament",
+	"name": "PolySmooth @Prusa MK4S HF0.8",
+	"inherits": "Prusament PVB @MK4S HF0.8",
+	"from": "system",
+	"setting_id": "iXvKAeMnbLWhhRhu",
+	"filament_id": "OFi9eN96",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PVB"
+	],
+	"filament_density": [
+		"1.1"
+	],
+	"temperature_vitrification": [
+		"70"
+	],
+	"filament_max_volumetric_speed": [
+		"12"
+	],
+	"nozzle_temperature": [
+		"220"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"nozzle_temperature_range_high": [
+		"220"
+	],
+	"hot_plate_temp": [
+		"55"
+	],
+	"hot_plate_temp_initial_layer": [
+		"55"
+	],
+	"textured_plate_temp": [
+		"55"
+	],
+	"textured_plate_temp_initial_layer": [
+		"55"
+	],
+	"filament_is_support": [
+		"0"
+	],
+	"filament_soluble": [
+		"0"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.8 nozzle"
+	]
+}

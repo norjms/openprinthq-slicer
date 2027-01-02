@@ -1,0 +1,48 @@
+{
+	"type": "filament",
+	"name": "PolyLite PETG @Prusa MK4S 0.8",
+	"inherits": "Generic PETG @Prusa MK4S 0.8",
+	"from": "system",
+	"setting_id": "DrjHwsvbcrQHw6XV",
+	"filament_id": "OF0UJcb6",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PETG"
+	],
+	"filament_density": [
+		"1.25"
+	],
+	"temperature_vitrification": [
+		"81"
+	],
+	"filament_max_volumetric_speed": [
+		"12"
+	],
+	"nozzle_temperature": [
+		"260"
+	],
+	"nozzle_temperature_initial_layer": [
+		"260"
+	],
+	"nozzle_temperature_range_low": [
+		"230"
+	],
+	"hot_plate_temp": [
+		"70"
+	],
+	"hot_plate_temp_initial_layer": [
+		"70"
+	],
+	"textured_plate_temp": [
+		"70"
+	],
+	"textured_plate_temp_initial_layer": [
+		"70"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.8 nozzle"
+	]
+}

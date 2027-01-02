@@ -1,6 +1,6 @@
 {
 	"name": "Snapmaker",
-	"version": "02.04.00.31",
+	"version": "02.04.00.32",
 	"force_update": "0",
 	"description": "Snapmaker configurations",
 	"machine_model_list": [
@@ -641,6 +641,58 @@
 			"sub_path": "filament/Generic PETG @U1 0.8 nozzle.json"
 		},
 		{
+			"name": "Generic PETG-CF @U1 0.4 nozzle",
+			"sub_path": "filament/Generic PETG-CF @U1 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG-CF @U1 0.6 nozzle",
+			"sub_path": "filament/Generic PETG-CF @U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PETG-CF @U1 0.8 nozzle",
+			"sub_path": "filament/Generic PETG-CF @U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @U1 0.2 nozzle",
+			"sub_path": "filament/Generic PLA @U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @U1 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @U1 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @U1 0.6 nozzle",
+			"sub_path": "filament/Generic PLA @U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @U1 0.8 nozzle",
+			"sub_path": "filament/Generic PLA @U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @U1 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @U1 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @U1 0.6 nozzle",
+			"sub_path": "filament/Generic PLA-CF @U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @U1 0.8 nozzle",
+			"sub_path": "filament/Generic PLA-CF @U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Generic TPU @U1 0.4 nozzle",
+			"sub_path": "filament/Generic TPU @U1 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU @U1 0.6 nozzle",
+			"sub_path": "filament/Generic TPU @U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic TPU @U1 0.8 nozzle",
+			"sub_path": "filament/Generic TPU @U1 0.8 nozzle.json"
+		},
+		{
 			"name": "PolyTerra PLA @0.2 nozzle",
 			"sub_path": "filament/Polymaker/PolyTerra PLA @0.2 nozzle.json"
 		},
@@ -673,20 +725,312 @@
 			"sub_path": "filament/fdm_filament_common.json"
 		},
 		{
+			"name": "PolyMax PETG @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
 			"name": "Push Plastic PETG @U1 0.2 nozzle",
 			"sub_path": "filament/Push Plastic PETG @U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyMax PETG @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Snapmaker U1.json"
 		},
 		{
 			"name": "Push Plastic PETG @U1 0.4 nozzle",
 			"sub_path": "filament/Push Plastic PETG @U1 0.4 nozzle.json"
 		},
 		{
+			"name": "PolyMax PETG @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
 			"name": "Push Plastic PETG @U1 0.6 nozzle",
 			"sub_path": "filament/Push Plastic PETG @U1 0.6 nozzle.json"
 		},
 		{
+			"name": "PolyMax PETG @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
 			"name": "Push Plastic PETG @U1 0.8 nozzle",
 			"sub_path": "filament/Push Plastic PETG @U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-rCF08 @Snapmaker U1.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-rCF08 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-rCF08 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyCast @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyMax PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolySmooth @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolySonic PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyCast @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyMax PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "PolySmooth @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Snapmaker U1.json"
+		},
+		{
+			"name": "PolySonic PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Snapmaker U1.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyCast @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyMax PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolySmooth @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolySonic PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyCast @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyMax PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolySmooth @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolySonic PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA-CF @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA-CF @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyLite PLA-CF @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA-CF @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA-CF @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA-CF @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyFlex TPU95 @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95 @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyFlex TPU95 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyFlex TPU95 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95 @Snapmaker U1 0.8 nozzle.json"
 		},
 		{
 			"name": "PolyTerra Dual PLA @0.2 nozzle",
@@ -799,6 +1143,86 @@
 		{
 			"name": "fdm_filament_tpu",
 			"sub_path": "filament/fdm_filament_tpu.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PC @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyLite PC @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PC @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyMax PC @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyMax PC @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyMax PC @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PC @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyMax PC @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Snapmaker U1 0.8 nozzle.json"
 		},
 		{
 			"name": "Fiberon PPS-GF20 @Snapmaker U1 base",
@@ -1365,6 +1789,54 @@
 			"sub_path": "filament/Polymaker/Fiberon PPS-GF20 @Snapmaker U1.json"
 		},
 		{
+			"name": "PolyLite ABS @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite ABS @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite ABS @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
 			"name": "Snapmaker ABS @U1",
 			"sub_path": "filament/Snapmaker ABS @U1.json"
 		},
@@ -1415,6 +1887,54 @@
 		{
 			"name": "Fiberon ASA-CF08 @Snapmaker U1",
 			"sub_path": "filament/Polymaker/Fiberon ASA-CF08 @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyLite ASA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker ASA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite ASA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker ASA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyLite ASA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker ASA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite ASA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker ASA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Snapmaker U1 0.8 nozzle.json"
 		},
 		{
 			"name": "Snapmaker ASA @U1",
@@ -1893,6 +2413,18 @@
 			"sub_path": "filament/Snapmaker PLA Translucent @U1 0.8 nozzle.json"
 		},
 		{
+			"name": "Polymaker Wood PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Wood PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker Wood PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Wood PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker Wood PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Wood PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
 			"name": "Snapmaker PLA-CF",
 			"sub_path": "filament/Snapmaker PLA-CF.json"
 		},
@@ -1973,6 +2505,42 @@
 			"sub_path": "filament/Snapmaker J1 TPU High-Flow.json"
 		},
 		{
+			"name": "PolyFlex TPU90 @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU90 @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyFlex TPU90 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU90 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyFlex TPU90 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU90 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyFlex TPU95-HF @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95-HF @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker TPU95 Matte @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker TPU95 Matte @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyFlex TPU95-HF @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95-HF @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker TPU95 Matte @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker TPU95 Matte @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyFlex TPU95-HF @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95-HF @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker TPU95 Matte @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker TPU95 Matte @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
 			"name": "Snapmaker TPE @U1",
 			"sub_path": "filament/Snapmaker TPE @U1.json"
 		},
@@ -1993,12 +2561,784 @@
 			"sub_path": "filament/Snapmaker TPU.json"
 		},
 		{
+			"name": "Fiberon PPS-GF20 @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PPS-GF20 @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PPS-GF20 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PPS-GF20 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PPS-GF20 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PPS-GF20 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite ABS @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Snapmaker U1.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Snapmaker U1.json"
+		},
+		{
+			"name": "Fiberon ASA-CF08 @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon ASA-CF08 @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon ASA-CF08 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon ASA-CF08 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon ASA-CF08 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon ASA-CF08 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA12-CF10 @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA12-CF10 @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA12-CF10 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA12-CF10 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA12-CF10 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA12-CF10 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-CF20 @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-CF20 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-CF20 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-ESD @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-ESD @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-ESD @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA6-GF25 @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-GF25 @Snapmaker U1.json"
+		},
+		{
+			"name": "Fiberon PA6-GF25 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-GF25 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA6-GF25 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-GF25 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-CF15 @Snapmaker U1.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-CF15 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-CF15 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-CF17 @Snapmaker U1.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-CF17 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-CF17 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Fiberon PET-GF15 @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-GF15 @Snapmaker U1.json"
+		},
+		{
+			"name": "Fiberon PET-GF15 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-GF15 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PET-GF15 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-GF15 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyMide CoPA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMide CoPA @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyMide CoPA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMide CoPA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyMide CoPA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMide CoPA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolySupport for PA12 @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PA12 @Snapmaker U1.json"
+		},
+		{
+			"name": "PolySupport for PA12 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PA12 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolySupport for PA12 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PA12 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Fiberon PETG-ESD @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Fiberon PETG-ESD @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PETG-ESD @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Fiberon PETG-ESD @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PETG @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PETG @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PETG @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PETG @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma CoPE @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma CoPE @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma CoPE @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma CoPE @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
 			"name": "PolyLite Dual PLA @0.2 nozzle",
 			"sub_path": "filament/Polymaker/PolyLite Dual PLA @0.2 nozzle.json"
 		},
 		{
 			"name": "PolyLite J1 PLA @0.2 nozzle",
 			"sub_path": "filament/Polymaker/PolyLite J1 PLA @0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Snapmaker U1 0.4+0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Snapmaker U1 0.4+0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Snapmaker U1 0.8 nozzle.json"
 		},
 		{
 			"name": "Snapmaker Dual PLA Eco",
@@ -2037,6 +3377,18 @@
 			"sub_path": "filament/Snapmaker Breakaway Support @base.json"
 		},
 		{
+			"name": "PolyDissolve S1 @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyDissolve S1 @Snapmaker U1.json"
+		},
+		{
+			"name": "PolyDissolve S1 @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyDissolve S1 @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolyDissolve S1 @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyDissolve S1 @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
 			"name": "Snapmaker Breakaway Support For PLA @U1",
 			"sub_path": "filament/Snapmaker Breakaway Support For PLA @U1.json"
 		},
@@ -2053,6 +3405,22 @@
 			"sub_path": "filament/Snapmaker Breakaway Support For PLA @U1 0.8 nozzle.json"
 		},
 		{
+			"name": "PolySupport for PLA @Snapmaker U1",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Snapmaker U1.json"
+		},
+		{
+			"name": "PolySupport for PLA @Snapmaker U1 0.2 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Snapmaker U1 0.2 nozzle.json"
+		},
+		{
+			"name": "PolySupport for PLA @Snapmaker U1 0.6 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Snapmaker U1 0.6 nozzle.json"
+		},
+		{
+			"name": "PolySupport for PLA @Snapmaker U1 0.8 nozzle",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Snapmaker U1 0.8 nozzle.json"
+		},
+		{
 			"name": "Generic PETG HF @U1 0.2 nozzle",
 			"sub_path": "filament/Generic PETG HF @U1 0.2 nozzle.json"
 		},
@@ -2067,34 +3435,6 @@
 		{
 			"name": "Generic PETG HF @U1 0.8 nozzle",
 			"sub_path": "filament/Generic PETG HF @U1 0.8 nozzle.json"
-		},
-		{
-			"name": "Generic PETG-CF @U1 0.4 nozzle",
-			"sub_path": "filament/Generic PETG-CF @U1 0.4 nozzle.json"
-		},
-		{
-			"name": "Generic PETG-CF @U1 0.6 nozzle",
-			"sub_path": "filament/Generic PETG-CF @U1 0.6 nozzle.json"
-		},
-		{
-			"name": "Generic PETG-CF @U1 0.8 nozzle",
-			"sub_path": "filament/Generic PETG-CF @U1 0.8 nozzle.json"
-		},
-		{
-			"name": "Generic PLA @U1 0.2 nozzle",
-			"sub_path": "filament/Generic PLA @U1 0.2 nozzle.json"
-		},
-		{
-			"name": "Generic PLA @U1 0.4 nozzle",
-			"sub_path": "filament/Generic PLA @U1 0.4 nozzle.json"
-		},
-		{
-			"name": "Generic PLA @U1 0.6 nozzle",
-			"sub_path": "filament/Generic PLA @U1 0.6 nozzle.json"
-		},
-		{
-			"name": "Generic PLA @U1 0.8 nozzle",
-			"sub_path": "filament/Generic PLA @U1 0.8 nozzle.json"
 		},
 		{
 			"name": "Generic PLA High Speed @U1 0.2 nozzle",
@@ -2127,30 +3467,6 @@
 		{
 			"name": "Generic PLA Silk @U1 0.8 nozzle",
 			"sub_path": "filament/Generic PLA Silk @U1 0.8 nozzle.json"
-		},
-		{
-			"name": "Generic PLA-CF @U1 0.4 nozzle",
-			"sub_path": "filament/Generic PLA-CF @U1 0.4 nozzle.json"
-		},
-		{
-			"name": "Generic PLA-CF @U1 0.6 nozzle",
-			"sub_path": "filament/Generic PLA-CF @U1 0.6 nozzle.json"
-		},
-		{
-			"name": "Generic PLA-CF @U1 0.8 nozzle",
-			"sub_path": "filament/Generic PLA-CF @U1 0.8 nozzle.json"
-		},
-		{
-			"name": "Generic TPU @U1 0.4 nozzle",
-			"sub_path": "filament/Generic TPU @U1 0.4 nozzle.json"
-		},
-		{
-			"name": "Generic TPU @U1 0.6 nozzle",
-			"sub_path": "filament/Generic TPU @U1 0.6 nozzle.json"
-		},
-		{
-			"name": "Generic TPU @U1 0.8 nozzle",
-			"sub_path": "filament/Generic TPU @U1 0.8 nozzle.json"
 		},
 		{
 			"name": "PolyTerra J1 PLA",

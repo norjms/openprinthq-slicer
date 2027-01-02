@@ -1,0 +1,33 @@
+{
+	"type": "filament",
+	"name": "Panchroma PLA Starlight @Prusa MK4S HF0.5",
+	"inherits": "Generic PLA @Prusa MK4S HF0.5",
+	"from": "system",
+	"setting_id": "ncGMTJAK4N3qZ0hc",
+	"filament_id": "OFC78WGQ",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_max_volumetric_speed": [
+		"18"
+	],
+	"filament_flow_ratio": [
+		"0.99"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.5 nozzle"
+	]
+}

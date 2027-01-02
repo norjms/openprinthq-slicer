@@ -37,5 +37,11 @@
 	],
 	"temperature_vitrification": [
 		"61"
+	],
+	"textured_plate_temp": [
+		"60"
+	],
+	"textured_plate_temp_initial_layer": [
+		"60"
 	]
 }

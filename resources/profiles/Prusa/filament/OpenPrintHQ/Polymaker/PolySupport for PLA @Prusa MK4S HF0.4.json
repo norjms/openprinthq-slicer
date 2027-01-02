@@ -1,0 +1,46 @@
+{
+	"type": "filament",
+	"name": "PolySupport for PLA @Prusa MK4S HF0.4",
+	"inherits": "Generic PLA @Prusa MK4S HF0.4",
+	"from": "system",
+	"setting_id": "rV1W3XZ4En7kQwYR",
+	"filament_id": "OFLzwqZr",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.22"
+	],
+	"filament_max_volumetric_speed": [
+		"14"
+	],
+	"nozzle_temperature": [
+		"230"
+	],
+	"nozzle_temperature_range_low": [
+		"220"
+	],
+	"hot_plate_temp": [
+		"55"
+	],
+	"hot_plate_temp_initial_layer": [
+		"55"
+	],
+	"textured_plate_temp": [
+		"55"
+	],
+	"textured_plate_temp_initial_layer": [
+		"55"
+	],
+	"filament_is_support": [
+		"1"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.4 nozzle",
+		"Prusa MK4S MMU3 HF0.4 nozzle"
+	]
+}

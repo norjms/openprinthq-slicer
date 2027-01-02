@@ -4140,6 +4140,33 @@ void PresetBundle::load_installed_filaments(AppConfig &config)
                 }
     }
 
+    // OpenPrintHQ: most of Polymaker's filaments were there for one printer or one nozzle size only. Who has the brand on the list
+    // gets each of its products for every printer, once, so one that is taken off the list later stays off.
+    if (config.has_section(AppConfig::SECTION_FILAMENTS)) {
+        static const std::string brand = "Polymaker";
+        // The same spools under the name they had before; they stay as they are.
+        static const std::set<std::string> renamed = {"Fiberon PA12-CF", "Fiberon PA6-CF", "Fiberon PA6-GF", "Fiberon PA612-CF", "Fiberon PET-CF", "Fiberon PETG-rCF"};
+        const auto is_brand = [](const Preset& filament) {
+            const auto* vendor = filament.config.option<ConfigOptionStrings>("filament_vendor");
+            return filament.is_system && vendor != nullptr && !vendor->values.empty() && vendor->values.front() == brand;
+        };
+        const std::map<std::string, std::string> installed = config.get_section(AppConfig::SECTION_FILAMENTS);
+        const auto on_list = [&installed](const Preset& filament) {
+            const auto it = installed.find(filament.name);
+            return it != installed.end() && it->second == "true";
+        };
+        if (std::any_of(filaments.begin(), filaments.end(), [&](const Preset& filament) { return on_list(filament) && is_brand(filament); })) {
+            std::set<std::string> added;
+            for (const Preset& filament : filaments)
+                if (is_brand(filament) && renamed.count(filament.alias) == 0 && config.get("openprinthq_filaments", filament.alias).empty()) {
+                    config.set(AppConfig::SECTION_FILAMENTS, filament.name, "true");
+                    added.insert(filament.alias);
+                }
+            for (const std::string& product : added)
+                config.set("openprinthq_filaments", product, "1");
+        }
+    }
+
     for (auto &preset : filaments)
         preset.set_visible_from_appconfig(config);
     BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(": exit.");

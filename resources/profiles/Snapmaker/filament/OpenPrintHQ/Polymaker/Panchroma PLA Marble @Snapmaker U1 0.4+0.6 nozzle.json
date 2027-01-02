@@ -1,0 +1,11 @@
+{
+	"type": "filament",
+	"name": "Panchroma PLA Marble @Snapmaker U1 0.4+0.6 nozzle",
+	"inherits": "Panchroma PLA Marble @Snapmaker U1",
+	"from": "system",
+	"setting_id": "qza1OmLSkvPetUDb",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Snapmaker U1 (0.4+0.6 nozzle)"
+	]
+}

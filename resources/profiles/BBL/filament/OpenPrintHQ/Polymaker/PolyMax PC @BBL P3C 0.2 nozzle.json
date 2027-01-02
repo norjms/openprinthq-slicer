@@ -1,0 +1,57 @@
+{
+	"type": "filament",
+	"name": "PolyMax PC @BBL P3C 0.2 nozzle",
+	"inherits": "Generic PC @BBL P3C 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK056_P3C_02",
+	"filament_id": "OF7zIQIo",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PC"
+	],
+	"filament_density": [
+		"1.19"
+	],
+	"temperature_vitrification": [
+		"117"
+	],
+	"filament_cost": [
+		"36.99"
+	],
+	"filament_flow_ratio": [
+		"0.96",
+		"0.96"
+	],
+	"nozzle_temperature": [
+		"270",
+		"270"
+	],
+	"nozzle_temperature_range_low": [
+		"250",
+		"250"
+	],
+	"nozzle_temperature_range_high": [
+		"270",
+		"270"
+	],
+	"fan_min_speed": [
+		"0",
+		"0"
+	],
+	"fan_max_speed": [
+		"40",
+		"40"
+	],
+	"fan_cooling_layer_time": [
+		"18"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.2 nozzle"
+	]
+}

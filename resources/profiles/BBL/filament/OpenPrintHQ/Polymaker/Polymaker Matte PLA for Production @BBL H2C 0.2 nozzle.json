@@ -1,0 +1,32 @@
+{
+	"type": "filament",
+	"name": "Polymaker Matte PLA for Production @BBL H2C 0.2 nozzle",
+	"inherits": "Generic PLA @BBL H2C 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK079_H2C_02",
+	"filament_id": "OFsXgyQv",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.37"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_flow_ratio": [
+		"1",
+		"1"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.2 nozzle"
+	]
+}

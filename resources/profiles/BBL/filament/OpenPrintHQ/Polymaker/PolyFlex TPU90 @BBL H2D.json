@@ -1,0 +1,63 @@
+{
+	"type": "filament",
+	"name": "PolyFlex TPU90 @BBL H2D",
+	"inherits": "Bambu TPU 90A @BBL H2D",
+	"from": "system",
+	"setting_id": "PMK034_H2D",
+	"filament_id": "OFH5jKL8",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"TPU"
+	],
+	"filament_density": [
+		"1.21"
+	],
+	"filament_max_volumetric_speed": [
+		"2.8",
+		"2.8",
+		"4.2",
+		"2.8"
+	],
+	"nozzle_temperature_range_low": [
+		"210",
+		"210",
+		"210",
+		"210"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230",
+		"230",
+		"230"
+	],
+	"hot_plate_temp": [
+		"45"
+	],
+	"hot_plate_temp_initial_layer": [
+		"45"
+	],
+	"textured_plate_temp": [
+		"45"
+	],
+	"textured_plate_temp_initial_layer": [
+		"45"
+	],
+	"eng_plate_temp": [
+		"45"
+	],
+	"eng_plate_temp_initial_layer": [
+		"45"
+	],
+	"cool_plate_temp": [
+		"45"
+	],
+	"cool_plate_temp_initial_layer": [
+		"45"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.4 nozzle"
+	]
+}

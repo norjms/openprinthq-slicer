@@ -1,0 +1,28 @@
+{
+	"type": "filament",
+	"name": "PolyLite PLA Pro Metallic @BBL H2C 0.2 nozzle",
+	"inherits": "Generic PLA @BBL H2C 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK052_H2C_02",
+	"filament_id": "OFnXwW8l",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.22"
+	],
+	"temperature_vitrification": [
+		"62"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.2 nozzle"
+	]
+}

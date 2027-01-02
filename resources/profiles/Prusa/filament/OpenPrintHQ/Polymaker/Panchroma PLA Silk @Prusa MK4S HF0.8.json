@@ -1,0 +1,30 @@
+{
+	"type": "filament",
+	"name": "Panchroma PLA Silk @Prusa MK4S HF0.8",
+	"inherits": "Generic PLA Silk @Prusa MK4S 0.8",
+	"from": "system",
+	"setting_id": "JpSc2IdBqVy27sXo",
+	"filament_id": "OFS8lTQt",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.34"
+	],
+	"temperature_vitrification": [
+		"58"
+	],
+	"filament_max_volumetric_speed": [
+		"18"
+	],
+	"nozzle_temperature": [
+		"230"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.8 nozzle"
+	]
+}

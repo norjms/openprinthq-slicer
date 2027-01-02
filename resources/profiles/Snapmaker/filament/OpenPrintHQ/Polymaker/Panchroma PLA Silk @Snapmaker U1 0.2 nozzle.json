@@ -1,0 +1,23 @@
+{
+	"type": "filament",
+	"name": "Panchroma PLA Silk @Snapmaker U1 0.2 nozzle",
+	"inherits": "Panchroma PLA Silk @Snapmaker U1",
+	"from": "system",
+	"setting_id": "Inoc6Yklyf6Sm7UQ",
+	"instantiation": "true",
+	"filament_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"filament_max_volumetric_speed": [
+		"1.6",
+		"1.6"
+	],
+	"pressure_advance": [
+		"0.015",
+		"0.015"
+	],
+	"compatible_printers": [
+		"Snapmaker U1 (0.2 nozzle)"
+	]
+}

@@ -1,0 +1,33 @@
+{
+	"type": "filament",
+	"name": "PolyLite PLA Translucent @Prusa MK4S HF0.5",
+	"inherits": "Generic PLA @Prusa MK4S HF0.5",
+	"from": "system",
+	"setting_id": "tXbg4nH7So4vYtGU",
+	"filament_id": "OFy02QHU",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_max_volumetric_speed": [
+		"12"
+	],
+	"filament_flow_ratio": [
+		"1.01"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.5 nozzle"
+	]
+}

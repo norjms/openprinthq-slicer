@@ -1,0 +1,31 @@
+{
+	"type": "filament",
+	"name": "Polymaker TPU95 Matte @BBL H2D 0.8 nozzle",
+	"inherits": "Bambu TPU 95A HF @BBL H2D 0.8 nozzle",
+	"from": "system",
+	"setting_id": "PMK087_H2D_08",
+	"filament_id": "OFB0TEqG",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"TPU"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"filament_cost": [
+		"34.99"
+	],
+	"filament_max_volumetric_speed": [
+		"16",
+		"16"
+	],
+	"fan_cooling_layer_time": [
+		"30"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.8 nozzle"
+	]
+}

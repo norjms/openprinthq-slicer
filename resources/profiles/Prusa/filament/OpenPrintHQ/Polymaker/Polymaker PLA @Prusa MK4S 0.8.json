@@ -1,0 +1,36 @@
+{
+	"type": "filament",
+	"name": "Polymaker PLA @Prusa MK4S 0.8",
+	"inherits": "Generic PLA @Prusa MK4S 0.8",
+	"from": "system",
+	"setting_id": "3veq5xyyNvi7gIka",
+	"filament_id": "OFelDBgv",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.23"
+	],
+	"temperature_vitrification": [
+		"59"
+	],
+	"filament_max_volumetric_speed": [
+		"10.1"
+	],
+	"filament_flow_ratio": [
+		"0.99"
+	],
+	"nozzle_temperature": [
+		"215"
+	],
+	"nozzle_temperature_initial_layer": [
+		"210"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.8 nozzle"
+	]
+}

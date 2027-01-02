@@ -1,0 +1,45 @@
+{
+	"type": "filament",
+	"name": "PolySmooth @BBL H2D 0.2 nozzle",
+	"inherits": "Generic PLA @BBL H2D 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK061_H2D_02",
+	"filament_id": "OFi9eN96",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PVB"
+	],
+	"filament_density": [
+		"1.1"
+	],
+	"temperature_vitrification": [
+		"70"
+	],
+	"filament_flow_ratio": [
+		"0.99",
+		"0.99"
+	],
+	"nozzle_temperature_range_high": [
+		"220",
+		"220"
+	],
+	"textured_plate_temp": [
+		"60"
+	],
+	"textured_plate_temp_initial_layer": [
+		"60"
+	],
+	"additional_cooling_fan_speed": [
+		"75",
+		"75"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.2 nozzle"
+	]
+}

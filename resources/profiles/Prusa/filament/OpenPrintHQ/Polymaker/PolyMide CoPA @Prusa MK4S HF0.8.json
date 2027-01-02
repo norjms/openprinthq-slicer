@@ -1,0 +1,63 @@
+{
+	"type": "filament",
+	"name": "PolyMide CoPA @Prusa MK4S HF0.8",
+	"inherits": "Prusament PA11 Carbon Fiber @MK4S HF0.8",
+	"from": "system",
+	"setting_id": "E7fSp05R1IydDDzW",
+	"filament_id": "OFVZ8zfj",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PA"
+	],
+	"filament_density": [
+		"1.12"
+	],
+	"temperature_vitrification": [
+		"180"
+	],
+	"filament_max_volumetric_speed": [
+		"9.8"
+	],
+	"nozzle_temperature": [
+		"260"
+	],
+	"nozzle_temperature_initial_layer": [
+		"260"
+	],
+	"nozzle_temperature_range_low": [
+		"250"
+	],
+	"nozzle_temperature_range_high": [
+		"270"
+	],
+	"hot_plate_temp": [
+		"45"
+	],
+	"hot_plate_temp_initial_layer": [
+		"45"
+	],
+	"textured_plate_temp": [
+		"45"
+	],
+	"textured_plate_temp_initial_layer": [
+		"45"
+	],
+	"eng_plate_temp": [
+		"45"
+	],
+	"eng_plate_temp_initial_layer": [
+		"45"
+	],
+	"fan_min_speed": [
+		"0"
+	],
+	"fan_max_speed": [
+		"0"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.8 nozzle"
+	]
+}

@@ -1,0 +1,54 @@
+{
+	"type": "filament",
+	"name": "PolyFlex TPU95-HF @Prusa MK4S",
+	"inherits": "Generic TPU @Prusa MK4S",
+	"from": "system",
+	"setting_id": "n55C0TbIuyWKfkZA",
+	"filament_id": "OFwmrurq",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"TPU"
+	],
+	"filament_density": [
+		"1.16"
+	],
+	"filament_max_volumetric_speed": [
+		"4.5"
+	],
+	"nozzle_temperature": [
+		"220"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"nozzle_temperature_range_high": [
+		"230"
+	],
+	"hot_plate_temp": [
+		"35"
+	],
+	"hot_plate_temp_initial_layer": [
+		"35"
+	],
+	"textured_plate_temp": [
+		"35"
+	],
+	"textured_plate_temp_initial_layer": [
+		"35"
+	],
+	"eng_plate_temp": [
+		"35"
+	],
+	"eng_plate_temp_initial_layer": [
+		"35"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.4 nozzle",
+		"Prusa MK4S 0.3 nozzle",
+		"Prusa MK4S 0.5 nozzle",
+		"Prusa MK4S MMU3 0.4 nozzle"
+	]
+}

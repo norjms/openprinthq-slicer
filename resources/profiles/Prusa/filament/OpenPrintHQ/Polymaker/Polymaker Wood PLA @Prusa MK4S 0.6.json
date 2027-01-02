@@ -1,0 +1,46 @@
+{
+	"type": "filament",
+	"name": "Polymaker Wood PLA @Prusa MK4S 0.6",
+	"inherits": "Generic PLA @Prusa MK4S 0.6",
+	"from": "system",
+	"setting_id": "wnbYs53GgOysUhtH",
+	"filament_id": "OFWNtuuk",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"0.9"
+	],
+	"filament_max_volumetric_speed": [
+		"8"
+	],
+	"nozzle_temperature": [
+		"200"
+	],
+	"nozzle_temperature_initial_layer": [
+		"200"
+	],
+	"nozzle_temperature_range_high": [
+		"210"
+	],
+	"hot_plate_temp": [
+		"50"
+	],
+	"hot_plate_temp_initial_layer": [
+		"50"
+	],
+	"textured_plate_temp": [
+		"50"
+	],
+	"textured_plate_temp_initial_layer": [
+		"50"
+	],
+	"compatible_printers": [
+		"Prusa MK4S 0.6 nozzle",
+		"Prusa MK4S MMU3 0.6 nozzle"
+	]
+}

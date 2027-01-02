@@ -1,0 +1,43 @@
+{
+	"type": "filament",
+	"name": "PolySmooth @BBL H2C 0.4 nozzle",
+	"inherits": "Generic PLA @BBL H2C 0.4 nozzle",
+	"from": "system",
+	"setting_id": "PMK061_H2C_04",
+	"filament_id": "OFi9eN96",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PVB"
+	],
+	"filament_density": [
+		"1.1"
+	],
+	"temperature_vitrification": [
+		"70"
+	],
+	"filament_max_volumetric_speed": [
+		"8",
+		"8",
+		"8"
+	],
+	"nozzle_temperature_range_high": [
+		"220",
+		"220",
+		"220"
+	],
+	"textured_plate_temp": [
+		"60"
+	],
+	"textured_plate_temp_initial_layer": [
+		"60"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.4 nozzle"
+	]
+}

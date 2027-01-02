@@ -1,0 +1,19 @@
+{
+	"type": "filament",
+	"name": "Fiberon PETG-ESD @Snapmaker U1 0.8 nozzle",
+	"inherits": "Fiberon PETG-ESD @Snapmaker U1",
+	"from": "system",
+	"setting_id": "USc2g4eGMrWQ5Fkm",
+	"instantiation": "true",
+	"filament_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"filament_max_volumetric_speed": [
+		"12",
+		"12"
+	],
+	"compatible_printers": [
+		"Snapmaker U1 (0.8 nozzle)"
+	]
+}

@@ -1,6 +1,6 @@
 {
 	"name": "Prusa",
-	"version": "02.04.00.31",
+	"version": "02.04.00.32",
 	"force_update": "0",
 	"description": "Prusa configurations",
 	"machine_model_list": [
@@ -2209,6 +2209,54 @@
 			"sub_path": "filament/Generic ABS @Prusa MK4S HF0.4.json"
 		},
 		{
+			"name": "PolyLite ABS @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite ABS @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite ABS @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Prusa MK4S 0.8.json"
+		},
+		{
 			"name": "Generic ABS @Prusa",
 			"sub_path": "filament/Generic ABS @Prusa.json"
 		},
@@ -2261,6 +2309,10 @@
 			"sub_path": "filament/Generic ASA @Prusa MK4 MMU3.json"
 		},
 		{
+			"name": "Fiberon ASA-CF08 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon ASA-CF08 @Prusa MK4S.json"
+		},
+		{
 			"name": "Generic ASA @Prusa MK4S 0.6",
 			"sub_path": "filament/Generic ASA @Prusa MK4S 0.6.json"
 		},
@@ -2271,6 +2323,18 @@
 		{
 			"name": "Generic ASA @Prusa MK4S HF0.4",
 			"sub_path": "filament/Generic ASA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite ASA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker ASA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Prusa MK4S.json"
 		},
 		{
 			"name": "Generic ASA HF @Prusa MINIIS",
@@ -2385,6 +2449,42 @@
 			"sub_path": "filament/Prusament PA11 Carbon Fiber @CORE One 0.8.json"
 		},
 		{
+			"name": "Fiberon PA12-CF10 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA12-CF10 @Prusa MK4S.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-CF20 @Prusa MK4S.json"
+		},
+		{
+			"name": "Fiberon PA6-GF25 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-GF25 @Prusa MK4S.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-CF15 @Prusa MK4S.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-ESD @Prusa MK4S.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-CF17 @Prusa MK4S.json"
+		},
+		{
+			"name": "Fiberon PET-GF15 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-GF15 @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyMide CoPA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMide CoPA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolySupport for PA12 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PA12 @Prusa MK4S.json"
+		},
+		{
 			"name": "Prusament PA11 Carbon Fiber @MK4S 0.6",
 			"sub_path": "filament/Prusament PA11 Carbon Fiber @MK4S 0.6.json"
 		},
@@ -2449,6 +2549,22 @@
 			"sub_path": "filament/Prusament PC Blend @MK4 MMU3.json"
 		},
 		{
+			"name": "PolyLite PC @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyMax PC @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Prusa MK4S.json"
+		},
+		{
 			"name": "Prusament PC Blend @MK4S 0.6",
 			"sub_path": "filament/Prusament PC Blend @MK4S 0.6.json"
 		},
@@ -2505,6 +2621,14 @@
 			"sub_path": "filament/Prusament PC Blend Carbon Fiber @MK4S HF0.8.json"
 		},
 		{
+			"name": "Fiberon PETG-ESD @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Prusa MK4S.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-rCF08 @Prusa MK4S.json"
+		},
+		{
 			"name": "Generic PETG @Prusa MK4S 0.6",
 			"sub_path": "filament/Generic PETG @Prusa MK4S 0.6.json"
 		},
@@ -2515,6 +2639,34 @@
 		{
 			"name": "Generic PETG @Prusa MK4S HF0.4",
 			"sub_path": "filament/Generic PETG @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PETG @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyMax PETG @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker PETG @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Prusa MK4S.json"
 		},
 		{
 			"name": "Push Plastic PETG @Prusa MK4S",
@@ -2639,6 +2791,194 @@
 		{
 			"name": "Generic PLA Silk @Prusa MK4S",
 			"sub_path": "filament/Generic PLA Silk @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma CoPE @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyLite PLA-CF @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA-CF @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyMax PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolySonic PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Prusa MK4S.json"
+		},
+		{
+			"name": "PolySupport for PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyTerra PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker Wood PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Wood PLA @Prusa MK4S.json"
 		},
 		{
 			"name": "Generic PLA @Prusa",
@@ -2845,6 +3185,18 @@
 			"sub_path": "filament/Prusament PVB @CORE One 0.8.json"
 		},
 		{
+			"name": "PolyCast @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyDissolve S1 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyDissolve S1 @Prusa MK4S.json"
+		},
+		{
+			"name": "PolySmooth @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Prusa MK4S.json"
+		},
+		{
 			"name": "Prusament PVB @MK4S 0.6",
 			"sub_path": "filament/Prusament PVB @MK4S 0.6.json"
 		},
@@ -2875,6 +3227,54 @@
 		{
 			"name": "Generic TPU @Prusa MK4S 0.8",
 			"sub_path": "filament/Generic TPU @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyFlex TPU90 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU90 @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyFlex TPU90 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU90 @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyFlex TPU90 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU90 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyFlex TPU95 @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95 @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyFlex TPU95 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95 @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyFlex TPU95 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyFlex TPU95-HF @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95-HF @Prusa MK4S.json"
+		},
+		{
+			"name": "PolyFlex TPU95-HF @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95-HF @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyFlex TPU95-HF @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95-HF @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker TPU95 Matte @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker TPU95 Matte @Prusa MK4S.json"
+		},
+		{
+			"name": "Polymaker TPU95 Matte @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker TPU95 Matte @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker TPU95 Matte @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker TPU95 Matte @Prusa MK4S HF0.5.json"
 		},
 		{
 			"name": "Generic TPU @Prusa",
@@ -2909,6 +3309,22 @@
 			"sub_path": "filament/Generic ABS @Prusa MK4S HF0.8.json"
 		},
 		{
+			"name": "PolyLite ABS @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Prusa MK4S HF0.4.json"
+		},
+		{
 			"name": "Generic ABS @Prusa MINI",
 			"sub_path": "filament/Generic ABS @Prusa MINI.json"
 		},
@@ -2937,6 +3353,42 @@
 			"sub_path": "filament/Generic ABS @Prusa MK4 MMU3.json"
 		},
 		{
+			"name": "Fiberon ASA-CF08 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon ASA-CF08 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite ASA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker ASA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Fiberon ASA-CF08 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon ASA-CF08 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite ASA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker ASA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Fiberon ASA-CF08 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon ASA-CF08 @Prusa MK4S HF0.4.json"
+		},
+		{
 			"name": "Generic ASA @Prusa MK4S HF0.5",
 			"sub_path": "filament/Generic ASA @Prusa MK4S HF0.5.json"
 		},
@@ -2949,12 +3401,416 @@
 			"sub_path": "filament/Generic ASA @Prusa MK4S HF0.8.json"
 		},
 		{
+			"name": "PolyLite ASA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker ASA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Fiberon PA12-CF10 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA12-CF10 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-CF20 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Fiberon PA6-GF25 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-GF25 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-CF15 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-ESD @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-CF17 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Fiberon PET-GF15 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-GF15 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyMide CoPA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMide CoPA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolySupport for PA12 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PA12 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Fiberon PA12-CF10 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA12-CF10 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-CF20 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Fiberon PA6-GF25 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-GF25 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-CF15 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-ESD @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-CF17 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Fiberon PET-GF15 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-GF15 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyMide CoPA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMide CoPA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolySupport for PA12 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PA12 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Fiberon PA12-CF10 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA12-CF10 @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-CF20 @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Fiberon PA6-GF25 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-GF25 @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-CF15 @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-ESD @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-CF17 @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Fiberon PET-GF15 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-GF15 @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyMide CoPA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMide CoPA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolySupport for PA12 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PA12 @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Fiberon PA12-CF10 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA12-CF10 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-CF20 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Fiberon PA6-GF25 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-GF25 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-CF15 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-ESD @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-CF17 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Fiberon PET-GF15 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-GF15 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyMide CoPA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMide CoPA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolySupport for PA12 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PA12 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Fiberon PA12-CF10 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA12-CF10 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-CF20 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Fiberon PA6-GF25 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-GF25 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-CF15 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-ESD @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-CF17 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Fiberon PET-GF15 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-GF15 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyMide CoPA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMide CoPA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolySupport for PA12 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PA12 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Fiberon PA12-CF10 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA12-CF10 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-CF20 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Fiberon PA6-GF25 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA6-GF25 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-CF15 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PA612-ESD @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-CF17 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Fiberon PET-GF15 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PET-GF15 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyMide CoPA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMide CoPA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolySupport for PA12 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PA12 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PC @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyMax PC @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PC @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyMax PC @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PC @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyMax PC @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PC @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyMax PC @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PC @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyMax PC @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PC @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PC @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyMax PC @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyMax PC-FR @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PC-FR @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker PC-ABS @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PC-ABS @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Fiberon PETG-ESD @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-rCF08 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PETG @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyMax PETG @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker PETG @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Prusa MK4S 0.6.json"
+		},
+		{
 			"name": "Push Plastic PETG @Prusa MK4S 0.6",
 			"sub_path": "filament/Push Plastic PETG @Prusa MK4S 0.6.json"
 		},
 		{
+			"name": "Fiberon PETG-ESD @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-rCF08 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PETG @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyMax PETG @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker PETG @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Prusa MK4S 0.8.json"
+		},
+		{
 			"name": "Push Plastic PETG @Prusa MK4S 0.8",
 			"sub_path": "filament/Push Plastic PETG @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Fiberon PETG-ESD @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-rCF08 @Prusa MK4S HF0.4.json"
 		},
 		{
 			"name": "Generic PETG @Prusa MK4S HF0.5",
@@ -2967,6 +3823,34 @@
 		{
 			"name": "Generic PETG @Prusa MK4S HF0.8",
 			"sub_path": "filament/Generic PETG @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PETG @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyMax PETG @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker PETG @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Prusa MK4S HF0.4.json"
 		},
 		{
 			"name": "Push Plastic PETG @Prusa MK4S HF0.4",
@@ -3005,6 +3889,382 @@
 			"sub_path": "filament/Generic PETG @Prusa MK4 MMU3.json"
 		},
 		{
+			"name": "Panchroma CoPE @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyLite PLA-CF @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA-CF @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyMax PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolySonic PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolySupport for PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyTerra PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker Wood PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Wood PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma CoPE @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyLite PLA-CF @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA-CF @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyMax PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolySonic PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolySupport for PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyTerra PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker Wood PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Wood PLA @Prusa MK4S 0.8.json"
+		},
+		{
 			"name": "Generic PLA @Prusa MK4S HF0.5",
 			"sub_path": "filament/Generic PLA @Prusa MK4S HF0.5.json"
 		},
@@ -3017,12 +4277,224 @@
 			"sub_path": "filament/Generic PLA @Prusa MK4S HF0.8.json"
 		},
 		{
+			"name": "Panchroma CoPE @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyLite PLA-CF @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA-CF @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyMax PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolySonic PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolySupport for PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyTerra PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Polymaker Wood PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Wood PLA @Prusa MK4S HF0.4.json"
+		},
+		{
 			"name": "Generic PLA Silk @Prusa MK4S 0.6",
 			"sub_path": "filament/Generic PLA Silk @Prusa MK4S 0.6.json"
 		},
 		{
 			"name": "Generic PLA Silk @Prusa MK4S 0.8",
 			"sub_path": "filament/Generic PLA Silk @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Prusa MK4S",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Prusa MK4S.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Prusa MK4S HF0.5.json"
 		},
 		{
 			"name": "Generic PLA @Prusa CORE One 0.6",
@@ -3053,6 +4525,142 @@
 			"sub_path": "filament/Generic PLA @Prusa MK4 MMU3.json"
 		},
 		{
+			"name": "PolyCast @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyDissolve S1 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyDissolve S1 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolySmooth @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyCast @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyDissolve S1 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyDissolve S1 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolySmooth @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyCast @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyDissolve S1 @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyDissolve S1 @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolySmooth @Prusa MK4S HF0.4",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Prusa MK4S HF0.4.json"
+		},
+		{
+			"name": "PolyCast @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyDissolve S1 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyDissolve S1 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolySmooth @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyCast @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyDissolve S1 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyDissolve S1 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolySmooth @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyCast @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyCast @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyDissolve S1 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyDissolve S1 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolySmooth @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySmooth @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyFlex TPU90 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU90 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyFlex TPU90 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU90 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyFlex TPU95 @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95 @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyFlex TPU95 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyFlex TPU95-HF @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95-HF @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "PolyFlex TPU95-HF @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95-HF @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker TPU95 Matte @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker TPU95 Matte @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Polymaker TPU95 Matte @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker TPU95 Matte @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyFlex TPU90 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU90 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyFlex TPU90 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU90 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyFlex TPU95 @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95 @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyFlex TPU95 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyFlex TPU95-HF @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95-HF @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "PolyFlex TPU95-HF @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyFlex TPU95-HF @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker TPU95 Matte @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker TPU95 Matte @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Polymaker TPU95 Matte @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker TPU95 Matte @Prusa MK4S HF0.8.json"
+		},
+		{
 			"name": "Generic TPU @Prusa CORE One 0.6",
 			"sub_path": "filament/Generic TPU @Prusa CORE One 0.6.json"
 		},
@@ -3061,16 +4669,816 @@
 			"sub_path": "filament/Generic TPU @Prusa CORE One 0.8.json"
 		},
 		{
+			"name": "PolyLite ABS @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite ABS @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite ABS @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ABS @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker ABS Max @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Max @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker ABS Pro @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker ABS Pro Galaxy @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ABS Pro Galaxy @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Fiberon ASA-CF08 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon ASA-CF08 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite ASA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker ASA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Fiberon ASA-CF08 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon ASA-CF08 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite ASA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker ASA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Fiberon ASA-CF08 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon ASA-CF08 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite ASA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite ASA for TYC Americas @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite ASA for TYC Americas @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker ASA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker ASA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Fiberon PETG-ESD @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-rCF08 @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PETG @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyMax PETG @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker PETG @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Prusa MK4S HF0.5.json"
+		},
+		{
 			"name": "Push Plastic PETG @Prusa MK4S HF0.5",
 			"sub_path": "filament/Push Plastic PETG @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Fiberon PETG-ESD @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-rCF08 @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PETG @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyMax PETG @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker PETG @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Prusa MK4S HF0.6.json"
 		},
 		{
 			"name": "Push Plastic PETG @Prusa MK4S HF0.6",
 			"sub_path": "filament/Push Plastic PETG @Prusa MK4S HF0.6.json"
 		},
 		{
+			"name": "Fiberon PETG-ESD @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-ESD @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Fiberon PETG-rCF08 @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PETG @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PETG Translucent @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PETG Translucent @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyMax PETG @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PETG @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker G-Flex PETG @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker G-Flex PETG @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker PETG @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker PETG Galaxy @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Galaxy @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker PETG Translucent @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PETG Translucent @Prusa MK4S HF0.8.json"
+		},
+		{
 			"name": "Push Plastic PETG @Prusa MK4S HF0.8",
 			"sub_path": "filament/Push Plastic PETG @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma CoPE @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyLite PLA-CF @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA-CF @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyMax PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolySonic PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolySupport for PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyTerra PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Polymaker Wood PLA @Prusa MK4S HF0.5",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Wood PLA @Prusa MK4S HF0.5.json"
+		},
+		{
+			"name": "Panchroma CoPE @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyLite PLA-CF @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA-CF @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyMax PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolySonic PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolySupport for PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyTerra PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Polymaker Wood PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Wood PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma CoPE @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma CoPE @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma Dual Matte PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Matte PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma Dual Special PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Special PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Celestial @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Celestial @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Galaxy @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Galaxy @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Glow @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Glow @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Luminous @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Luminous @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Marble @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Marble @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Matte @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Matte @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Metallic @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Metallic @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Neon @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Neon @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Satin @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Satin @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Starlight @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Starlight @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Temp Shift @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Temp Shift @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Translucent @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Translucent @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA UV Shift @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA UV Shift @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite CosPLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite CosPLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite Dual PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite Dual PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite LW-PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite LW-PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Galaxy @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Galaxy @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Glow @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Glow @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Luminous @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Luminous @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Neon @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Neon @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Pro @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Pro Metallic @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Pro Metallic @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Starlight @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Starlight @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PLA Translucent @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA Translucent @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyLite PLA-CF @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyLite PLA-CF @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyMax PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyMax PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolySonic PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolySonic PLA Pro @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySonic PLA Pro @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolySupport for PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolySupport for PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyTerra Dual PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra Dual PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyTerra PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyTerra PLA Marble @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA Marble @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "PolyTerra PLA+ @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/PolyTerra PLA+ @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker Draft PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Draft PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker HT-PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker HT-PLA Pro @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA Pro @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker HT-PLA-GF @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker HT-PLA-GF @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker Matte PLA for Production @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Matte PLA for Production @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker PLA Pro @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker PLA Pro Metallic @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker PLA Pro Metallic @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Polymaker Wood PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Polymaker Wood PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Prusa MK4S 0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Prusa MK4S 0.6.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Prusa MK4S HF0.6",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Prusa MK4S HF0.6.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma Dual Silk PLA @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma Dual Silk PLA @Prusa MK4S HF0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Prusa MK4S 0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Prusa MK4S 0.8.json"
+		},
+		{
+			"name": "Panchroma PLA Silk @Prusa MK4S HF0.8",
+			"sub_path": "filament/OpenPrintHQ/Polymaker/Panchroma PLA Silk @Prusa MK4S HF0.8.json"
 		}
 	],
 	"machine_list": [

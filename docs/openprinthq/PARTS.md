@@ -10,6 +10,7 @@ is under AGPL-3.0 (`LICENSE.txt`), and each part below allows that.
 | --- | --- |
 | OpenPrintHQ's changes, OrcaSlicer, Bambu Studio, PrusaSlicer, Slic3r | AGPL-3.0 |
 | Printer, filament and process profiles, models and textures in `resources/` | AGPL-3.0, from OrcaSlicer |
+| The numbers in the filament profiles under `OpenPrintHQ/Polymaker` | MIT, from [Polymaker-Preset](https://github.com/Polymaker3D/Polymaker-Preset), Copyright (c) 2026 Polymaker |
 
 ## Libraries built from source (`deps/`)
 

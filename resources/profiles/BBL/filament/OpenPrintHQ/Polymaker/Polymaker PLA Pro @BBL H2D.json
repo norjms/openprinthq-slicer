@@ -1,0 +1,39 @@
+{
+	"type": "filament",
+	"name": "Polymaker PLA Pro @BBL H2D",
+	"inherits": "Generic PLA @BBL H2D",
+	"from": "system",
+	"setting_id": "PMK085_H2D",
+	"filament_id": "OF5oXk4M",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.23"
+	],
+	"temperature_vitrification": [
+		"55"
+	],
+	"filament_flow_ratio": [
+		"0.99",
+		"0.99",
+		"0.99"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230",
+		"230"
+	],
+	"slow_down_layer_time": [
+		"10"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.4 nozzle",
+		"Bambu Lab H2D 0.6 nozzle",
+		"Bambu Lab H2D 0.8 nozzle"
+	]
+}

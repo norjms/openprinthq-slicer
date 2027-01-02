@@ -1,0 +1,39 @@
+{
+	"type": "filament",
+	"name": "Polymaker HT-PLA Pro @Prusa MK4S HF0.6",
+	"inherits": "Generic PLA @Prusa MK4S HF0.6",
+	"from": "system",
+	"setting_id": "ZL5jtgoj8yQ84N2e",
+	"filament_id": "OFbQXIeJ",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_max_volumetric_speed": [
+		"21"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"nozzle_temperature_range_low": [
+		"210"
+	],
+	"hot_plate_temp": [
+		"55"
+	],
+	"hot_plate_temp_initial_layer": [
+		"55"
+	],
+	"textured_plate_temp": [
+		"55"
+	],
+	"textured_plate_temp_initial_layer": [
+		"55"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.6 nozzle"
+	]
+}

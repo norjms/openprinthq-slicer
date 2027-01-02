@@ -1,0 +1,42 @@
+{
+	"type": "filament",
+	"name": "PolyLite PLA Starlight @BBL H3C",
+	"inherits": "Generic PLA @BBL H3C",
+	"from": "system",
+	"setting_id": "PMK053_H3C",
+	"filament_id": "OFIxOuOu",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_max_volumetric_speed": [
+		"15",
+		"15"
+	],
+	"filament_flow_ratio": [
+		"0.985",
+		"0.985"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"additional_cooling_fan_speed": [
+		"75",
+		"75"
+	],
+	"compatible_printers": [
+		"Bambu Lab H3C 0.4 nozzle",
+		"Bambu Lab H3C 0.6 nozzle",
+		"Bambu Lab H3C 0.8 nozzle"
+	]
+}

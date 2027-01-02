@@ -1,0 +1,19 @@
+{
+	"type": "filament",
+	"name": "PolyLite CosPLA @Snapmaker U1 0.8 nozzle",
+	"inherits": "PolyLite CosPLA @Snapmaker U1",
+	"from": "system",
+	"setting_id": "0lgIACWJf5kSni7M",
+	"instantiation": "true",
+	"filament_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"filament_max_volumetric_speed": [
+		"20",
+		"20"
+	],
+	"compatible_printers": [
+		"Snapmaker U1 (0.8 nozzle)"
+	]
+}

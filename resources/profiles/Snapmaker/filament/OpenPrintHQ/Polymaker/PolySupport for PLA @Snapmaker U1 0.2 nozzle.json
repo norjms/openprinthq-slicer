@@ -1,0 +1,95 @@
+{
+	"type": "filament",
+	"name": "PolySupport for PLA @Snapmaker U1 0.2 nozzle",
+	"inherits": "Snapmaker Breakaway Support For PLA @U1 0.2 nozzle",
+	"from": "system",
+	"setting_id": "Ew0NrlxURZkhc0gV",
+	"filament_id": "OFLzwqZr",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.22"
+	],
+	"filament_cost": [
+		"39.98"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"filament_max_volumetric_speed": [
+		"0.5",
+		"0.5"
+	],
+	"nozzle_temperature": [
+		"230",
+		"230"
+	],
+	"nozzle_temperature_initial_layer": [
+		"230",
+		"230"
+	],
+	"nozzle_temperature_range_low": [
+		"220",
+		"220"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"hot_plate_temp": [
+		"55"
+	],
+	"hot_plate_temp_initial_layer": [
+		"55"
+	],
+	"textured_plate_temp": [
+		"55"
+	],
+	"textured_plate_temp_initial_layer": [
+		"55"
+	],
+	"eng_plate_temp": [
+		"55"
+	],
+	"eng_plate_temp_initial_layer": [
+		"55"
+	],
+	"cool_plate_temp": [
+		"40"
+	],
+	"cool_plate_temp_initial_layer": [
+		"40"
+	],
+	"fan_min_speed": [
+		"100",
+		"100"
+	],
+	"fan_max_speed": [
+		"100",
+		"100"
+	],
+	"overhang_fan_speed": [
+		"100"
+	],
+	"close_fan_the_first_x_layers": [
+		"1"
+	],
+	"fan_cooling_layer_time": [
+		"100"
+	],
+	"slow_down_layer_time": [
+		"0"
+	],
+	"required_nozzle_HRC": [
+		"3"
+	],
+	"compatible_printers": [
+		"Snapmaker U1 (0.2 nozzle)"
+	]
+}

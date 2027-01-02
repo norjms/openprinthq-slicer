@@ -45,10 +45,10 @@
 		"100"
 	],
 	"nozzle_temperature": [
-		"270"
+		"290"
 	],
 	"nozzle_temperature_initial_layer": [
-		"270"
+		"290"
 	],
 	"nozzle_temperature_range_high": [
 		"300"

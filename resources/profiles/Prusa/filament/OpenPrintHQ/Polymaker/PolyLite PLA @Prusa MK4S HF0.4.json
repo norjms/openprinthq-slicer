@@ -1,0 +1,34 @@
+{
+	"type": "filament",
+	"name": "PolyLite PLA @Prusa MK4S HF0.4",
+	"inherits": "Generic PLA @Prusa MK4S HF0.4",
+	"from": "system",
+	"setting_id": "PTmjrq08HFcrvUoY",
+	"filament_id": "OF5CgdDq",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_max_volumetric_speed": [
+		"11.2"
+	],
+	"filament_flow_ratio": [
+		"1.01"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.4 nozzle",
+		"Prusa MK4S MMU3 HF0.4 nozzle"
+	]
+}

@@ -1,0 +1,58 @@
+{
+	"type": "filament",
+	"name": "PolyLite ASA for TYC Americas @Prusa MK4S HF0.4",
+	"inherits": "Generic ASA @Prusa MK4S HF0.4",
+	"from": "system",
+	"setting_id": "VLeceQyN7pwjDACd",
+	"filament_id": "OFLzTnTu",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"ASA"
+	],
+	"filament_density": [
+		"1.13"
+	],
+	"temperature_vitrification": [
+		"105"
+	],
+	"filament_max_volumetric_speed": [
+		"16.5"
+	],
+	"nozzle_temperature": [
+		"260"
+	],
+	"nozzle_temperature_initial_layer": [
+		"260"
+	],
+	"nozzle_temperature_range_low": [
+		"230"
+	],
+	"nozzle_temperature_range_high": [
+		"260"
+	],
+	"hot_plate_temp": [
+		"100"
+	],
+	"hot_plate_temp_initial_layer": [
+		"100"
+	],
+	"textured_plate_temp": [
+		"100"
+	],
+	"textured_plate_temp_initial_layer": [
+		"100"
+	],
+	"eng_plate_temp": [
+		"100"
+	],
+	"eng_plate_temp_initial_layer": [
+		"100"
+	],
+	"compatible_printers": [
+		"Prusa MK4S HF0.4 nozzle",
+		"Prusa MK4S MMU3 HF0.4 nozzle"
+	]
+}

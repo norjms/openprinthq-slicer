@@ -1,0 +1,35 @@
+{
+	"type": "filament",
+	"name": "PolyMax PLA @BBL H2C",
+	"inherits": "Generic PLA @BBL H2C",
+	"from": "system",
+	"setting_id": "PMK059_H2C",
+	"filament_id": "OFML5IDG",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.19"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_flow_ratio": [
+		"1.04",
+		"1.04",
+		"1.04"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230",
+		"230"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.6 nozzle",
+		"Bambu Lab H2C 0.8 nozzle"
+	]
+}

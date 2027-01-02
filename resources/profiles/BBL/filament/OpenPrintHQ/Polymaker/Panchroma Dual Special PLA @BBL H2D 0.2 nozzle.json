@@ -1,0 +1,35 @@
+{
+	"type": "filament",
+	"name": "Panchroma Dual Special PLA @BBL H2D 0.2 nozzle",
+	"inherits": "Generic PLA @BBL H2D 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK016_H2D_02",
+	"filament_id": "OFVcegxJ",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.37"
+	],
+	"temperature_vitrification": [
+		"61"
+	],
+	"filament_flow_ratio": [
+		"1.03",
+		"1.03"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2D 0.2 nozzle"
+	]
+}

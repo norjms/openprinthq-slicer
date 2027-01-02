@@ -1,0 +1,59 @@
+{
+	"type": "filament",
+	"name": "PolyDissolve S1 @BBL H2C 0.2 nozzle",
+	"inherits": "Generic PVA @BBL H2C 0.2 nozzle",
+	"from": "system",
+	"setting_id": "PMK033_H2C_02",
+	"filament_id": "OFmt3SLB",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PVA"
+	],
+	"filament_density": [
+		"1.23"
+	],
+	"nozzle_temperature_range_low": [
+		"215",
+		"215"
+	],
+	"nozzle_temperature_range_high": [
+		"225",
+		"225"
+	],
+	"hot_plate_temp": [
+		"50"
+	],
+	"hot_plate_temp_initial_layer": [
+		"50"
+	],
+	"textured_plate_temp": [
+		"50"
+	],
+	"textured_plate_temp_initial_layer": [
+		"50"
+	],
+	"eng_plate_temp": [
+		"50"
+	],
+	"eng_plate_temp_initial_layer": [
+		"50"
+	],
+	"cool_plate_temp": [
+		"50"
+	],
+	"cool_plate_temp_initial_layer": [
+		"50"
+	],
+	"supertack_plate_temp": [
+		"50"
+	],
+	"supertack_plate_temp_initial_layer": [
+		"50"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.2 nozzle"
+	]
+}

@@ -1,0 +1,57 @@
+{
+	"type": "filament",
+	"name": "PolyLite LW-PLA @BBL H2C 0.4 nozzle",
+	"inherits": "Generic PLA @BBL H2C 0.4 nozzle",
+	"from": "system",
+	"setting_id": "PMK042_H2C_04",
+	"filament_id": "OF2M220A",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"0.9"
+	],
+	"temperature_vitrification": [
+		"60"
+	],
+	"filament_max_volumetric_speed": [
+		"4",
+		"4",
+		"4"
+	],
+	"filament_flow_ratio": [
+		"1.13",
+		"1.13",
+		"1.13"
+	],
+	"nozzle_temperature": [
+		"200",
+		"200",
+		"200"
+	],
+	"nozzle_temperature_initial_layer": [
+		"200",
+		"200",
+		"200"
+	],
+	"nozzle_temperature_range_high": [
+		"210",
+		"210",
+		"210"
+	],
+	"additional_cooling_fan_speed": [
+		"100",
+		"100",
+		"100"
+	],
+	"slow_down_layer_time": [
+		"15"
+	],
+	"compatible_printers": [
+		"Bambu Lab H2C 0.4 nozzle"
+	]
+}

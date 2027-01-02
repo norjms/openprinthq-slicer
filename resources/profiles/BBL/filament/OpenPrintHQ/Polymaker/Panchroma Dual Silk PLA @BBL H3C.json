@@ -1,0 +1,47 @@
+{
+	"type": "filament",
+	"name": "Panchroma Dual Silk PLA @BBL H3C",
+	"inherits": "Generic PLA Silk @BBL H3C",
+	"from": "system",
+	"setting_id": "PMK015_H3C",
+	"filament_id": "OFCpSIdp",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"filament_density": [
+		"1.34"
+	],
+	"temperature_vitrification": [
+		"58"
+	],
+	"filament_max_volumetric_speed": [
+		"12",
+		"12"
+	],
+	"filament_flow_ratio": [
+		"0.96",
+		"0.96"
+	],
+	"nozzle_temperature_range_high": [
+		"230",
+		"230"
+	],
+	"supertack_plate_temp": [
+		"45"
+	],
+	"supertack_plate_temp_initial_layer": [
+		"45"
+	],
+	"slow_down_layer_time": [
+		"8"
+	],
+	"compatible_printers": [
+		"Bambu Lab H3C 0.4 nozzle",
+		"Bambu Lab H3C 0.6 nozzle",
+		"Bambu Lab H3C 0.8 nozzle"
+	]
+}

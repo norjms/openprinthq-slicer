@@ -1,0 +1,56 @@
+{
+	"type": "filament",
+	"name": "PolyLite ABS @BBL P3C 0.4 nozzle",
+	"inherits": "Generic ABS @BBL P3C 0.4 nozzle",
+	"from": "system",
+	"setting_id": "PMK037_P3C_04",
+	"filament_id": "OFOvv91M",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_type": [
+		"ABS"
+	],
+	"filament_density": [
+		"1.12"
+	],
+	"temperature_vitrification": [
+		"104"
+	],
+	"filament_max_volumetric_speed": [
+		"12",
+		"12"
+	],
+	"nozzle_temperature": [
+		"250",
+		"250"
+	],
+	"nozzle_temperature_initial_layer": [
+		"250",
+		"250"
+	],
+	"nozzle_temperature_range_low": [
+		"245",
+		"245"
+	],
+	"nozzle_temperature_range_high": [
+		"265",
+		"265"
+	],
+	"fan_max_speed": [
+		"40",
+		"40"
+	],
+	"fan_cooling_layer_time": [
+		"31"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"compatible_printers": [
+		"Bambu Lab P3C 0.4 nozzle",
+		"Bambu Lab P3C 0.6 nozzle",
+		"Bambu Lab P3C 0.8 nozzle"
+	]
+}
