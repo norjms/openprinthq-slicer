@@ -4,7 +4,7 @@
 .fils-row { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px 16px; background: var(--field); border-radius: 14px; }
 button.fil { display: grid; grid-auto-rows: auto; align-content: start; width: 74px; padding: 0; gap: 0; border-radius: 9px; border: 1.5px solid var(--line-2); background: rgba(38, 52, 63, .85); overflow: hidden; line-height: 1.2; }
 button.fil:hover:not(:disabled) { background: rgba(52, 72, 88, .95); border-color: var(--accent); } button.fil.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-button.fil.open { border-color: var(--failure); } button.fil:disabled { opacity: 1; }
+button.fil.open { border-color: var(--failure); } button.fil.other { border-color: var(--attention); } button.fil:disabled { opacity: 1; }
 .fil-type { padding: 5px 4px; font-size: 12px; font-weight: 700; text-align: center; overflow: hidden; text-overflow: ellipsis; }
 .fil-row { display: grid; grid-template-columns: 22px 1fr 8px; align-items: center; gap: 4px; height: 36px; padding: 0 7px 0 6px; font-size: 13px; } .fil-row b { text-align: center; white-space: nowrap; }
 .fil-row b.long { font-size: 11px; } .fil-hot { border-top: 1.5px dashed var(--line-2); } .art { display: inline-grid; place-items: center; line-height: 0; }

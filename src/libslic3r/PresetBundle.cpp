@@ -40,6 +40,7 @@
 #include "Exception.hpp"
 #include "AppConfig.hpp"
 #include "ParallelResolve.hpp"
+#include "OpenPrintHQ/ProjectSettings.hpp"
 #include "Preset.hpp"
 #include "PresetCacheFormat.hpp"
 #include "Time.hpp"
@@ -6697,7 +6698,8 @@ void PresetBundle::convert_filament_preset_name(const std::string& machine_name,
 
 // Load a config file from a boost property_tree. This is a private method called from load_config_file.
 // is_external == false on if called from ConfigWizard
-void PresetBundle::load_config_file_config(const std::string &name_or_path, bool is_external, DynamicPrintConfig &&config, Semver file_version, bool selected, PublishedConfig *published_config)
+void PresetBundle::load_config_file_config(const std::string &name_or_path, bool is_external, DynamicPrintConfig &&config, Semver file_version, bool selected, PublishedConfig *published_config,
+                                           const OpenPrintHQ::ProjectSettings *project_settings)
 {
     PrinterTechnology printer_technology = Preset::printer_technology(config);
 
@@ -6873,6 +6875,8 @@ void PresetBundle::load_config_file_config(const std::string &name_or_path, bool
                 config.erase("compatible_printers");
             }
 
+            if (project_settings)
+                OpenPrintHQ::fill_from_preset(this->prints, config, config.opt_string("print_settings_id", true), inherits_values[0], *project_settings, print_different_keys_set);
             load_preset(this->prints, 0, "print_settings_id", print_different_keys_set, std::string());
 
             //clear compatible printers
@@ -6881,6 +6885,8 @@ void PresetBundle::load_config_file_config(const std::string &name_or_path, bool
             std::set<std::string> printer_different_keys_set = project_different_keys(different_values[num_filaments + 1]);
             //BBS: add config related logs
             BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(": load printer preset from printer_settings_id");
+            if (project_settings)
+                OpenPrintHQ::fill_from_preset(this->printers, config, config.opt_string("printer_settings_id", true), inherits_values[num_filaments + 1], *project_settings, printer_different_keys_set);
             load_preset(this->printers, num_filaments + 1, "printer_settings_id", printer_different_keys_set, std::string());
             // Resets an edited process to the project's empty list when its local list leaves out the project's printer.
             if (print_compatible_printers.empty() && this->prints.current_is_dirty() &&
@@ -6911,6 +6917,8 @@ void PresetBundle::load_config_file_config(const std::string &name_or_path, bool
                         convert_filament_preset_name(old_machine_profile_name->value, old_filament_profile_names->values.front());
                     else
                         convert_filament_preset_name(old_machine_profile_name->value, inherits);
+                    if (project_settings)
+                        OpenPrintHQ::fill_from_preset(this->filaments, config, old_filament_profile_names->values.front(), inherits, *project_settings, filament_different_keys_set);
                     loaded = this->filaments.load_external_preset(name_or_path, name, old_filament_profile_names->values.front(), config, filament_different_keys_set, PresetCollection::LoadAndSelect::Always, file_version, filament_id).first;
                 }
                 else {
@@ -6974,6 +6982,8 @@ void PresetBundle::load_config_file_config(const std::string &name_or_path, bool
                         convert_filament_preset_name(old_machine_profile_name->value, old_filament_profile_names->values[i]);
                     else
                         convert_filament_preset_name(old_machine_profile_name->value, filament_inherit);
+                    if (project_settings)
+                        OpenPrintHQ::fill_from_preset(this->filaments, cfg, old_filament_profile_names->values[i], filament_inherit, *project_settings, filament_different_keys_set);
                     auto [loaded, modified] = this->filaments.load_external_preset(name_or_path, name,
                         (i < int(old_filament_profile_names->values.size())) ? old_filament_profile_names->values[i] : "",
                         std::move(cfg),

@@ -26,6 +26,7 @@ add_executable(${_TEST_NAME}_tests
     # Mouse ear detection is pure contour geometry; the slicing pipeline stays in fff_print.
     test_brim.cpp
     test_build_plates.cpp
+    test_project_settings.cpp
     test_buildvolume.cpp
     test_calib.cpp
     test_clipper_offset.cpp
