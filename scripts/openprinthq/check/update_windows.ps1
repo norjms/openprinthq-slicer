@@ -2,6 +2,7 @@
 # Practices updates with the real app on a Windows computer that is only for tests: GitHub's own, or a build machine. It
 # puts a stand-in for github.com in the hosts file and its certificate in the store, and takes both out at the end. The
 # app must have no settings there (%APPDATA%\OpenPrintHQ). SHELF is as in update_linux.sh. fresh.py runs first.
+# "settings" as the first step runs settings_app.py instead of update_app.py.
 param([Parameter(Mandatory)][string]$From, [string]$Shelf, [Parameter(Mandatory)][string]$Python, [string]$Steps)
 $ErrorActionPreference = 'Continue'
 $conf = "$env:APPDATA\OpenPrintHQ"
@@ -26,7 +27,7 @@ try {
   $env:APP = '"' + $exe.Replace('\', '/') + '"'; $env:APP_CONF = $conf; $env:APP_FILES = "$dir\files"; $env:PRACTICE = $dir; $env:PYTHONUTF8 = '1'; $env:PYTHONUNBUFFERED = '1'; $env:APP_SET = '{"update_branch": "nightly", "update_by_itself": "true"}'; $env:PRINTER = 'Bambu Lab H2C 0.4 nozzle'
   if ($Shelf) { New-Item -ItemType Junction -Path "$dir\shelf" -Target $Shelf | Out-Null }
   & $Python "$PSScriptRoot\fresh.py"; $code = $LASTEXITCODE
-  if ($Steps -and -not $code) { & $Python "$PSScriptRoot\update_app.py" $Steps.Split(','); $code = $LASTEXITCODE; "Windows lists $((Listed).DisplayVersion)" }
+  if ($Steps -and -not $code) { $do, $rest = $Steps.Split(','); if ($do -eq 'settings') { & $Python "$PSScriptRoot\settings_app.py" @($rest | ? { $_ }) } else { & $Python "$PSScriptRoot\update_app.py" $Steps.Split(',') }; $code = $LASTEXITCODE; "Windows lists $((Listed).DisplayVersion)" }
 } finally {
   Get-Process | ? { $_.Path -and $root -and $_.Path.StartsWith($root) } | Stop-Process -Force
   if ($web) { Stop-Process -Id $web.Id -Force -EA 0 }
