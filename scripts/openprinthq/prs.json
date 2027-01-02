@@ -108,5 +108,10 @@
     "state": "out",
     "at": "938939d893",
     "why": "Two filament profiles for the U1 (SUNLU PETG 2.0, INSLOGIC TPU 95A), still a draft: its author has not printed the cooling that it sets. Nothing in it breaks anything; look again when it is out of draft."
+  },
+  "18932": {
+    "state": "in",
+    "at": "881c2b3409",
+    "why": "A hotend in the P3C's and H3C's rack cools while it is parked and warms up before its next turn. Only with preheating switched on, which both printers' profiles leave off; a new filament setting limits the cooling. Nobody has printed with it yet, so leave it off until someone has."
   }
 }
