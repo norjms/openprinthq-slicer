@@ -110,14 +110,15 @@ own. The number is also the branch: x.0.0 is a Release, x.y.0 a Beta and anythin
 | Windows | `build_win.bat` on the Windows build machine, then `sign_windows.sh` (below) | `OpenPrintHQ_Windows_Installer_V<version>_x64.exe` |
 | Linux | `./build_linux.sh -g -sirlL` | `OpenPrintHQ_Linux_V<version>_x64.AppImage` |
 
-Windows is built on the project's own Windows build machine, a virtual machine that is started for a build and has Visual Studio's Build
-Tools with Microsoft's compiler, CMake, Ninja, Strawberry Perl and NSIS. On it, with the whole id of the commit that all three are built
+Windows is built on the project's own Windows build machine, a virtual machine that is started for a build and has Visual Studio
+Community 2026 with its Clang (`build_win.bat -l`), CMake, Ninja, Strawberry Perl and NSIS. Visual Studio 2022's compiler builds it too, but wrongly:
+it skips loops over what a temporary object holds, and two unit tests notice. On it, with the whole id of the commit that all three are built
 from, which has to be on GitHub:
 
     powershell -ExecutionPolicy Bypass -File windows_vm.ps1 -Commit COMMIT -Programs
 
-`scripts/openprinthq/windows_vm.ps1` does what the workflow below does: it builds the libraries (only when `deps/` or `build_win.bat`
-changed), the app and its tests, runs the tests, packs the installer, installs, starts and removes it, and lists every program file in it.
+`scripts/openprinthq/windows_vm.ps1` does what the workflow below does: it builds the libraries (only when `deps/`, `build_win.bat` or
+the compiler changed), the app and its tests, runs the tests, packs the installer, installs, starts and removes it, and lists every program file in it.
 The installer in `C:\ophq\nightly\out` is for trying it. The one of a Beta or a Release is not the one that is published, because it has no
 signature of the certificate. What it installs is beside it in `windows-programs.zip`; bring that to the computer that has the
 certificate's key. No key goes to the build machine. The nightly runs the same script by itself and turns the machine on and off.

@@ -2,8 +2,8 @@
 #   windows_vm.ps1 -Commit SHA [-Next 0.2.2] [-Programs]     builds, tests, installs, starts and removes that commit
 #   windows_vm.ps1 -Practice -From INSTALLER -Shelf FOLDER    updates INSTALLER's version to each one in FOLDER, in order
 # What comes out is in WORK\out: the installer, with -Next one of the same code that calls itself that version, and with
-# -Programs windows-programs.zip for sign_windows.sh. Everything compiles anew, unless -Keep goes on from the last build. The libraries stay until deps/ changes. The machine has
-# Microsoft's compiler, where GitHub's has clang-cl. No key is ever here. Don't run it on a computer where somebody uses the
+# -Programs windows-programs.zip for sign_windows.sh. Everything compiles anew, unless -Keep goes on from the last build. The libraries stay until deps/ or the compiler
+# changes. The machine has what GitHub's has, Visual Studio 2026 with its clang-cl. No key is ever here. Don't run it on a computer where somebody uses the
 # app: it removes the installed one, and the practice edits the hosts file while it runs.
 param([string]$Commit, [string]$Next, [switch]$Programs, [switch]$Keep, [switch]$Practice, [string]$From, [string]$Shelf,
       [string]$Work = 'C:\ophq\nightly', [string]$Url = 'https://github.com/norjms/openprinthq-slicer.git', [int]$Jobs = 20)
@@ -59,11 +59,11 @@ try {
   }
   Set-Location $src
   # In the source folder, because their patches are applied from there. made-from says which code they belong to.
-  $deps = "$src\deps\build"; $code = "$(git rev-parse HEAD:deps) $(git rev-parse HEAD:build_win.bat)"
+  $deps = "$src\deps\build"; $code = "$(git rev-parse HEAD:deps) $(git rev-parse HEAD:build_win.bat) $(& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationVersion)"
   if ((Get-Content "$deps\made-from" -EA 0) -ne $code) {
     Step 'The libraries' {
       if (Test-Path $deps) { Remove-Item -Recurse -Force $deps }
-      .\build_win.bat -d --arch x64 --deps-dir $deps -x -j $Jobs
+      .\build_win.bat -d --arch x64 --deps-dir $deps -x -l -j $Jobs
       if (-not $LASTEXITCODE) {
         Get-ChildItem "$deps\*" -Exclude OrcaSlicer_dep | Remove-Item -Recurse -Force -EA 0
         Set-Content "$deps\made-from" $code; $global:LASTEXITCODE = 0
@@ -74,7 +74,7 @@ try {
   $version = (Select-String version.inc -Pattern 'set\(OPHQ_VERSION "(.+)"\)').Matches[0].Groups[1].Value
   Step "$version with its tests and the installer" {
     $env:ORCA_BUILD_TIMESTAMP = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-    .\build_win.bat -s --tests -i --installer --arch x64 --build-dir build --deps-dir $deps -x -j $Jobs
+    .\build_win.bat -s --tests -i --installer --arch x64 --build-dir build --deps-dir $deps -x -l -j $Jobs
   }
   # One of them looks at what a window paints, and nothing paints on a machine where nobody is signed in.
   Step 'Unit tests' { ctest --test-dir build/tests -C Release --output-on-failure -j 8 -E '^Group-box repainting preserves visible controls' }
@@ -105,7 +105,7 @@ try {
     Step "$Next, the version after it" {
       $was = [IO.File]::ReadAllText("$src\version.inc")
       [IO.File]::WriteAllText("$src\version.inc", ($was -replace 'set\(OPHQ_VERSION "[^"]+"', "set(OPHQ_VERSION `"$Next`""))
-      .\build_win.bat -s -i --installer --arch x64 --build-dir build --deps-dir $deps -x -j $Jobs
+      .\build_win.bat -s -i --installer --arch x64 --build-dir build --deps-dir $deps -x -l -j $Jobs
       $code = $LASTEXITCODE; [IO.File]::WriteAllText("$src\version.inc", $was); $global:LASTEXITCODE = $code
       if (-not $code) { Move-Item "build\OpenPrintHQ_Windows_Installer_V${Next}_x64.exe" $out }
     }
